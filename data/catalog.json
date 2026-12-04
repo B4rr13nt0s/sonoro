@@ -5995,11 +5995,11 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KT-1A_completo.ffc459263722.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KT-1A_completo.5ec35cc617e1.webp",
         "alt": "Tweeters de 1\" KT-1A — completo"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KT-1A_frontal.5ec35cc617e1.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KT-1A_frontal.ffc459263722.webp",
         "alt": "Tweeters de 1\" KT-1A — frontal"
       }
     ],
@@ -14774,7 +14774,7 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CM-3000X5_frontal.307808c4b793.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CM-3000X5_frontal.dec0714365c1.webp",
         "alt": "Amplificador marino de 5 canales CM-3000X5 — frontal"
       }
     ],
@@ -14863,7 +14863,7 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CM-1500X1_frontal.d002d74bc530.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CM-1500X1_frontal.60431dd0e24c.webp",
         "alt": "Amplificador marino monoblock CM-1500X1 — frontal"
       }
     ],
@@ -14965,7 +14965,7 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CM-1200X4_frontal.b1db59bcee71.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CM-1200X4_frontal.60d15e1ab8d0.webp",
         "alt": "Amplificador marino de 4 canales CM-1200X4 — frontal"
       }
     ],
@@ -24274,11 +24274,15 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KUE-1X12PC_frontal.a5b90b80d7bb.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KUE-1X12PC_frontal.feb410bf4b9e.webp",
         "alt": "Cajón sencillo 12\" alfombrado — frontal"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KUE-1X12PC_posterior.8b3a554e030e.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KUE-1X12PC_diagonal.3e7680340ccf.webp",
+        "alt": "Cajón sencillo 12\" alfombrado — diagonal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KUE-1X12PC_posterior.58dfeff3f341.webp",
         "alt": "Cajón sencillo 12\" alfombrado — posterior"
       }
     ],
