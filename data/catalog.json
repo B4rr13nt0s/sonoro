@@ -5190,8 +5190,16 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CPT-MR65_frontal.138e7039d69a.webp",
+        "alt": "Bocinas rango medio Captain de 6.5\" CPT-MR65 — frontal"
+      },
+      {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CPT-MR65_frontalateral.76f0a30ce602.webp",
         "alt": "Bocinas rango medio Captain de 6.5\" CPT-MR65 — frontal y lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CPT-MR65_lateral.0dc34d0000f0.webp",
+        "alt": "Bocinas rango medio Captain de 6.5\" CPT-MR65 — lateral"
       }
     ],
     "destacado": false,
@@ -5275,8 +5283,12 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-MR65_frontalateral.825dfff0e758.webp",
-        "alt": "Bocinas rango medio Sergeant de 6.5\" SGT-MR65 — frontal y lateral"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-MR65_frontal.8203f2bb0b82.webp",
+        "alt": "Bocinas rango medio Sergeant de 6.5\" SGT-MR65 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-MR65_lateral.34fd09a0b6d4.webp",
+        "alt": "Bocinas rango medio Sergeant de 6.5\" SGT-MR65 — lateral"
       }
     ],
     "destacado": false,
@@ -5448,6 +5460,10 @@
     "moneda": "GTQ",
     "disponibilidad": "disponible",
     "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CPT-165_frontal.6a2ccd412fb2.webp",
+        "alt": "Bocinas coaxiales Captain de 6.5\" CPT-165 — frontal"
+      },
       {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CPT-165_frontalateral.c21b16f991c2.webp",
         "alt": "Bocinas coaxiales Captain de 6.5\" CPT-165 — frontal y lateral"
