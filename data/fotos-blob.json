@@ -219,10 +219,20 @@
     "hash": "e6fcf072064f",
     "bytes": 40914
   },
+  "COR-104D_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-104D_frontal.e1969cb235a3.webp",
+    "hash": "e1969cb235a3",
+    "bytes": 165350
+  },
   "COR-104D_frontalateral.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-104D_frontalateral.83f682f4bb17.webp",
     "hash": "83f682f4bb17",
     "bytes": 67064
+  },
+  "COR-124D_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-124D_frontal.e1969cb235a3.webp",
+    "hash": "e1969cb235a3",
+    "bytes": 165350
   },
   "COR-124D_frontalateral.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-124D_frontalateral.4feb53cb7068.webp",
@@ -254,15 +264,35 @@
     "hash": "cffbfc082d0b",
     "bytes": 48670
   },
+  "COR-S104D_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-S104D_frontal.942efd7510ac.webp",
+    "hash": "942efd7510ac",
+    "bytes": 118878
+  },
   "COR-S104D_frontalateral.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-S104D_frontalateral.828245882cb1.webp",
     "hash": "828245882cb1",
     "bytes": 32578
   },
+  "COR-S104D_lateral.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-S104D_lateral.57bd68eda75b.webp",
+    "hash": "57bd68eda75b",
+    "bytes": 27640
+  },
+  "COR-S124D_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-S124D_frontal.942efd7510ac.webp",
+    "hash": "942efd7510ac",
+    "bytes": 118878
+  },
   "COR-S124D_frontalateral.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-S124D_frontalateral.12ed08278c65.webp",
     "hash": "12ed08278c65",
     "bytes": 32570
+  },
+  "COR-S124D_lateral.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-S124D_lateral.57bd68eda75b.webp",
+    "hash": "57bd68eda75b",
+    "bytes": 27640
   },
   "COR1-124D_frontal.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR1-124D_frontal.b708221e448f.webp",
