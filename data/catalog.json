@@ -24274,11 +24274,15 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KUE-1X12PC_frontal.a5b90b80d7bb.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KUE-1X12PC_frontal.feb410bf4b9e.webp",
         "alt": "Cajón sencillo 12\" alfombrado — frontal"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KUE-1X12PC_posterior.8b3a554e030e.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KUE-1X12PC_diagonal.3e7680340ccf.webp",
+        "alt": "Cajón sencillo 12\" alfombrado — diagonal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KUE-1X12PC_posterior.58dfeff3f341.webp",
         "alt": "Cajón sencillo 12\" alfombrado — posterior"
       }
     ],
