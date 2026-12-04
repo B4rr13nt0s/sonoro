@@ -637,8 +637,12 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-124D_frontalateral.b626efa05326.webp",
-        "alt": "Subwoofer Soldier de 12\" SDR-124D — frontal y lateral"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-124D_frontal.62052ca308d5.webp",
+        "alt": "Subwoofer Soldier de 12\" SDR-124D — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-124D_lateral.a9140c4a4243.webp",
+        "alt": "Subwoofer Soldier de 12\" SDR-124D — lateral"
       }
     ],
     "destacado": true,
@@ -714,8 +718,12 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-104D_frontalateral.60a215b51d17.webp",
-        "alt": "Subwoofer Soldier de 10\" SDR-104D — frontal y lateral"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-104D_frontal.62052ca308d5.webp",
+        "alt": "Subwoofer Soldier de 10\" SDR-104D — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-104D_lateral.a9140c4a4243.webp",
+        "alt": "Subwoofer Soldier de 10\" SDR-104D — lateral"
       }
     ],
     "destacado": false,
@@ -957,8 +965,12 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-S124D_frontalateral.12ed08278c65.webp",
-        "alt": "Subwoofer Sergeant plano de 12\" SGT-S124D — frontal y lateral"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-S124D_frontal.73e63f12938f.webp",
+        "alt": "Subwoofer Sergeant plano de 12\" SGT-S124D — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-S124D_lateral.b3eb4a8c9e91.webp",
+        "alt": "Subwoofer Sergeant plano de 12\" SGT-S124D — lateral"
       }
     ],
     "destacado": true,
@@ -1038,8 +1050,12 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-S104D_frontalateral.828245882cb1.webp",
-        "alt": "Subwoofer Sergeant plano de 10\" SGT-S104D — frontal y lateral"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-S104D_frontal.73e63f12938f.webp",
+        "alt": "Subwoofer Sergeant plano de 10\" SGT-S104D — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-S104D_lateral.b3eb4a8c9e91.webp",
+        "alt": "Subwoofer Sergeant plano de 10\" SGT-S104D — lateral"
       }
     ],
     "destacado": false,
