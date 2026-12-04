@@ -115,6 +115,7 @@ export function emparejarFotosConSkus(
 // Vistas cuyo nombre de archivo pega dos palabras: se leen como dos.
 const VISTAS_COMPUESTAS: Readonly<Record<string, string>> = {
   frontalposterior: "frontal y posterior",
+  frontalateral: "frontal y lateral",
   diagonalderecha: "diagonal derecha",
   diagonalizquierda: "diagonal izquierda",
 };

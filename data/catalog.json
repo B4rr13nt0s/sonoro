@@ -150,7 +150,16 @@
     "precioCents": 199500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSL-8B_frontal.95082253e31f.webp",
+        "alt": "Subwoofer amplificado bajo asiento de 8\" KSL-8B — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSL-8B_lateral.58336707ccab.webp",
+        "alt": "Subwoofer amplificado bajo asiento de 8\" KSL-8B — lateral"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -221,7 +230,16 @@
     "precioCents": 189500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR2-124D_frontal.3b3e992ecea7.webp",
+        "alt": "Subwoofer Coronel de 12\" COR2-124D — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR2-124D_lateral.81471cec807a.webp",
+        "alt": "Subwoofer Coronel de 12\" COR2-124D — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -293,7 +311,16 @@
     "precioCents": 159500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR1-124D_frontal.b708221e448f.webp",
+        "alt": "Subwoofer Coronel de 12\" COR1-124D — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR1-124D_lateral.39843beefc53.webp",
+        "alt": "Subwoofer Coronel de 12\" COR1-124D — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -369,7 +396,12 @@
     "precioCents": 119500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-124D_frontalateral.4feb53cb7068.webp",
+        "alt": "Subwoofer Coronel de 12\" COR-124D — frontal y lateral"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -445,7 +477,12 @@
     "precioCents": 115000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-104D_frontalateral.83f682f4bb17.webp",
+        "alt": "Subwoofer Coronel de 10\" COR-104D — frontal y lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -517,7 +554,16 @@
     "precioCents": 139500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-84D_frontal.67b2a5abf423.webp",
+        "alt": "Subwoofer Coronel de 8\" COR-84D — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-84D_lateral.cffbfc082d0b.webp",
+        "alt": "Subwoofer Coronel de 8\" COR-84D — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -589,7 +635,12 @@
     "precioCents": 75000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-124D_frontalateral.b626efa05326.webp",
+        "alt": "Subwoofer Soldier de 12\" SDR-124D — frontal y lateral"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -661,7 +712,12 @@
     "precioCents": 69500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-104D_frontalateral.60a215b51d17.webp",
+        "alt": "Subwoofer Soldier de 10\" SDR-104D — frontal y lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -737,7 +793,12 @@
     "precioCents": 185000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-S124D_frontalateral.12ed08278c65.webp",
+        "alt": "Subwoofer Coronel plano de 12\" COR-S124D — frontal y lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -813,7 +874,12 @@
     "precioCents": 175000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-S104D_frontalateral.828245882cb1.webp",
+        "alt": "Subwoofer Coronel plano de 10\" COR-S104D — frontal y lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -889,7 +955,12 @@
     "precioCents": 115000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-S124D_frontalateral.12ed08278c65.webp",
+        "alt": "Subwoofer Sergeant plano de 12\" SGT-S124D — frontal y lateral"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -965,7 +1036,12 @@
     "precioCents": 105000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-S104D_frontalateral.828245882cb1.webp",
+        "alt": "Subwoofer Sergeant plano de 10\" SGT-S104D — frontal y lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -4983,7 +5059,16 @@
     "precioCents": 189500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CPT-FR65AW_frontal.df58ff0ef531.webp",
+        "alt": "Bocinas rango medio Captain de 6.5\" CPT-FR65AW — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CPT-FR65AW_lateral.a8ca8b7431d3.webp",
+        "alt": "Bocinas rango medio Captain de 6.5\" CPT-FR65AW — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -5063,7 +5148,12 @@
     "precioCents": 92500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CPT-MR65_frontalateral.76f0a30ce602.webp",
+        "alt": "Bocinas rango medio Captain de 6.5\" CPT-MR65 — frontal y lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -5143,7 +5233,12 @@
     "precioCents": 72500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-MR65_frontalateral.825dfff0e758.webp",
+        "alt": "Bocinas rango medio Sergeant de 6.5\" SGT-MR65 — frontal y lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -5223,7 +5318,16 @@
     "precioCents": 52500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-MR65_frontal.9df615bb5d52.webp",
+        "alt": "Bocinas rango medio Soldier de 6.5\" SDR-MR65 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-MR65_lateral.f4a58768876c.webp",
+        "alt": "Bocinas rango medio Soldier de 6.5\" SDR-MR65 — lateral"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -5303,7 +5407,12 @@
     "precioCents": 79500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CPT-165_frontalateral.c21b16f991c2.webp",
+        "alt": "Bocinas coaxiales Captain de 6.5\" CPT-165 — frontal y lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -5383,7 +5492,12 @@
     "precioCents": 39500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CPT-BLT1_frontalateral.a7d88200d83f.webp",
+        "alt": "Tweeter de punta de bala de 40 mm CPT-BLT1 — frontal y lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -5471,7 +5585,12 @@
     "precioCents": 39500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KNEO-100B_frontalateral.3b0dff4988ef.webp",
+        "alt": "Tweeter neodimio de 1\" KNEO-100B — frontal y lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -5555,7 +5674,16 @@
     "precioCents": 39500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KBT-110_frontal.e9502cf7a898.webp",
+        "alt": "Tweeter de 50 mm KBT-110 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KBT-110_lateral.71956750a6fc.webp",
+        "alt": "Tweeter de 50 mm KBT-110 — lateral"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -5639,7 +5767,12 @@
     "precioCents": 72500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KBT-112_frontal.9ebf1e5e2f71.webp",
+        "alt": "Tweeter de punta de bala de 44.4 mm KBT-112 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -5715,7 +5848,16 @@
     "precioCents": 5000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KBT-S250_frontal.7de8671a4a39.webp",
+        "alt": "Tweeter de 40 mm KBT-S250 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KBT-S250_lateral.b15f927a134b.webp",
+        "alt": "Tweeter de 40 mm KBT-S250 — lateral"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -5795,7 +5937,12 @@
     "precioCents": 35000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KT-1A_completo.ffc459263722.webp",
+        "alt": "Tweeters de 1\" KT-1A — completo"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -5871,7 +6018,12 @@
     "precioCents": 59500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-100_frontal.5464f7691a80.webp",
+        "alt": "Tweeter Sergeant de 1\" SGT-100 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -14560,7 +14712,12 @@
     "precioCents": 399500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CM-3000X5_frontal.307808c4b793.webp",
+        "alt": "Amplificador marino de 5 canales CM-3000X5 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -14644,7 +14801,12 @@
     "precioCents": 379500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CM-1500X1_frontal.d002d74bc530.webp",
+        "alt": "Amplificador marino monoblock CM-1500X1 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -14741,7 +14903,12 @@
     "precioCents": 339500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CM-1200X4_frontal.b1db59bcee71.webp",
+        "alt": "Amplificador marino de 4 canales CM-1200X4 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -14832,7 +14999,20 @@
     "precioCents": 399500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-3K_frontal.e3e5775789ac.webp",
+        "alt": "Amplificador Coronel monoblock COR-3K — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-3K_lateral.9f30a38036e0.webp",
+        "alt": "Amplificador Coronel monoblock COR-3K — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-3K_posterior.15557ded63e8.webp",
+        "alt": "Amplificador Coronel monoblock COR-3K — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -14928,7 +15108,12 @@
     "precioCents": 279500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-1.2K_frontal.e6fcf072064f.webp",
+        "alt": "Amplificador Coronel monoblock COR-1.2K — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -15024,7 +15209,12 @@
     "precioCents": 339500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/COR-1.2K4_frontal.cda34a81e28d.webp",
+        "alt": "Amplificador Coronel de 4 canales COR-1.2K4 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -15107,7 +15297,16 @@
     "precioCents": 339500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D5-1500MD_frontal.df92e8e5cf68.webp",
+        "alt": "Amplificador Delta de 5 canales D5-1500MD — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D5-1500MD_posterior.477fbc0ae16e.webp",
+        "alt": "Amplificador Delta de 5 canales D5-1500MD — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -15198,7 +15397,20 @@
     "precioCents": 219500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D1-2500MD_frontal.9f0c3afafde8.webp",
+        "alt": "Amplificador Delta monoblock D1-2500MD — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D1-2500MD_diagonal.42d545d39511.webp",
+        "alt": "Amplificador Delta monoblock D1-2500MD — diagonal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D1-2500MD_lateral.7fbbc8876e9a.webp",
+        "alt": "Amplificador Delta monoblock D1-2500MD — lateral"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -15302,7 +15514,20 @@
     "precioCents": 199500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D1-1500MD_frontal.8d2741d1eace.webp",
+        "alt": "Amplificador Delta monoblock D1-1500MD — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D1-1500MD_lateral.9a96568f64b3.webp",
+        "alt": "Amplificador Delta monoblock D1-1500MD — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D1-1500MD_lateral2.fd3859c5d399.webp",
+        "alt": "Amplificador Delta monoblock D1-1500MD — lateral 2"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -15398,7 +15623,20 @@
     "precioCents": 259500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D4-1500MD_frontal.49505d760917.webp",
+        "alt": "Amplificador Delta de 4 canales D4-1500MD — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D4-1500MD_lateral.5e5c7d3a692d.webp",
+        "alt": "Amplificador Delta de 4 canales D4-1500MD — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D4-1500MD_lateral2.c08ef603b4ba.webp",
+        "alt": "Amplificador Delta de 4 canales D4-1500MD — lateral 2"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -15481,7 +15719,20 @@
     "precioCents": 199500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D4-1000MD_frontal.c0a67f1f7846.webp",
+        "alt": "Amplificador Delta de 4 canales D4-1000MD — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D4-1000MD_lateral.4a24b771e2ec.webp",
+        "alt": "Amplificador Delta de 4 canales D4-1000MD — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/D4-1000MD_lateral2.c4e3d448cac9.webp",
+        "alt": "Amplificador Delta de 4 canales D4-1000MD — lateral 2"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -15560,7 +15811,12 @@
     "precioCents": 229500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/TNT-3000.1_frontal.188cf1069153.webp",
+        "alt": "Amplificador Lieutenant monoblock TNT-3000.1 — frontal"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -15652,7 +15908,12 @@
     "precioCents": 169500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/TNT-1600.1_frontal.2b2c0b61c790.webp",
+        "alt": "Amplificador Lieutenant monoblock TNT-1600.1 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -15744,7 +16005,12 @@
     "precioCents": 199500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/TNT-1600.4_frontal.85da72fbea96.webp",
+        "alt": "Amplificador Lieutenant de 4 canales TNT-1600.4 — frontal"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -15823,7 +16089,12 @@
     "precioCents": 179500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/TNT-1200.4_frontal.829d8a75e9a6.webp",
+        "alt": "Amplificador Lieutenant de 4 canales TNT-1200.4 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -15910,7 +16181,24 @@
     "precioCents": 159500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-1200.1_frontal.2b157b7a81c9.webp",
+        "alt": "Amplificador Soldier monoblock SDR-1200.1 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-1200.1_diagonal.93f66515eff2.webp",
+        "alt": "Amplificador Soldier monoblock SDR-1200.1 — diagonal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-1200.1_lateral.1cbbf5cbcfa7.webp",
+        "alt": "Amplificador Soldier monoblock SDR-1200.1 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-1200.1_lateral2.faa398dd0518.webp",
+        "alt": "Amplificador Soldier monoblock SDR-1200.1 — lateral 2"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -16010,7 +16298,24 @@
     "precioCents": 119500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-3600.4_frontal.3a53f14d5ab0.webp",
+        "alt": "Amplificador Soldier de 4 canales SDR-3600.4 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-3600.4_diagonal.85726a76b51f.webp",
+        "alt": "Amplificador Soldier de 4 canales SDR-3600.4 — diagonal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-3600.4_lateral.4769bb053cc1.webp",
+        "alt": "Amplificador Soldier de 4 canales SDR-3600.4 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-3600.4_lateral2.90aaf5158ece.webp",
+        "alt": "Amplificador Soldier de 4 canales SDR-3600.4 — lateral 2"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -16101,7 +16406,24 @@
     "precioCents": 99500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-1800.2_frontal.2e8b471ebee1.webp",
+        "alt": "Amplificador Soldier de 2 canales SDR-1800.2 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-1800.2_diagonal.40cb9a94ec50.webp",
+        "alt": "Amplificador Soldier de 2 canales SDR-1800.2 — diagonal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-1800.2_lateral.1fef5ea7a38e.webp",
+        "alt": "Amplificador Soldier de 2 canales SDR-1800.2 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-1800.2_lateral2.e3f755227655.webp",
+        "alt": "Amplificador Soldier de 2 canales SDR-1800.2 — lateral 2"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -16184,7 +16506,24 @@
     "precioCents": 189500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-3600.5_frontal.8d7a5c3013b2.webp",
+        "alt": "Amplificador Soldier de 5 canales SDR-3600.5 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-3600.5_diagonal.d46468c81feb.webp",
+        "alt": "Amplificador Soldier de 5 canales SDR-3600.5 — diagonal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-3600.5_lateral.e0c50ed045e1.webp",
+        "alt": "Amplificador Soldier de 5 canales SDR-3600.5 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-3600.5_lateral2.1362ba9b0fb8.webp",
+        "alt": "Amplificador Soldier de 5 canales SDR-3600.5 — lateral 2"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -20670,7 +21009,12 @@
     "precioCents": 119500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KEQ-BOOM_diagonal.78ba7a050df1.webp",
+        "alt": "Ecualizador KEQ-BOOM — diagonal"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -20744,7 +21088,12 @@
     "precioCents": 119500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KEQS-7_diagonal.5d2c410732f4.webp",
+        "alt": "Ecualizador gráfico de 7 bandas KEQS-7 — diagonal"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -20828,7 +21177,12 @@
     "precioCents": 279500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SGT-48DSPHF_diagonal.13994a5a9592.webp",
+        "alt": "Procesador DSP Sergeant SGT-48DSPHF — diagonal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -20885,7 +21239,12 @@
     "precioCents": 219500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SDR-48DSPBT_frontal.a3d24d9725c1.webp",
+        "alt": "Procesador DSP Soldier SDR-48DSPBT — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -21961,7 +22320,16 @@
     "precioCents": 39500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KIT-4R2_completo.12c52c7bf2a6.webp",
+        "alt": "Kit de instalación calibre 4 KIT-4R2 — completo"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KIT-4R2_frontal.34bf4c7d0487.webp",
+        "alt": "Kit de instalación calibre 4 KIT-4R2 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -22035,7 +22403,16 @@
     "precioCents": 27500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KIT-8R2_completo.f20e4921c647.webp",
+        "alt": "Kit de instalación calibre 8 KIT-8R2 — completo"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KIT-8R2_frontal.dc8ece7c543e.webp",
+        "alt": "Kit de instalación calibre 8 KIT-8R2 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -22109,7 +22486,12 @@
     "precioCents": 52500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KIT-0CCA_frontal.c75d0b147510.webp",
+        "alt": "Kit de instalación calibre 0 KIT-0CCA — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -22183,7 +22565,12 @@
     "precioCents": 32500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KIT-4CCA_frontal.4d313c718feb.webp",
+        "alt": "Kit de instalación calibre 4 KIT-4CCA — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -22257,7 +22644,12 @@
     "precioCents": 22500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KIT-8CCA_frontal.888eabb03e5a.webp",
+        "alt": "Kit de instalación calibre 8 KIT-8CCA — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -22681,7 +23073,16 @@
     "precioCents": 39500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KDB-201_frontal.a5f46bab3e3f.webp",
+        "alt": "Bloque de distribución KDB-201 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KDB-201_posterior.d92610288618.webp",
+        "alt": "Bloque de distribución KDB-201 — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -22729,7 +23130,12 @@
     "precioCents": 19500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KHL-4_frontal.9478187ba4d5.webp",
+        "alt": "Convertidor de alta a baja KHL-4 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -22777,7 +23183,12 @@
     "precioCents": 15000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KHL-2_frontal.66e4f1ac89d4.webp",
+        "alt": "Convertidor de alta a baja KHL-2 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -22829,7 +23240,12 @@
     "precioCents": 39500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KDB-FH4_frontal.ca8eb46b4c63.webp",
+        "alt": "Portafusible y bloque KDB-FH4 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -22885,7 +23301,12 @@
     "precioCents": 22500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KDB-FH2_diagonal.3f153c7ca3a9.webp",
+        "alt": "Portafusible KDB-FH2 — diagonal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -22933,7 +23354,12 @@
     "precioCents": 3500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/RCA-Y1F2MBR_frontal.6a73f1bfdfc1.webp",
+        "alt": "Adaptador Y de 1 hembra a 2 machos RCA — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -22981,7 +23407,12 @@
     "precioCents": 3500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/RCA-Y2F1MBR_frontal.63ddf0932b7f.webp",
+        "alt": "Adaptador Y de 2 hembras a 1 macho RCA — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23033,7 +23464,12 @@
     "precioCents": 4000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/RCA-1MBR_frontal.6cbe29ce6d83.webp",
+        "alt": "Cable RCA de 1m RCA-1MBR — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23086,7 +23522,12 @@
     "precioCents": 5000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/RCA-2MBR_frontal.6cbe29ce6d83.webp",
+        "alt": "Cable RCA de 2m RCA-2MBR — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23139,7 +23580,12 @@
     "precioCents": 6000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/RCA-3MBR_frontal.6cbe29ce6d83.webp",
+        "alt": "Cable RCA de 3m RCA-3MBR — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23192,7 +23638,12 @@
     "precioCents": 7000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/RCA-5MBR_frontal.6cbe29ce6d83.webp",
+        "alt": "Cable RCA de 5m RCA-5MBR — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23249,7 +23700,16 @@
     "precioCents": 29500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KEXP-34_frontal.6696558b9652.webp",
+        "alt": "Funda expandible 3/4\" KEXP-34 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KEXP-34_diagonal.c3116dad9cfc.webp",
+        "alt": "Funda expandible 3/4\" KEXP-34 — diagonal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23305,7 +23765,16 @@
     "precioCents": 25000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KEXP-12BK_frontal.f5c992bb85b0.webp",
+        "alt": "Funda expandible 1/2\" KEXP-12BK — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KEXP-12BK_diagonal.5226f990025c.webp",
+        "alt": "Funda expandible 1/2\" KEXP-12BK — diagonal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23361,7 +23830,16 @@
     "precioCents": 22500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KEXP-14BK_frontal.46ca45068f7e.webp",
+        "alt": "Funda expandible 1/4\" KEXP-14BK — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KEXP-14BK_diagonal.2f0ecf9f07cf.webp",
+        "alt": "Funda expandible 1/4\" KEXP-14BK — diagonal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23409,7 +23887,16 @@
     "precioCents": 5000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KCLOTH_frontal.198126e56143.webp",
+        "alt": "Cinta de tela adhesiva aislante KCLOTH — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KCLOTH_diagonal.53b5b02f7512.webp",
+        "alt": "Cinta de tela adhesiva aislante KCLOTH — diagonal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23465,7 +23952,20 @@
     "precioCents": 27500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSSC-65_frontalateral.03a7a166fd5b.webp",
+        "alt": "Protectores de silicón para bocina 6.5\" KSSC-65 — frontal y lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSSC-65_diagonal.104de7c1c26a.webp",
+        "alt": "Protectores de silicón para bocina 6.5\" KSSC-65 — diagonal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSSC-65_lateral.d6b1ebee1a34.webp",
+        "alt": "Protectores de silicón para bocina 6.5\" KSSC-65 — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23521,7 +24021,12 @@
     "precioCents": 15000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSM-8_frontal.1226d60874b6.webp",
+        "alt": "Alza para bocinas de 6.5\" — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23577,7 +24082,20 @@
     "precioCents": 199500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSE-2X12LINEX_frontal.9c40cebcf770.webp",
+        "alt": "Cajón porteado doble 12\" con recubrimiento Linex — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSE-2X12LINEX_diagonal.5c69ddb71e91.webp",
+        "alt": "Cajón porteado doble 12\" con recubrimiento Linex — diagonal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSE-2X12LINEX_posterior.14ca7c69961b.webp",
+        "alt": "Cajón porteado doble 12\" con recubrimiento Linex — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23633,7 +24151,20 @@
     "precioCents": 125000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSE-1X12LINEX_frontal.be513eaf2f8f.webp",
+        "alt": "Cajón porteado sencillo 12\" con recubrimiento Linex — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSE-1X12LINEX_diagonal.c964d7c24112.webp",
+        "alt": "Cajón porteado sencillo 12\" con recubrimiento Linex — diagonal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSE-1X12LINEX_posterior.2af10a4c52fd.webp",
+        "alt": "Cajón porteado sencillo 12\" con recubrimiento Linex — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23681,7 +24212,16 @@
     "precioCents": 95000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KUE-1X12PC_frontal.a5b90b80d7bb.webp",
+        "alt": "Cajón sencillo 12\" alfombrado — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KUE-1X12PC_posterior.8b3a554e030e.webp",
+        "alt": "Cajón sencillo 12\" alfombrado — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -27014,7 +27554,12 @@
     "precioCents": 319500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSL-10DF_frontal.c17da367307b.webp",
+        "alt": "Cajón amplificado con subwoofer de 10\" y radiador pasivo KSL-10DF — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true
   },
@@ -27086,7 +27631,12 @@
     "precioCents": 299500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSL-10P_frontal.8a6a72c575ef.webp",
+        "alt": "Cajón amplificado con subwoofer plano de 10\" KSL-10P — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true
   },
