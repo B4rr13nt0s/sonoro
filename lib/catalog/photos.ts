@@ -116,6 +116,9 @@ export function emparejarFotosConSkus(
 const VISTAS_COMPUESTAS: Readonly<Record<string, string>> = {
   frontalposterior: "frontal y posterior",
   frontalateral: "frontal y lateral",
+  lateralfrontal: "lateral y frontal",
+  posteriorlateral: "posterior y lateral",
+  lateralinferior: "lateral inferior",
   diagonalderecha: "diagonal derecha",
   diagonalizquierda: "diagonal izquierda",
 };
