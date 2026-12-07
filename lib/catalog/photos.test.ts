@@ -192,6 +192,8 @@ test("vistaLegible: el alt no lleva identificadores de archivo", () => {
   assert.equal(vistaLegible("tres_cuartos"), "tres cuartos");
   assert.equal(vistaLegible("frontalposterior"), "frontal y posterior");
   assert.equal(vistaLegible("frontalateral"), "frontal y lateral");
+  assert.equal(vistaLegible("posteriorlateral"), "posterior y lateral");
+  assert.equal(vistaLegible("lateralinferior"), "lateral inferior");
   assert.equal(vistaLegible("instalado2"), "instalado 2");
   assert.equal(vistaLegible("diagonalderecha"), "diagonal derecha");
 });

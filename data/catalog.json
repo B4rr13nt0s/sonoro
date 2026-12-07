@@ -1165,7 +1165,12 @@
     "precioCents": 469500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/NANO10SPX_diagonal.303a103f7a7e.webp",
+        "alt": "Subwoofer amplificado de 10\" NANO10SPX — diagonal"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -1244,7 +1249,24 @@
     "precioCents": 409500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/M71512_frontal.c5d316e945e0.webp",
+        "alt": "Subwoofer M7 de 15\" M71512 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/M71512_lateral1.d97995cb2279.webp",
+        "alt": "Subwoofer M7 de 15\" M71512 — lateral 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/M71512_lateral2.1ca568dbcadb.webp",
+        "alt": "Subwoofer M7 de 15\" M71512 — lateral 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/M71512_lateralinferior.c183a413ea49.webp",
+        "alt": "Subwoofer M7 de 15\" M71512 — lateral inferior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -1329,7 +1351,24 @@
     "precioCents": 249500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MB1524_frontal.54b3b9a78c83.webp",
+        "alt": "Subwoofer MB de 15\" MB1524 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MB1524_lateral.1cc8fe4ff163.webp",
+        "alt": "Subwoofer MB de 15\" MB1524 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MB1524_lateral2.88f82f16fd33.webp",
+        "alt": "Subwoofer MB de 15\" MB1524 — lateral 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MB1524_lateralinferior.5f866672bcf5.webp",
+        "alt": "Subwoofer MB de 15\" MB1524 — lateral inferior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -1410,7 +1449,24 @@
     "precioCents": 329500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJM812_frontal.8a058bdd919c.webp",
+        "alt": "Subwoofer MOJO Mini de 8\" MJM812 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJM812_lateral.afe045c107bd.webp",
+        "alt": "Subwoofer MOJO Mini de 8\" MJM812 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJM812_lateral2.230739e925a6.webp",
+        "alt": "Subwoofer MOJO Mini de 8\" MJM812 — lateral 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJM812_lateralinferior.78a86da4873e.webp",
+        "alt": "Subwoofer MOJO Mini de 8\" MJM812 — lateral inferior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -1491,7 +1547,24 @@
     "precioCents": 239500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJM612_frontal.2ce4ffd9ce6d.webp",
+        "alt": "Subwoofer MOJO Mini de 6.5\" MJM612 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJM612_lateral.07f2c91b7226.webp",
+        "alt": "Subwoofer MOJO Mini de 6.5\" MJM612 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJM612_lateral2.1357b28e04af.webp",
+        "alt": "Subwoofer MOJO Mini de 6.5\" MJM612 — lateral 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJM612_lateralinferior.32e2824033d8.webp",
+        "alt": "Subwoofer MOJO Mini de 6.5\" MJM612 — lateral inferior"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -1572,7 +1645,16 @@
     "precioCents": 355000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP1544_frontal.8c4838801fa8.webp",
+        "alt": "Subwoofer MOJO Pro de 15\" MJP1544 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP1544_lateral.67b3e505c103.webp",
+        "alt": "Subwoofer MOJO Pro de 15\" MJP1544 — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -1653,7 +1735,20 @@
     "precioCents": 309500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP1244_frontal.9a84ea17905e.webp",
+        "alt": "Subwoofer MOJO Pro de 12\" MJP1244 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP1244_frontalateral.d26029d24a54.webp",
+        "alt": "Subwoofer MOJO Pro de 12\" MJP1244 — frontal y lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP1244_posteriorlateral.f88d00ee966b.webp",
+        "alt": "Subwoofer MOJO Pro de 12\" MJP1244 — posterior y lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -1730,7 +1825,20 @@
     "precioCents": 229500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP844_frontal.d08d7c58a10b.webp",
+        "alt": "Subwoofer MOJO Pro de 8\" MJP844 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP844_lateral.355aa2e51e47.webp",
+        "alt": "Subwoofer MOJO Pro de 8\" MJP844 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP844_posteriorlateral.738dce5d8e48.webp",
+        "alt": "Subwoofer MOJO Pro de 8\" MJP844 — posterior y lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -1811,7 +1919,20 @@
     "precioCents": 299500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXS1224_frontal.fcf4cd8daac9.webp",
+        "alt": "Subwoofer Power Reference plano de 12\" PRXS1224 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXS1224_lateral.c3d30225c26e.webp",
+        "alt": "Subwoofer Power Reference plano de 12\" PRXS1224 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXS1224_perspectiva.2230f6ce1df2.webp",
+        "alt": "Subwoofer Power Reference plano de 12\" PRXS1224 — perspectiva"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -1896,7 +2017,20 @@
     "precioCents": 279500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXS1024_frontal.21e9e1c93109.webp",
+        "alt": "Subwoofer Power Reference plano de 10\" PRXS1024 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXS1024_lateral.0c93745034d6.webp",
+        "alt": "Subwoofer Power Reference plano de 10\" PRXS1024 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXS1024_perspectiva.c642647207c4.webp",
+        "alt": "Subwoofer Power Reference plano de 10\" PRXS1024 — perspectiva"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -1977,7 +2111,24 @@
     "precioCents": 199500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXL12FT_frontal.8580e5736eb4.webp",
+        "alt": "Subwoofer Power Reference de 12\" PRXL12FT — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXL12FT_frontal2.1812210c5012.webp",
+        "alt": "Subwoofer Power Reference de 12\" PRXL12FT — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXL12FT_lateral.28d69be66e4d.webp",
+        "alt": "Subwoofer Power Reference de 12\" PRXL12FT — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXL12FT_posterior.89e36bc939fc.webp",
+        "alt": "Subwoofer Power Reference de 12\" PRXL12FT — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -2058,7 +2209,24 @@
     "precioCents": 185000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXL10FT_frontal.509cca0f83d6.webp",
+        "alt": "Subwoofer Power Reference de 10\" PRXL10FT — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXL10FT_frontal2.de0651e1da41.webp",
+        "alt": "Subwoofer Power Reference de 10\" PRXL10FT — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXL10FT_lateral.b94864620b3e.webp",
+        "alt": "Subwoofer Power Reference de 10\" PRXL10FT — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXL10FT_posterior.1d6b01ab3fd2.webp",
+        "alt": "Subwoofer Power Reference de 10\" PRXL10FT — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -2135,7 +2303,24 @@
     "precioCents": 165000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX12FT_frontal.48ce14412670.webp",
+        "alt": "Subwoofer Power Reference de 12\" PRX12FT — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX12FT_frontal2.82e5d2b455ff.webp",
+        "alt": "Subwoofer Power Reference de 12\" PRX12FT — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX12FT_lateral.327c4702ab57.webp",
+        "alt": "Subwoofer Power Reference de 12\" PRX12FT — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX12FT_posterior.ca0f400d1b39.webp",
+        "alt": "Subwoofer Power Reference de 12\" PRX12FT — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -2212,7 +2397,24 @@
     "precioCents": 155000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX10FT_frontal.101f4964a0f2.webp",
+        "alt": "Subwoofer Power Reference de 10\" PRX10FT — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX10FT_frontal2.094bfb548e44.webp",
+        "alt": "Subwoofer Power Reference de 10\" PRX10FT — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX10FT_lateral.d46d168ec111.webp",
+        "alt": "Subwoofer Power Reference de 10\" PRX10FT — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX10FT_posterior.4fd04ec01c57.webp",
+        "alt": "Subwoofer Power Reference de 10\" PRX10FT — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -2293,7 +2495,24 @@
     "precioCents": 139500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX824V2_frontal.cbb3b708d022.webp",
+        "alt": "Subwoofer Power Reference de 8\" PRX824V2 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX824V2_frontal2.10c5d2fe9f7d.webp",
+        "alt": "Subwoofer Power Reference de 8\" PRX824V2 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX824V2_lateral.4a8d31dd8b79.webp",
+        "alt": "Subwoofer Power Reference de 8\" PRX824V2 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX824V2_posterior.f7bcc7ca9570.webp",
+        "alt": "Subwoofer Power Reference de 8\" PRX824V2 — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -2378,7 +2597,24 @@
     "precioCents": 79500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX624_frontal.11b1b61043fd.webp",
+        "alt": "Subwoofer Power Reference de 6.5\" PRX624 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX624_frontal2.ce08bbd86615.webp",
+        "alt": "Subwoofer Power Reference de 6.5\" PRX624 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX624_lateral.0b31df8ac1bb.webp",
+        "alt": "Subwoofer Power Reference de 6.5\" PRX624 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX624_posterior.328a94775fea.webp",
+        "alt": "Subwoofer Power Reference de 6.5\" PRX624 — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -2459,7 +2695,20 @@
     "precioCents": 99500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX1244V_frontal.9b355e0cb695.webp",
+        "alt": "Subwoofer Street Reference de 12\" SRX1244V — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX1244V_lateral.9591fb65a7c0.webp",
+        "alt": "Subwoofer Street Reference de 12\" SRX1244V — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX1244V_posterior.7baeadfd2dc6.webp",
+        "alt": "Subwoofer Street Reference de 12\" SRX1244V — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -6171,7 +6420,12 @@
     "precioCents": 379500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS60C_frontal.801d7f0f0861.webp",
+        "alt": "Componentes MClass de 6.5\" MS60C — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -6260,7 +6514,28 @@
     "precioCents": 279500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS69V_frontal.967ebeed0011.webp",
+        "alt": "Bocinas convertibles MClass de 6x9\" MS69V — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS69V_frontal2.04593bd2af01.webp",
+        "alt": "Bocinas convertibles MClass de 6x9\" MS69V — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS69V_lateral.ead2687d721d.webp",
+        "alt": "Bocinas convertibles MClass de 6x9\" MS69V — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS69V_lateralfrontal.75edfd0309e2.webp",
+        "alt": "Bocinas convertibles MClass de 6x9\" MS69V — lateral y frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS69V_posterior.adfc259aa9f7.webp",
+        "alt": "Bocinas convertibles MClass de 6x9\" MS69V — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -6353,7 +6628,28 @@
     "precioCents": 239500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS60V_frontal.dc9be56c8e40.webp",
+        "alt": "Bocinas convertibles MClass de 6.5\" MS60V — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS60V_frontal2.d502034d1fa6.webp",
+        "alt": "Bocinas convertibles MClass de 6.5\" MS60V — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS60V_lateral1.10003497f087.webp",
+        "alt": "Bocinas convertibles MClass de 6.5\" MS60V — lateral 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS60V_lateral2.50a11dabcae9.webp",
+        "alt": "Bocinas convertibles MClass de 6.5\" MS60V — lateral 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS60V_posterior.b1af6ad623f5.webp",
+        "alt": "Bocinas convertibles MClass de 6.5\" MS60V — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -6438,7 +6734,16 @@
     "precioCents": 175000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_frontal.98b339315de6.webp",
+        "alt": "Tweeters MSeries de 1\" MSA1 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_frontal2.686c52488d6a.webp",
+        "alt": "Tweeters MSeries de 1\" MSA1 — frontal 2"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -6523,7 +6828,12 @@
     "precioCents": 165000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MCX57_frontal.999496c4df17.webp",
+        "alt": "Bocinas coaxiales MClass de 5x7\" MCX57 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -6608,7 +6918,12 @@
     "precioCents": 115000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS25_frontal.e5e91f8eebf2.webp",
+        "alt": "Bocinas de rango medio MSeries de 2.5\" MS25 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -6701,7 +7016,12 @@
     "precioCents": 459500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6C_comp.02157962aec6.webp",
+        "alt": "Juego de componentes MOJO Pro 6.5\" MJP6C — comp"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -6796,7 +7116,16 @@
     "precioCents": 399500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_frontal.fbbba76bab2a.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 6x9\" MJP69 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_posterior.94c015a30722.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 6x9\" MJP69 — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -6895,7 +7224,16 @@
     "precioCents": 379500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_frontal.fddbfbcd9f93.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 8\" MJP8 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_posterior.dad94ffdcd3b.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 8\" MJP8 — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -6994,7 +7332,16 @@
     "precioCents": 299500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_frontal.0d843a6d1989.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 6.5\" MJP6 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_posterior.6757c7a1390c.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 6.5\" MJP6 — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -7075,7 +7422,16 @@
     "precioCents": 199500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_frontal.d1ecac249925.webp",
+        "alt": "Tweeter tipo bala MOJO Pro de 25 mm MJPT25 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_comp.fcf850318658.webp",
+        "alt": "Tweeter tipo bala MOJO Pro de 25 mm MJPT25 — comp"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -7164,7 +7520,12 @@
     "precioCents": 189500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX60C_frontal.f988876fddf2.webp",
+        "alt": "Componentes Power Reference de 6.5\" PRX60C — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -7253,7 +7614,20 @@
     "precioCents": 179500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX6903_frontal.cee5c82cb9f2.webp",
+        "alt": "Bocinas coaxiales Power Reference de 6x9\" PRX6903 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX6903_frontal2.2ae375a53792.webp",
+        "alt": "Bocinas coaxiales Power Reference de 6x9\" PRX6903 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX6903_lateral.fad9369519f5.webp",
+        "alt": "Bocinas coaxiales Power Reference de 6x9\" PRX6903 — lateral"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -7342,7 +7716,20 @@
     "precioCents": 159500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX603_frontal.8e4951f3b15f.webp",
+        "alt": "Bocinas coaxiales Power Reference de 6.5\" PRX603 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX603_frontal2.4e3a58fdee0a.webp",
+        "alt": "Bocinas coaxiales Power Reference de 6.5\" PRX603 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX603_lateral.dffabc6e6d03.webp",
+        "alt": "Bocinas coaxiales Power Reference de 6.5\" PRX603 — lateral"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -7431,7 +7818,16 @@
     "precioCents": 139500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX57_frontal.c9e0845f80d7.webp",
+        "alt": "Bocinas coaxiales Power Reference de 5x7\" PRX57 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX57_lateral.c8c4ac1053ab.webp",
+        "alt": "Bocinas coaxiales Power Reference de 5x7\" PRX57 — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -7520,7 +7916,20 @@
     "precioCents": 119500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX5_frontal.7a25709815de.webp",
+        "alt": "Bocinas coaxiales Power Reference 5.25\" PRX5 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX5_frontal2.edf7cfc45a04.webp",
+        "alt": "Bocinas coaxiales Power Reference 5.25\" PRX5 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX5_lateral.a8764a97a18d.webp",
+        "alt": "Bocinas coaxiales Power Reference 5.25\" PRX5 — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -7605,7 +8014,16 @@
     "precioCents": 99500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXP4_frontal.c0698fa0d24a.webp",
+        "alt": "Bocinas Point Source Power Reference de 4\" PRXP4 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXP4_lateral.e81b784fc13b.webp",
+        "alt": "Bocinas Point Source Power Reference de 4\" PRXP4 — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -7690,7 +8108,16 @@
     "precioCents": 79500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXP3_frontal.85329430e009.webp",
+        "alt": "Bocinas Point Source Power Reference de 3.5\" PRXP3 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXP3_lateral.370e76a4571b.webp",
+        "alt": "Bocinas Point Source Power Reference de 3.5\" PRXP3 — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -7775,7 +8202,16 @@
     "precioCents": 59500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX27_frontal.215979faef99.webp",
+        "alt": "Bocinas coaxiales Power Reference de 2.75\" PRX27 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX27_lateral.5dff0a29c914.webp",
+        "alt": "Bocinas coaxiales Power Reference de 2.75\" PRX27 — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -7860,7 +8296,16 @@
     "precioCents": 79500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX10_frontal.dbe32816526d.webp",
+        "alt": "Tweeters Power Reference de 1\" PRX10 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX10_lateral.cada0bcb6f46.webp",
+        "alt": "Tweeters Power Reference de 1\" PRX10 — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -16674,7 +17119,20 @@
     "precioCents": 859500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/VIV750.6V2_frontal.685d186c421c.webp",
+        "alt": "Amplificador VIV de 6 canales VIV750.6V2 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/VIV750.6V2_inferior.4cc603797e5f.webp",
+        "alt": "Amplificador VIV de 6 canales VIV750.6V2 — inferior"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/VIV750.6V2_lateral.397f8f63e138.webp",
+        "alt": "Amplificador VIV de 6 canales VIV750.6V2 — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -16765,7 +17223,20 @@
     "precioCents": 699500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/VIV1100.1V2_frontal.b50b58dd20e0.webp",
+        "alt": "Amplificador VIV monoblock VIV1100.1V2 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/VIV1100.1V2_inferior.c423e1a23151.webp",
+        "alt": "Amplificador VIV monoblock VIV1100.1V2 — inferior"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/VIV1100.1V2_lateral.5c0d0cdb3acf.webp",
+        "alt": "Amplificador VIV monoblock VIV1100.1V2 — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -16865,7 +17336,20 @@
     "precioCents": 719500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/VIV600.4V2_frontal.e40637eca135.webp",
+        "alt": "Amplificador VIV de 4 canales VIV600.4V2 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/VIV600.4V2_inferior.ca533da3619d.webp",
+        "alt": "Amplificador VIV de 4 canales VIV600.4V2 — inferior"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/VIV600.4V2_lateral.196a679eab78.webp",
+        "alt": "Amplificador VIV de 4 canales VIV600.4V2 — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -16956,7 +17440,20 @@
     "precioCents": 559500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/VIV400.4V2_frontal.e0a721046c93.webp",
+        "alt": "Amplificador VIV de 4 canales VIV400.4V2 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/VIV400.4V2_inferior.e5d21cd194f8.webp",
+        "alt": "Amplificador VIV de 4 canales VIV400.4V2 — inferior"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/VIV400.4V2_lateral.d13c2e8e2981.webp",
+        "alt": "Amplificador VIV de 4 canales VIV400.4V2 — lateral"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -17043,7 +17540,24 @@
     "precioCents": 659500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP1500.1_frontal.a39614e4fd89.webp",
+        "alt": "Amplificador MOJO Pro monoblock MJP1500.1 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP1500.1_comp.82e0e3157535.webp",
+        "alt": "Amplificador MOJO Pro monoblock MJP1500.1 — comp"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP1500.1_lateral1.ea6dd42b1e91.webp",
+        "alt": "Amplificador MOJO Pro monoblock MJP1500.1 — lateral 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP1500.1_lateral2.85ed90036229.webp",
+        "alt": "Amplificador MOJO Pro monoblock MJP1500.1 — lateral 2"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -17143,7 +17657,24 @@
     "precioCents": 519500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP1000.1_frontal.ad8b5f14ffa6.webp",
+        "alt": "Amplificador MOJO Pro monoblock MJP1000.1 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP1000.1_comp.d72eebdf50cc.webp",
+        "alt": "Amplificador MOJO Pro monoblock MJP1000.1 — comp"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP1000.1_lateral1.7912b6e7e030.webp",
+        "alt": "Amplificador MOJO Pro monoblock MJP1000.1 — lateral 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP1000.1_lateral2.1741bbeb72ff.webp",
+        "alt": "Amplificador MOJO Pro monoblock MJP1000.1 — lateral 2"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -17239,7 +17770,24 @@
     "precioCents": 519500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP800.4_frontal.ad8b5f14ffa6.webp",
+        "alt": "Amplificador MOJO Pro de 4 canales MJP800.4 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP800.4_comp.d72eebdf50cc.webp",
+        "alt": "Amplificador MOJO Pro de 4 canales MJP800.4 — comp"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP800.4_lateral1.7912b6e7e030.webp",
+        "alt": "Amplificador MOJO Pro de 4 canales MJP800.4 — lateral 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP800.4_lateral2.1741bbeb72ff.webp",
+        "alt": "Amplificador MOJO Pro de 4 canales MJP800.4 — lateral 2"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -17322,7 +17870,16 @@
     "precioCents": 679500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX800.5V2_frontal.f60278d5d703.webp",
+        "alt": "Amplificador Power Reference de 5 canales PRX800.5V2 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX800.5V2_posterior.ae5cc4ff72fd.webp",
+        "alt": "Amplificador Power Reference de 5 canales PRX800.5V2 — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -17409,7 +17966,16 @@
     "precioCents": 629500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX1500.1V2_frontal.fa8003daa4e8.webp",
+        "alt": "Amplificador Power Reference monoblock PRX1500.1V2 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX1500.1V2_posterior.bed5f85149f3.webp",
+        "alt": "Amplificador Power Reference monoblock PRX1500.1V2 — posterior"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -17509,7 +18075,16 @@
     "precioCents": 499500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX1000.1V2_frontal.1b67f5eec2ff.webp",
+        "alt": "Amplificador Power Reference monoblock PRX1000.1V2 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX1000.1V2_posterior.129b4d16f55f.webp",
+        "alt": "Amplificador Power Reference monoblock PRX1000.1V2 — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -17605,7 +18180,16 @@
     "precioCents": 399500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX500.4V2_frontal.011356cfc2c1.webp",
+        "alt": "Amplificador Power Reference de 4 canales PRX500.4V2 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRX500.4V2_posterior.3815a4acdd5f.webp",
+        "alt": "Amplificador Power Reference de 4 canales PRX500.4V2 — posterior"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -17700,7 +18284,16 @@
     "precioCents": 269500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX600.1V_frontal.896207ccfd02.webp",
+        "alt": "Amplificador Street Reference monoblock SRX600.1V — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX600.1V_lateral.d6d3aea82458.webp",
+        "alt": "Amplificador Street Reference monoblock SRX600.1V — lateral"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -17792,7 +18385,16 @@
     "precioCents": 209500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX300.1V_frontal.074bcd41b234.webp",
+        "alt": "Amplificador Street Reference monoblock SRX300.1V — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX300.1V_lateral.45ffc286c32f.webp",
+        "alt": "Amplificador Street Reference monoblock SRX300.1V — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -17896,7 +18498,16 @@
     "precioCents": 269500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX300.4V_frontal.57e07c4b4a13.webp",
+        "alt": "Amplificador Street Reference de 4 canales SRX300.4V — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX300.4V_lateral.69acc006be3d.webp",
+        "alt": "Amplificador Street Reference de 4 canales SRX300.4V — lateral"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -27772,7 +28383,16 @@
     "precioCents": 599500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXE12DFT_frontal.2e9c9d208f8a.webp",
+        "alt": "Cajón Power Reference doble de 12\" PRXE12DFT — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXE12DFT_lateral.f5a0daf3f90a.webp",
+        "alt": "Cajón Power Reference doble de 12\" PRXE12DFT — lateral"
+      }
+    ],
     "destacado": true,
     "activo": true
   },
@@ -27844,7 +28464,16 @@
     "precioCents": 399500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXE12SFT_frontal.f341775b9867.webp",
+        "alt": "Cajón Power Reference singular de 12\" PRXE12SFT — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXE12SFT_lateral.852f158a265c.webp",
+        "alt": "Cajón Power Reference singular de 12\" PRXE12SFT — lateral"
+      }
+    ],
     "destacado": true,
     "activo": true
   },
@@ -27912,7 +28541,24 @@
     "precioCents": 559500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXE12DP_frontal.64094dbc5fcb.webp",
+        "alt": "Cajón amplificado Street Reference doble de 12\" SRXE12DP — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXE12DP_comp.e9e6ffb7d242.webp",
+        "alt": "Cajón amplificado Street Reference doble de 12\" SRXE12DP — comp"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXE12DP_compc.896a8fe691b8.webp",
+        "alt": "Cajón amplificado Street Reference doble de 12\" SRXE12DP — compc"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXE12DP_perspectiva.ddaaf6f6824b.webp",
+        "alt": "Cajón amplificado Street Reference doble de 12\" SRXE12DP — perspectiva"
+      }
+    ],
     "destacado": true,
     "activo": true
   },
@@ -27980,7 +28626,16 @@
     "precioCents": 399500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXE12SA_frontal.f3289516b67b.webp",
+        "alt": "Cajón amplificado Street Reference singular de 12\" SRXE12SA — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXE12SA_posterior.079b1c8b521d.webp",
+        "alt": "Cajón amplificado Street Reference singular de 12\" SRXE12SA — posterior"
+      }
+    ],
     "destacado": true,
     "activo": true
   },
@@ -28106,7 +28761,20 @@
     "precioCents": 179500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MFLOWBTK_frontal.78cffdf3b6ac.webp",
+        "alt": "Bocina Bluetooth MFLOWBTK — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MFLOWBTK_comp.bfc69a65635a.webp",
+        "alt": "Bocina Bluetooth MFLOWBTK — comp"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MFLOWBTK_lateral.411fa6a0645d.webp",
+        "alt": "Bocina Bluetooth MFLOWBTK — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true
   }
