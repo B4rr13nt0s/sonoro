@@ -6834,12 +6834,12 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MCX57_completo.a965234582e0.webp",
-        "alt": "Bocinas coaxiales MClass de 5x7\" MCX57 — completo"
-      },
-      {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MCX57_frontal.80e5b813bab7.webp",
         "alt": "Bocinas coaxiales MClass de 5x7\" MCX57 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MCX57_comp.a965234582e0.webp",
+        "alt": "Bocinas coaxiales MClass de 5x7\" MCX57 — comp"
       },
       {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MCX57_lateral.16095c3dbb15.webp",
