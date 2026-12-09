@@ -6736,12 +6736,16 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_frontal.98b339315de6.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_frontal.9782078005de.webp",
         "alt": "Tweeters MSeries de 1\" MSA1 — frontal"
       },
       {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_frontal2.686c52488d6a.webp",
         "alt": "Tweeters MSeries de 1\" MSA1 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_comp.98b339315de6.webp",
+        "alt": "Tweeters MSeries de 1\" MSA1 — comp"
       }
     ],
     "destacado": true,
@@ -6830,8 +6834,16 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MCX57_frontal.999496c4df17.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MCX57_completo.a965234582e0.webp",
+        "alt": "Bocinas coaxiales MClass de 5x7\" MCX57 — completo"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MCX57_frontal.80e5b813bab7.webp",
         "alt": "Bocinas coaxiales MClass de 5x7\" MCX57 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MCX57_lateral.16095c3dbb15.webp",
+        "alt": "Bocinas coaxiales MClass de 5x7\" MCX57 — lateral"
       }
     ],
     "destacado": false,
@@ -6920,8 +6932,20 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS25_frontal.e5e91f8eebf2.webp",
-        "alt": "Bocinas de rango medio MSeries de 2.5\" MS25 — frontal"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS25_frontal1.a7587700a05b.webp",
+        "alt": "Bocinas de rango medio MSeries de 2.5\" MS25 — frontal 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS25_frontal2.12186feb6d8e.webp",
+        "alt": "Bocinas de rango medio MSeries de 2.5\" MS25 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS25_lateral.984f414d3782.webp",
+        "alt": "Bocinas de rango medio MSeries de 2.5\" MS25 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS25_posterior.557a46f128ef.webp",
+        "alt": "Bocinas de rango medio MSeries de 2.5\" MS25 — posterior"
       }
     ],
     "destacado": false,
@@ -7118,11 +7142,19 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_frontal.fbbba76bab2a.webp",
-        "alt": "Bocinas de medio rango MOJO Pro Neo de 6x9\" MJP69 — frontal"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_frontal1.8818d4e1cb58.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 6x9\" MJP69 — frontal 1"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_posterior.94c015a30722.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_frontal2.2a86c2e04bf4.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 6x9\" MJP69 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_lateral.0a5bc9a4f34d.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 6x9\" MJP69 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_posterior.2903de8cc8a1.webp",
         "alt": "Bocinas de medio rango MOJO Pro Neo de 6x9\" MJP69 — posterior"
       }
     ],
@@ -7226,11 +7258,19 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_frontal.fddbfbcd9f93.webp",
-        "alt": "Bocinas de medio rango MOJO Pro Neo de 8\" MJP8 — frontal"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_frontal1.73fe7eed5962.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 8\" MJP8 — frontal 1"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_posterior.dad94ffdcd3b.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_frontal2.3d64c91427bc.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 8\" MJP8 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_lateral.e2e533f6896c.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 8\" MJP8 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_posterior.45932229d953.webp",
         "alt": "Bocinas de medio rango MOJO Pro Neo de 8\" MJP8 — posterior"
       }
     ],
@@ -7334,11 +7374,19 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_frontal.0d843a6d1989.webp",
-        "alt": "Bocinas de medio rango MOJO Pro Neo de 6.5\" MJP6 — frontal"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_frontal1.73fe7eed5962.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 6.5\" MJP6 — frontal 1"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_posterior.6757c7a1390c.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_frontal2.3d64c91427bc.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 6.5\" MJP6 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_lateral.e2e533f6896c.webp",
+        "alt": "Bocinas de medio rango MOJO Pro Neo de 6.5\" MJP6 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_posterior.45932229d953.webp",
         "alt": "Bocinas de medio rango MOJO Pro Neo de 6.5\" MJP6 — posterior"
       }
     ],
@@ -7424,12 +7472,20 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_frontal.d1ecac249925.webp",
-        "alt": "Tweeter tipo bala MOJO Pro de 25 mm MJPT25 — frontal"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_frontal1.fe97054ce1f3.webp",
+        "alt": "Tweeter tipo bala MOJO Pro de 25 mm MJPT25 — frontal 1"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_comp.fcf850318658.webp",
-        "alt": "Tweeter tipo bala MOJO Pro de 25 mm MJPT25 — comp"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_frontal2.afcbb0c6c4af.webp",
+        "alt": "Tweeter tipo bala MOJO Pro de 25 mm MJPT25 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_lateral.d50806ac7dc4.webp",
+        "alt": "Tweeter tipo bala MOJO Pro de 25 mm MJPT25 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_posterior.230be4ab9ce3.webp",
+        "alt": "Tweeter tipo bala MOJO Pro de 25 mm MJPT25 — posterior"
       }
     ],
     "destacado": false,
@@ -12068,8 +12124,12 @@
     "disponibilidad": "agotado",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/P1T-S_frontal.f1238d9faf50.webp",
-        "alt": "Tweeters Punch P1 de 1\" P1T-S — frontal"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/P1T-S_frontal1.084480605366.webp",
+        "alt": "Tweeters Punch P1 de 1\" P1T-S — frontal 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/P1T-S_frontal2.f1238d9faf50.webp",
+        "alt": "Tweeters Punch P1 de 1\" P1T-S — frontal 2"
       },
       {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/P1T-S_grupal.df0e2cc84b64.webp",
