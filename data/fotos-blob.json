@@ -1249,10 +1249,20 @@
     "hash": "5f866672bcf5",
     "bytes": 59530
   },
+  "MCX57_completo.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MCX57_completo.a965234582e0.webp",
+    "hash": "a965234582e0",
+    "bytes": 65176
+  },
   "MCX57_frontal.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MCX57_frontal.999496c4df17.webp",
-    "hash": "999496c4df17",
-    "bytes": 73878
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MCX57_frontal.80e5b813bab7.webp",
+    "hash": "80e5b813bab7",
+    "bytes": 68842
+  },
+  "MCX57_lateral.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MCX57_lateral.16095c3dbb15.webp",
+    "hash": "16095c3dbb15",
+    "bytes": 60282
   },
   "MFLOWBTK_comp.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MFLOWBTK_comp.bfc69a65635a.webp",
@@ -1374,30 +1384,50 @@
     "hash": "67b3e505c103",
     "bytes": 50484
   },
-  "MJP69_frontal.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_frontal.fbbba76bab2a.webp",
-    "hash": "fbbba76bab2a",
-    "bytes": 115148
+  "MJP69_frontal1.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_frontal1.8818d4e1cb58.webp",
+    "hash": "8818d4e1cb58",
+    "bytes": 57164
+  },
+  "MJP69_frontal2.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_frontal2.2a86c2e04bf4.webp",
+    "hash": "2a86c2e04bf4",
+    "bytes": 103270
+  },
+  "MJP69_lateral.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_lateral.0a5bc9a4f34d.webp",
+    "hash": "0a5bc9a4f34d",
+    "bytes": 37240
   },
   "MJP69_posterior.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_posterior.94c015a30722.webp",
-    "hash": "94c015a30722",
-    "bytes": 97946
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP69_posterior.2903de8cc8a1.webp",
+    "hash": "2903de8cc8a1",
+    "bytes": 77640
   },
   "MJP6C_comp.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6C_comp.02157962aec6.webp",
     "hash": "02157962aec6",
     "bytes": 88940
   },
-  "MJP6_frontal.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_frontal.0d843a6d1989.webp",
-    "hash": "0d843a6d1989",
-    "bytes": 76298
+  "MJP6_frontal1.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_frontal1.73fe7eed5962.webp",
+    "hash": "73fe7eed5962",
+    "bytes": 61684
+  },
+  "MJP6_frontal2.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_frontal2.3d64c91427bc.webp",
+    "hash": "3d64c91427bc",
+    "bytes": 60050
+  },
+  "MJP6_lateral.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_lateral.e2e533f6896c.webp",
+    "hash": "e2e533f6896c",
+    "bytes": 30536
   },
   "MJP6_posterior.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_posterior.6757c7a1390c.webp",
-    "hash": "6757c7a1390c",
-    "bytes": 63674
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP6_posterior.45932229d953.webp",
+    "hash": "45932229d953",
+    "bytes": 54148
   },
   "MJP800.4_comp.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP800.4_comp.d72eebdf50cc.webp",
@@ -1434,30 +1464,65 @@
     "hash": "738dce5d8e48",
     "bytes": 72194
   },
-  "MJP8_frontal.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_frontal.fddbfbcd9f93.webp",
-    "hash": "fddbfbcd9f93",
-    "bytes": 76588
+  "MJP8_frontal1.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_frontal1.73fe7eed5962.webp",
+    "hash": "73fe7eed5962",
+    "bytes": 61684
+  },
+  "MJP8_frontal2.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_frontal2.3d64c91427bc.webp",
+    "hash": "3d64c91427bc",
+    "bytes": 60050
+  },
+  "MJP8_lateral.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_lateral.e2e533f6896c.webp",
+    "hash": "e2e533f6896c",
+    "bytes": 30536
   },
   "MJP8_posterior.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_posterior.dad94ffdcd3b.webp",
-    "hash": "dad94ffdcd3b",
-    "bytes": 66896
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJP8_posterior.45932229d953.webp",
+    "hash": "45932229d953",
+    "bytes": 54148
   },
-  "MJPT25_comp.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_comp.fcf850318658.webp",
-    "hash": "fcf850318658",
-    "bytes": 42680
+  "MJPT25_frontal1.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_frontal1.fe97054ce1f3.webp",
+    "hash": "fe97054ce1f3",
+    "bytes": 30474
   },
-  "MJPT25_frontal.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_frontal.d1ecac249925.webp",
-    "hash": "d1ecac249925",
-    "bytes": 40404
+  "MJPT25_frontal2.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_frontal2.afcbb0c6c4af.webp",
+    "hash": "afcbb0c6c4af",
+    "bytes": 34806
   },
-  "MS25_frontal.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS25_frontal.e5e91f8eebf2.webp",
-    "hash": "e5e91f8eebf2",
-    "bytes": 50164
+  "MJPT25_lateral.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_lateral.d50806ac7dc4.webp",
+    "hash": "d50806ac7dc4",
+    "bytes": 40134
+  },
+  "MJPT25_posterior.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MJPT25_posterior.230be4ab9ce3.webp",
+    "hash": "230be4ab9ce3",
+    "bytes": 47492
+  },
+  "MS25_frontal1.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS25_frontal1.a7587700a05b.webp",
+    "hash": "a7587700a05b",
+    "bytes": 124804
+  },
+  "MS25_frontal2.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS25_frontal2.12186feb6d8e.webp",
+    "hash": "12186feb6d8e",
+    "bytes": 39444
+  },
+  "MS25_lateral.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS25_lateral.984f414d3782.webp",
+    "hash": "984f414d3782",
+    "bytes": 58088
+  },
+  "MS25_posterior.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS25_posterior.557a46f128ef.webp",
+    "hash": "557a46f128ef",
+    "bytes": 150708
   },
   "MS60C_frontal.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MS60C_frontal.801d7f0f0861.webp",
@@ -1514,10 +1579,15 @@
     "hash": "adfc259aa9f7",
     "bytes": 62528
   },
-  "MSA1_frontal.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_frontal.98b339315de6.webp",
+  "MSA1_comp.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_comp.98b339315de6.webp",
     "hash": "98b339315de6",
     "bytes": 36254
+  },
+  "MSA1_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_frontal.9782078005de.webp",
+    "hash": "9782078005de",
+    "bytes": 121372
   },
   "MSA1_frontal2.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_frontal2.686c52488d6a.webp",
@@ -1679,8 +1749,13 @@
     "hash": "5aba980e6364",
     "bytes": 47762
   },
-  "P1T-S_frontal.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/P1T-S_frontal.f1238d9faf50.webp",
+  "P1T-S_frontal1.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/P1T-S_frontal1.084480605366.webp",
+    "hash": "084480605366",
+    "bytes": 154072
+  },
+  "P1T-S_frontal2.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/P1T-S_frontal2.f1238d9faf50.webp",
     "hash": "f1238d9faf50",
     "bytes": 52582
   },
