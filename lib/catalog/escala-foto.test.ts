@@ -19,14 +19,14 @@ describe("escalaFotoCatalogo — una sola curva", () => {
   });
 
   it("da los valores de cada medida", () => {
-    assert.equal(bocina('4"'), 0.7);
-    assert.equal(bocina('5.25"'), 0.75);
-    assert.equal(bocina('6.5"'), 0.8);
-    assert.equal(bocina('8"'), 0.85);
-    assert.equal(sub('6.5"'), 0.8);
-    assert.equal(sub('8"'), 0.85);
-    assert.equal(sub('10"'), 0.9);
-    assert.equal(sub('12"'), 0.95);
+    assert.equal(bocina('4"'), 0.52);
+    assert.equal(bocina('5.25"'), 0.59);
+    assert.equal(bocina('6.5"'), 0.66);
+    assert.equal(bocina('8"'), 0.73);
+    assert.equal(sub('6.5"'), 0.66);
+    assert.equal(sub('8"'), 0.73);
+    assert.equal(sub('10"'), 0.82);
+    assert.equal(sub('12"'), 0.89);
     assert.equal(sub('15"'), 1);
   });
 
@@ -38,23 +38,30 @@ describe("escalaFotoCatalogo — una sola curva", () => {
     }
   });
 
-  it('los tweeters y las menores de 4" van entre 45 % y 65 %', () => {
-    assert.equal(bocina('3/4"'), 0.45);
-    assert.equal(bocina('7/8"'), 0.45);
-    assert.equal(bocina('1"'), 0.45);
-    assert.equal(bocina('3.5"'), 0.65);
+  it('los tweeters y las menores de 4" van entre 35 % y 48 %', () => {
+    assert.equal(bocina('3/4"'), 0.35);
+    assert.equal(bocina('7/8"'), 0.35);
+    assert.equal(bocina('1"'), 0.35);
+    assert.equal(bocina('3.5"'), 0.48);
     for (const medida of ['1.5"', '2.5"', '2.75"', "40 mm", "44.4 mm", "50 mm"]) {
       const escala = bocina(medida)!;
-      assert.ok(escala >= 0.45 && escala <= 0.65, `${medida} ${escala}`);
+      assert.ok(escala >= 0.35 && escala <= 0.48, `${medida} ${escala}`);
     }
-    casi(bocina('1.5"'), 0.45 + (0.2 * 0.5) / 2.5);
-    casi(bocina('2.5"'), 0.45 + (0.2 * 1.5) / 2.5);
-    casi(bocina("25.4 mm"), 0.45);
+    casi(bocina('1.5"'), 0.35 + (0.13 * 0.5) / 2.5);
+    casi(bocina('2.5"'), 0.35 + (0.13 * 1.5) / 2.5);
+    casi(bocina("25.4 mm"), 0.35);
   });
 
   it('una medida entre dos de la curva queda entre sus escalas (6.75")', () => {
     const escala = bocina('6.75"')!;
-    assert.ok(escala > 0.8 && escala < 0.85, String(escala));
+    assert.ok(escala > 0.66 && escala < 0.73, String(escala));
+  });
+
+  it("separa las medidas del medio: cada paso de 2\" suma al menos 6 puntos", () => {
+    for (const [menor, mayor] of [['6.5"', '8"'], ['8"', '10"'], ['10"', '12"']]) {
+      const dif = sub(mayor)! - sub(menor)!;
+      assert.ok(dif >= 0.06, `${menor} -> ${mayor}: ${dif}`);
+    }
   });
 
   it('nunca agranda: pasada la de 15" se queda en 1', () => {
@@ -63,16 +70,16 @@ describe("escalaFotoCatalogo — una sola curva", () => {
 });
 
 describe("escalaFotoCatalogo — ovaladas", () => {
-  it("van 10 puntos más grandes que la redonda de su clase", () => {
-    assert.equal(bocina('4x6"'), 0.8);
-    assert.equal(bocina('5x7"'), 0.85);
-    assert.equal(bocina('6x9"'), 0.9);
+  it("van 6 puntos más grandes que la redonda de su clase", () => {
+    assert.equal(bocina('4x6"'), 0.58);
+    assert.equal(bocina('5x7"'), 0.65);
+    assert.equal(bocina('6x9"'), 0.72);
     for (const [ovalada, redonda] of [
       ['4x6"', '4"'],
       ['5x7"', '5.25"'],
       ['6x9"', '6.5"'],
     ]) {
-      casi(bocina(ovalada), bocina(redonda)! + 0.1);
+      casi(bocina(ovalada), bocina(redonda)! + 0.06);
     }
   });
 
@@ -82,10 +89,10 @@ describe("escalaFotoCatalogo — ovaladas", () => {
   });
 
   it("el suplemento no toca a las redondas ni a los subwoofers", () => {
-    assert.equal(sub('10"'), 0.9);
-    assert.equal(bocina('4"'), 0.7);
-    assert.equal(bocina('5.25"'), 0.75);
-    assert.equal(bocina('6.5"'), 0.8);
+    assert.equal(sub('10"'), 0.82);
+    assert.equal(bocina('4"'), 0.52);
+    assert.equal(bocina('5.25"'), 0.59);
+    assert.equal(bocina('6.5"'), 0.66);
   });
 });
 
@@ -96,8 +103,8 @@ describe("escalaFotoCatalogo — lo que no lleva escala", () => {
   });
 
   it("una bocina que no es componente sí", () => {
-    assert.equal(bocina('6.5"', "coaxial-2v"), 0.8);
-    assert.equal(bocina('1"', "tweeter"), 0.45);
+    assert.equal(bocina('6.5"', "coaxial-2v"), 0.66);
+    assert.equal(bocina('1"', "tweeter"), 0.35);
   });
 
   it("otras categorías", () => {
