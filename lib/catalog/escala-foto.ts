@@ -20,15 +20,23 @@
 // interpola en línea recta; fuera de los extremos se queda en el del extremo.
 // Los tamaños que el negocio no nombró (3.5", 4.5", 6.75"…) caen entre los dos
 // vecinos en vez de saltar de un escalón al siguiente.
+//
+// Diciembre de 2026: se separó la curva. La de noviembre (45 % a 100 %, con
+// 6.5", 8" y 10" a 80, 85 y 90 %) dejaba casi iguales a las medidas del medio,
+// y una de 6.5" y una de 12" se veían parecidas. La nueva sigue la raíz
+// cuadrada de la medida (≈ (pulgadas / 15) ^ 0.5, redondeada) con 35 % de
+// piso: el real de una de 15" es 2.3 veces el de una de 6.5", y en la tarjeta
+// pasan de 1.25 a 1.5 veces. No se llega a la escala real: un tweeter de 1"
+// quedaría en 26 % y se perdería en la tarjeta.
 const CURVA: readonly (readonly [number, number])[] = [
-  [1, 0.45], // tweeters de 1" o menos: 45 %...
-  [3.5, 0.65], // ...hasta 65 % justo antes de las de 4"
-  [4, 0.7], // 4"
-  [5.25, 0.75], // 5.25"
-  [6.5, 0.8], // 6.5"
-  [8, 0.85],
-  [10, 0.9],
-  [12, 0.95],
+  [1, 0.35], // tweeters de 1" o menos: 35 %...
+  [3.5, 0.48], // ...hasta 48 % justo antes de las de 4"
+  [4, 0.52], // 4"
+  [5.25, 0.59], // 5.25"
+  [6.5, 0.66], // 6.5"
+  [8, 0.73],
+  [10, 0.82],
+  [12, 0.89],
   [15, 1], // 15" o más
 ];
 
@@ -50,11 +58,12 @@ const OVALADAS: Readonly<Record<string, number>> = {
   "6x9": 6.5,
 };
 
-// Las ovaladas (4x6", 5x7", 6x9"…) se dibujan 10 puntos más grandes que la
-// redonda de su clase (noviembre de 2026): 4x6" 80 %, 5x7" 85 %, 6x9" 90 %. Es
-// un suplemento en puntos sobre la curva, con 1 como techo. Las redondas no
-// cambian.
-const SUPLEMENTO_OVALADAS = 0.1;
+// Las ovaladas (4x6", 5x7", 6x9"…) se dibujan 6 puntos más grandes que la
+// redonda de su clase: 4x6" 58 %, 5x7" 65 %, 6x9" 72 %. Eran 10 puntos con la
+// curva de noviembre; con la nueva, más separada, 10 puntos pasaban a una 6x9"
+// por encima de un subwoofer de 10". Es un suplemento en puntos sobre la curva,
+// con 1 como techo. Las redondas no cambian.
+const SUPLEMENTO_OVALADAS = 0.06;
 
 function suplementoDeMedida(medida: string): number {
   return /^\d+(?:\.\d+)?x\d/.test(medida.trim()) ? SUPLEMENTO_OVALADAS : 0;
@@ -89,7 +98,7 @@ function interpolar(pulgadas: number): number {
 }
 
 /**
- * La escala (entre 0.45 y 1) con que se dibuja la foto de la tarjeta, o
+ * La escala (entre 0.35 y 1) con que se dibuja la foto de la tarjeta, o
  * `undefined` si el producto no la lleva: otra categoría, un componente, o una
  * medida que no se puede leer. Sin valor, la tarjeta dibuja la foto al tamaño
  * de siempre.
