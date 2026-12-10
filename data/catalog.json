@@ -2786,7 +2786,32 @@
     "precioCents": 269500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_frontal.d3f0c6ed0dcb.webp",
+        "alt": "Subwoofer marino de 12\" MM1224 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_frontal1.c452a8a27476.webp",
+        "alt": "Subwoofer marino de 12\" MM1224 — frontal 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_frontal2.0e0c731b451d.webp",
+        "alt": "Subwoofer marino de 12\" MM1224 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_frontal3.bafa83e63090.webp",
+        "alt": "Subwoofer marino de 12\" MM1224 — frontal 3"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_lateral.3aa0d8f0a779.webp",
+        "alt": "Subwoofer marino de 12\" MM1224 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_posterior.81fbe6ea9cf0.webp",
+        "alt": "Subwoofer marino de 12\" MM1224 — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -2864,7 +2889,32 @@
     "precioCents": 239500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_frontal.ef56765f3983.webp",
+        "alt": "Subwoofer marino de 10\" MM1024 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_frontal1.319a6ff5ba20.webp",
+        "alt": "Subwoofer marino de 10\" MM1024 — frontal 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_frontal2.1068841057fa.webp",
+        "alt": "Subwoofer marino de 10\" MM1024 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_frontal3.60a40995cdc2.webp",
+        "alt": "Subwoofer marino de 10\" MM1024 — frontal 3"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_lateral.564771196763.webp",
+        "alt": "Subwoofer marino de 10\" MM1024 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_posterior.5588bf9cbc73.webp",
+        "alt": "Subwoofer marino de 10\" MM1024 — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -2950,7 +3000,28 @@
     "precioCents": 155000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1044_frontal.319a6ff5ba20.webp",
+        "alt": "Subwoofer marino de 10\" MXA1044 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1044_frontal2.60a40995cdc2.webp",
+        "alt": "Subwoofer marino de 10\" MXA1044 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1044_comp.ef56765f3983.webp",
+        "alt": "Subwoofer marino de 10\" MXA1044 — comp"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1044_lateral.564771196763.webp",
+        "alt": "Subwoofer marino de 10\" MXA1044 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1044_posterior.5588bf9cbc73.webp",
+        "alt": "Subwoofer marino de 10\" MXA1044 — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -8458,7 +8529,12 @@
     "precioCents": 239500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXP69WTV2_frontal.1b3bf622542d.webp",
+        "alt": "Bocinas coaxiales SRX Pro de 6x9\" SRXP69WTV2 — frontal"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -8551,7 +8627,12 @@
     "precioCents": 239500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXP82WTV2_frontal.56193dce5648.webp",
+        "alt": "Bocinas coaxiales SRX Pro de 8\" SRXP82WTV2 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -8648,7 +8729,12 @@
     "precioCents": 209500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXP62WTV2_frontal.53a06e40b881.webp",
+        "alt": "Bocinas coaxiales SRX Pro de 6.5\" SRXP62WTV2 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -8741,7 +8827,12 @@
     "precioCents": 209500,
     "moneda": "GTQ",
     "disponibilidad": "bajo_pedido",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXP62WTX2_frontal.9537900312a5.webp",
+        "alt": "Bocinas coaxiales SRX Pro de 6.5\" SRXP62WTX2 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": false,
     "atributos": {
@@ -8829,7 +8920,12 @@
     "precioCents": 239500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXP62CV2_frontal.201c4c2d7b00.webp",
+        "alt": "Componentes SRX Pro de 6.5\" SRXP62CV2 — frontal"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -8930,7 +9026,12 @@
     "precioCents": 179500,
     "moneda": "GTQ",
     "disponibilidad": "bajo_pedido",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXP82V2_frontal.d25877211db3.webp",
+        "alt": "Bocinas de medio rango SRX Pro de 8\" SRXP82V2 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": false,
     "atributos": {
@@ -9027,7 +9128,12 @@
     "precioCents": 139500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXP62V2_frontal.fdb9039235ca.webp",
+        "alt": "Bocinas de medio rango SRX Pro de 6.5\" SRXP62V2 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -9112,7 +9218,12 @@
     "precioCents": 59500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXPTV2_frontal.da6672abf102.webp",
+        "alt": "Tweeters de bocina SRX Pro 4\" SRXPTV2 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -9201,7 +9312,20 @@
     "precioCents": 79500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX693V_frontal.fac6e9f15463.webp",
+        "alt": "Bocinas coaxiales Street Reference de 6x9\" SRX693V — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX693V_lateral.2bd2593c209a.webp",
+        "alt": "Bocinas coaxiales Street Reference de 6x9\" SRX693V — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX693V_posterior.2e75c4c5bdec.webp",
+        "alt": "Bocinas coaxiales Street Reference de 6x9\" SRX693V — posterior"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -9290,7 +9414,20 @@
     "precioCents": 59500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX572V_frontal.63647f490314.webp",
+        "alt": "Bocinas coaxiales Street Reference de 5x7\" SRX572V — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX572V_lateral.3b2dd3be5156.webp",
+        "alt": "Bocinas coaxiales Street Reference de 5x7\" SRX572V — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX572V_posterior.caf074ebe3ee.webp",
+        "alt": "Bocinas coaxiales Street Reference de 5x7\" SRX572V — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -9379,7 +9516,20 @@
     "precioCents": 69500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX62V_frontal.65739d1efcf4.webp",
+        "alt": "Bocinas coaxiales Street Reference de 6.5\" SRX62V — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX62V_lateral.b058ff0e2558.webp",
+        "alt": "Bocinas coaxiales Street Reference de 6.5\" SRX62V — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX62V_posterior.d904bb2ac8c1.webp",
+        "alt": "Bocinas coaxiales Street Reference de 6.5\" SRX62V — posterior"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -9468,7 +9618,20 @@
     "precioCents": 55000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX42V_frontal.c863d8f262f4.webp",
+        "alt": "Bocinas coaxiales Street Reference de 4\" SRX42V — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX42V_lateral.803b04eed1dc.webp",
+        "alt": "Bocinas coaxiales Street Reference de 4\" SRX42V — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX42V_posterior.6b7555910a36.webp",
+        "alt": "Bocinas coaxiales Street Reference de 4\" SRX42V — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -9549,7 +9712,12 @@
     "precioCents": 22500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX1_frontal.dc42239d98c6.webp",
+        "alt": "Tweeters Street Reference SRX1 — frontal"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -9641,7 +9809,16 @@
     "precioCents": 2549500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CANAMX365FE_frontal.5cdc0f5ce03b.webp",
+        "alt": "Pods delanteros para Can-Am X3 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CANAMX365FE_comp.1939cd541762.webp",
+        "alt": "Pods delanteros para Can-Am X3 — comp"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -9726,7 +9903,20 @@
     "precioCents": 1549500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM84TB_frontal.6cc8effd303d.webp",
+        "alt": "Bocinas de torre marinas de 8\" MM84TB — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM84TB_frontal2.fcfcfe8b8f8c.webp",
+        "alt": "Bocinas de torre marinas de 8\" MM84TB — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM84TB_lateral.d27d6ee2d55b.webp",
+        "alt": "Bocinas de torre marinas de 8\" MM84TB — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -9823,7 +10013,24 @@
     "precioCents": 519500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MX63PS_frontal.549d051ca551.webp",
+        "alt": "Pods powersports de 6.5\" MX63PS — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MX63PS_frontal2.44d4c72b5fb1.webp",
+        "alt": "Pods powersports de 6.5\" MX63PS — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MX63PS_lateral.f058b1c6e41d.webp",
+        "alt": "Pods powersports de 6.5\" MX63PS — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MX63PS_posterior.9b029b1e0aa9.webp",
+        "alt": "Pods powersports de 6.5\" MX63PS — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -9920,7 +10127,36 @@
     "precioCents": 279500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA69L_frontal1.33c4b9f99571.webp",
+        "alt": "Bocinas marinas de 6x9\" MXA69L — frontal 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA69L_frontal2.34c54032fc54.webp",
+        "alt": "Bocinas marinas de 6x9\" MXA69L — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA69L_lateral1.1d8ff60f603f.webp",
+        "alt": "Bocinas marinas de 6x9\" MXA69L — lateral 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA69L_lateral2.8c3d3f34f2e5.webp",
+        "alt": "Bocinas marinas de 6x9\" MXA69L — lateral 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA69L_perspectiva1.4a618a7d43cf.webp",
+        "alt": "Bocinas marinas de 6x9\" MXA69L — perspectiva 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA69L_perspectiva2.06ef3d2f1f40.webp",
+        "alt": "Bocinas marinas de 6x9\" MXA69L — perspectiva 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA69L_posterior.c53083ddce4e.webp",
+        "alt": "Bocinas marinas de 6x9\" MXA69L — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -10018,7 +10254,28 @@
     "precioCents": 239500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA60L_frontal1.b22614442420.webp",
+        "alt": "Bocinas marinas de 6.5\" MXA60L — frontal 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA60L_frontal2.39fdca9bf5c6.webp",
+        "alt": "Bocinas marinas de 6.5\" MXA60L — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA60L_lateral1.97a1a5d231d8.webp",
+        "alt": "Bocinas marinas de 6.5\" MXA60L — lateral 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA60L_lateral2.c192be24bafd.webp",
+        "alt": "Bocinas marinas de 6.5\" MXA60L — lateral 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA60L_posterior.e50698108395.webp",
+        "alt": "Bocinas marinas de 6.5\" MXA60L — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -10112,7 +10369,20 @@
     "precioCents": 135000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA602SLB_frontal.6d7fd41c8df0.webp",
+        "alt": "Bocinas marinas de 6.5\" MXA602SLB — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA602SLB_lateral.040788e6f23b.webp",
+        "alt": "Bocinas marinas de 6.5\" MXA602SLB — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA602SLB_posterior.09f8a0497ca4.webp",
+        "alt": "Bocinas marinas de 6.5\" MXA602SLB — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -18651,7 +18921,20 @@
     "precioCents": 559500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MX800.4_frontal.68ec3271c511.webp",
+        "alt": "Amplificador powersports de 4 canales MX800.4 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MX800.4_perspectiva.692db564c4ad.webp",
+        "alt": "Amplificador powersports de 4 canales MX800.4 — perspectiva"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MX800.4_posterior.b7f93b88e70a.webp",
+        "alt": "Amplificador powersports de 4 canales MX800.4 — posterior"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -18735,7 +19018,20 @@
     "precioCents": 399500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MX400.4_frontal.90fd68d56936.webp",
+        "alt": "Amplificador powersports de 4 canales MX400.4 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MX400.4_perspectiva.23c77e59289f.webp",
+        "alt": "Amplificador powersports de 4 canales MX400.4 — perspectiva"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MX400.4_posterior.9d0baa68600d.webp",
+        "alt": "Amplificador powersports de 4 canales MX400.4 — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -21570,7 +21866,20 @@
     "precioCents": 489500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SMC3_frontal.9661f4014fdd.webp",
+        "alt": "Radio marino multizona SMC3 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SMC3_lateral.43edd648660f.webp",
+        "alt": "Radio marino multizona SMC3 — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SMC3_perspectiva.34e98f6e2df2.webp",
+        "alt": "Radio marino multizona SMC3 — perspectiva"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -21656,7 +21965,20 @@
     "precioCents": 279500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1MC_frontal.68755c54e701.webp",
+        "alt": "Radio marino y powersports MXA1MC — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1MC_lateral.1a137b1706df.webp",
+        "alt": "Radio marino y powersports MXA1MC — lateral"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1MC_posterior.6fe1f2365b7a.webp",
+        "alt": "Radio marino y powersports MXA1MC — posterior"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -22064,7 +22386,20 @@
     "precioCents": 175000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/EQL7_frontal.95fed0c1b48b.webp",
+        "alt": "Ecualizador gráfico de 7 bandas EQL7 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/EQL7_lateral1.b96249a75389.webp",
+        "alt": "Ecualizador gráfico de 7 bandas EQL7 — lateral 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/EQL7_lateral2.bb13d36c35f1.webp",
+        "alt": "Ecualizador gráfico de 7 bandas EQL7 — lateral 2"
+      }
+    ],
     "destacado": true,
     "activo": true,
     "atributos": {
@@ -23451,7 +23786,12 @@
     "precioCents": 95000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA8GKIT_comp.c1b7463fcc16.webp",
+        "alt": "Kit de instalación marino calibre 8 MXA8GKIT — comp"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23520,7 +23860,12 @@
     "precioCents": 182500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/4GKIT_frontal.e823a160898b.webp",
+        "alt": "Kit de instalación calibre 4 4GKIT — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -23589,7 +23934,12 @@
     "precioCents": 95000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/8GKIT_frontal.9df21ff11d32.webp",
+        "alt": "Kit de instalación calibre 8 8GKIT — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25016,7 +25366,28 @@
     "precioCents": 152500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MEMBX_frontal.003530c0b4cb.webp",
+        "alt": "Procesador restaurador de graves Memphis MEMBX — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MEMBX_comp1.a5dce7ac5e60.webp",
+        "alt": "Procesador restaurador de graves Memphis MEMBX — comp 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MEMBX_comp2.193a560566cb.webp",
+        "alt": "Procesador restaurador de graves Memphis MEMBX — comp 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MEMBX_lateral1.61f1cd96eeeb.webp",
+        "alt": "Procesador restaurador de graves Memphis MEMBX — lateral 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MEMBX_perspectiva.1fb8585e4db5.webp",
+        "alt": "Procesador restaurador de graves Memphis MEMBX — perspectiva"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25072,7 +25443,12 @@
     "precioCents": 159500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/CX23_frontal.a29b4ca85cf2.webp",
+        "alt": "Crossover electrónico de 3 vías CX23 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25120,7 +25496,28 @@
     "precioCents": 199500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/LL6SA_frontal.191da3f41bc8.webp",
+        "alt": "Adaptador de nivel de línea de 6 canales LL6SA — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/LL6SA_comp.34fdeb9e9ae8.webp",
+        "alt": "Adaptador de nivel de línea de 6 canales LL6SA — comp"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/LL6SA_lateral1.6753e1176596.webp",
+        "alt": "Adaptador de nivel de línea de 6 canales LL6SA — lateral 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/LL6SA_lateral2.d3f66a4343fd.webp",
+        "alt": "Adaptador de nivel de línea de 6 canales LL6SA — lateral 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/LL6SA_perspectiva.757ce999db5d.webp",
+        "alt": "Adaptador de nivel de línea de 6 canales LL6SA — perspectiva"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25184,7 +25581,12 @@
     "precioCents": 35000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/ETP-17.4_frontal.986daf931f7c.webp",
+        "alt": "Cable RCA de 4 canales ETP de 17 pies ETP-17.4 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25249,7 +25651,12 @@
     "precioCents": 22500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/ETP-25_frontal.4dc4739e1319.webp",
+        "alt": "Cable RCA de 2 canales ETP de 25 pies ETP-25 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25314,7 +25721,12 @@
     "precioCents": 26500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/ETP-17_frontal.4dc4739e1319.webp",
+        "alt": "Cable RCA de 2 canales ETP de 17 pies ETP-17 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25379,7 +25791,12 @@
     "precioCents": 17500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/ETP-7_frontal.0e0bb859d1ae.webp",
+        "alt": "Cable RCA de 2 canales ETP de 7 pies ETP-7 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25444,7 +25861,12 @@
     "precioCents": 15000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/ETP-3_frontal.4c0e58b9214d.webp",
+        "alt": "Cable RCA de 2 canales ETP de 3 pies ETP-3 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25509,7 +25931,12 @@
     "precioCents": 15000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/ETP-1.5_frontal.cc203e61d62b.webp",
+        "alt": "Cable RCA de 2 canales ETP de 1.5 pies ETP-1.5 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25562,7 +25989,12 @@
     "precioCents": 9500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/ETP-YM_frontal.5cad6b5df3e4.webp",
+        "alt": "Adaptador Y ETP de 2 machos a 1 hembra ETP-YM — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25614,7 +26046,12 @@
     "precioCents": 9500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/ETP-YF_frontal.0e8e250f27f8.webp",
+        "alt": "Adaptador Y ETP de 1 macho a 2 hembras ETP-YF — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25682,7 +26119,12 @@
     "precioCents": 65000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/UTPF-21.4_frontal.f04561cb93fc.webp",
+        "alt": "Cable RCA de 4 canales UTPF 21 pies UTPF-21.4 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25751,7 +26193,12 @@
     "precioCents": 59500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/UTPF-17.4_frontal.093e177a996e.webp",
+        "alt": "Cable RCA de 4 canales UTPF de 17 pies UTPF-17.4 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25820,7 +26267,12 @@
     "precioCents": 32500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/UTPF-17_frontal.ec027ce0c2ca.webp",
+        "alt": "Cable RCA de 2 canales UTPF de 17 pies UTPF-17 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25889,7 +26341,12 @@
     "precioCents": 27500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/UTPF-3_frontal.ec027ce0c2ca.webp",
+        "alt": "Cable RCA de 2 canales UTPF de 3 pies UTPF-3 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -25946,7 +26403,12 @@
     "precioCents": 15000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/UTPF-35R3_frontal.583d9864bd20.webp",
+        "alt": "Cable UTPF de 3 pies - 3.5 mm a RCA UTPF-35R3 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -26003,7 +26465,12 @@
     "precioCents": 17500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/UTPF-35R6_frontal.ad4245573bb4.webp",
+        "alt": "Cable UTPF de 6 pies - 3.5 mm a RCA UTPF-35R6 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -26052,7 +26519,12 @@
     "precioCents": 27500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/NPBAT_frontal.49766669d244.webp",
+        "alt": "Terminal de batería con distribución Memphis NPBAT — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -26100,7 +26572,12 @@
     "precioCents": 32500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/DBLOCK_frontal.261e625d40e7.webp",
+        "alt": "Bloque distribuidor de corriente DBLOCK — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -26148,7 +26625,12 @@
     "precioCents": 32500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/ANLFB_frontal.3e4ccbb07d8e.webp",
+        "alt": "Portafusible tipo ANL ANLFB — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -26196,7 +26678,12 @@
     "precioCents": 95000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PEMR1X12_frontal.335af5e2af71.webp",
+        "alt": "Cajón vacío para subwoofer plano de 12\" PEMR1X12 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -26244,7 +26731,12 @@
     "precioCents": 77500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PEMR1X10_frontal.335af5e2af71.webp",
+        "alt": "Cajón vacío para subwoofer plano de 10\" PEMR1X10 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -26300,7 +26792,12 @@
     "precioCents": 25000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/OEMBKT60_frontal.f53b78a7587a.webp",
+        "alt": "Adaptadores de bocina de 6.5\" OEMBKT60 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -26356,7 +26853,12 @@
     "precioCents": 25000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/OEMBKT69_frontal.74fe3303e403.webp",
+        "alt": "Adaptadores de bocina de 6x9\" OEMBKT69 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true,
     "atributos": {
@@ -27823,7 +28325,12 @@
     "precioCents": 579500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA46SB28_frontal.fec3fb47b710.webp",
+        "alt": "Barra de sonido powersports de 28\" MXA46SB28 — frontal"
+      }
+    ],
     "destacado": false,
     "activo": true
   },
@@ -28767,7 +29274,20 @@
     "precioCents": 799500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
-    "imagenes": [],
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/RZRPRO10SE_frontal.0f1e18be148a.webp",
+        "alt": "Cajón amplificado 10\" para Polaris RZR PRO XP RZRPRO10SE — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/RZRPRO10SE_comp.709dc3d9a595.webp",
+        "alt": "Cajón amplificado 10\" para Polaris RZR PRO XP RZRPRO10SE — comp"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/RZRPRO10SE_lateral.db104666d98b.webp",
+        "alt": "Cajón amplificado 10\" para Polaris RZR PRO XP RZRPRO10SE — lateral"
+      }
+    ],
     "destacado": false,
     "activo": true
   },
