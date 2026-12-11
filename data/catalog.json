@@ -2788,27 +2788,23 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_frontal.d3f0c6ed0dcb.webp",
-        "alt": "Subwoofer marino de 12\" MM1224 — frontal"
-      },
-      {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_frontal1.c452a8a27476.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_frontal1.e28570d77f75.webp",
         "alt": "Subwoofer marino de 12\" MM1224 — frontal 1"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_frontal2.0e0c731b451d.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_frontal2.8ac50efca986.webp",
         "alt": "Subwoofer marino de 12\" MM1224 — frontal 2"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_frontal3.bafa83e63090.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_frontal3.5893fd7c1328.webp",
         "alt": "Subwoofer marino de 12\" MM1224 — frontal 3"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_lateral.3aa0d8f0a779.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_lateral.f8142f90baf9.webp",
         "alt": "Subwoofer marino de 12\" MM1224 — lateral"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_posterior.81fbe6ea9cf0.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1224_posterior.816bc39a6712.webp",
         "alt": "Subwoofer marino de 12\" MM1224 — posterior"
       }
     ],
@@ -2891,27 +2887,23 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_frontal.ef56765f3983.webp",
-        "alt": "Subwoofer marino de 10\" MM1024 — frontal"
-      },
-      {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_frontal1.319a6ff5ba20.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_frontal1.e28570d77f75.webp",
         "alt": "Subwoofer marino de 10\" MM1024 — frontal 1"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_frontal2.1068841057fa.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_frontal2.8ac50efca986.webp",
         "alt": "Subwoofer marino de 10\" MM1024 — frontal 2"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_frontal3.60a40995cdc2.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_frontal3.5893fd7c1328.webp",
         "alt": "Subwoofer marino de 10\" MM1024 — frontal 3"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_lateral.564771196763.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_lateral.f8142f90baf9.webp",
         "alt": "Subwoofer marino de 10\" MM1024 — lateral"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_posterior.5588bf9cbc73.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MM1024_posterior.816bc39a6712.webp",
         "alt": "Subwoofer marino de 10\" MM1024 — posterior"
       }
     ],
@@ -3002,12 +2994,20 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1044_frontal.319a6ff5ba20.webp",
-        "alt": "Subwoofer marino de 10\" MXA1044 — frontal"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1044_frontal1.fb607b3b1b0c.webp",
+        "alt": "Subwoofer marino de 10\" MXA1044 — frontal 1"
       },
       {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1044_frontal2.60a40995cdc2.webp",
         "alt": "Subwoofer marino de 10\" MXA1044 — frontal 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1044_frontal3.319a6ff5ba20.webp",
+        "alt": "Subwoofer marino de 10\" MXA1044 — frontal 3"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1044_frontal4.1068841057fa.webp",
+        "alt": "Subwoofer marino de 10\" MXA1044 — frontal 4"
       },
       {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MXA1044_comp.ef56765f3983.webp",
@@ -9714,7 +9714,7 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX1_frontal.dc42239d98c6.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX1_frontal.dfe72905e15b.webp",
         "alt": "Tweeters Street Reference SRX1 — frontal"
       }
     ],
@@ -26121,7 +26121,7 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/UTPF-21.4_frontal.f04561cb93fc.webp",
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/UTPF-21.4_frontal.093e177a996e.webp",
         "alt": "Cable RCA de 4 canales UTPF 21 pies UTPF-21.4 — frontal"
       }
     ],
