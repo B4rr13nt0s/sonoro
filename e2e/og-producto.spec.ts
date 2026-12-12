@@ -53,6 +53,9 @@ test("la tarjeta de un producto con foto la muestra sobre blanco, junto a los da
 });
 
 test("la tarjeta de un producto sin foto sigue siendo la negra", async ({ request }) => {
+  // Cuando todo el catálogo tiene foto (como desde diciembre de 2026) no hay con
+  // qué probarla: se omite, y vuelve a correr sola cuando entre un producto sin foto.
+  test.skip(!sinFoto, "todos los productos activos tienen foto");
   const og = await tarjeta(request, sinFoto!.slug);
   comprobarFormato(og);
   for (const canal of og.pixel(10, 10)) expect(canal).toBeLessThanOrEqual(20);
