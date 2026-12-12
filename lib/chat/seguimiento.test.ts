@@ -57,15 +57,23 @@ test("marca, con o sin «marca», también por su primera palabra", () => {
 });
 
 test("precio: menos de, hasta, más de, entre", () => {
+  // «menos de» no incluye el número y «al menos» sí, igual que en /buscar.
   assert.deepEqual(seg("menos de 2000"), [
-    { tipo: "acote", acote: { campo: "precio", max: 200000 } },
+    { tipo: "acote", acote: { campo: "precio", max: 200000, maxExcluye: true } },
   ]);
+  for (const t of ["al menos 2000", "desde 2000"]) {
+    assert.deepEqual(
+      seg(t),
+      [{ tipo: "acote", acote: { campo: "precio", min: 200000, minIncluye: true } }],
+      t,
+    );
+  }
   assert.deepEqual(seg("hasta 1500"), [{ tipo: "acote", acote: { campo: "precio", max: 150000 } }]);
   assert.deepEqual(seg("más de 3000"), [
     { tipo: "acote", acote: { campo: "precio", min: 300000 } },
   ]);
   assert.deepEqual(seg("entre 1000 y 2000"), [
-    { tipo: "acote", acote: { campo: "precio", min: 100000, max: 200000 } },
+    { tipo: "acote", acote: { campo: "precio", min: 100000, max: 200000, minIncluye: true } },
   ]);
 });
 

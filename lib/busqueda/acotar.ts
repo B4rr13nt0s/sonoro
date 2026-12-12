@@ -8,13 +8,17 @@ import { ordenarMarcas } from "../catalog/marcas.ts";
 import { formatQ } from "../format/precio.ts";
 import type { ProductoBuscable } from "./busqueda.ts";
 
-/** Lo que se eligió para acotar. El precio va en centavos; `min` no incluye, `max` sí. */
+/**
+ * Lo que se eligió para acotar. El precio va en centavos; `min` no incluye y
+ * `max` sí, salvo que `minIncluye` o `maxExcluye` digan lo contrario («al menos
+ * 2,000», «menos de 2,000», escritos como seguimiento en el chat).
+ */
 export type Acote =
   | { campo: "categoria"; slug: string }
   | { campo: "medida"; pulgadas: number }
   | { campo: "canales"; canales: number }
   | { campo: "marca"; slug: string }
-  | { campo: "precio"; min?: number; max?: number }
+  | { campo: "precio"; min?: number; max?: number; minIncluye?: true; maxExcluye?: true }
   // Solo lo disponible. No sale como botón: entra por un seguimiento del
   // chat («los disponibles»).
   | { campo: "disponibilidad" };
@@ -63,8 +67,12 @@ function cumple(producto: ProductoBuscable, acote: Acote, marcas: readonly Marca
       return marcas.find((m) => m.slug === acote.slug)?.nombre === producto.marca;
     case "precio":
       return (
-        (acote.min === undefined || producto.precioCents > acote.min) &&
-        (acote.max === undefined || producto.precioCents <= acote.max)
+        (acote.min === undefined ||
+          (acote.minIncluye
+            ? producto.precioCents >= acote.min
+            : producto.precioCents > acote.min)) &&
+        (acote.max === undefined ||
+          (acote.maxExcluye ? producto.precioCents < acote.max : producto.precioCents <= acote.max))
       );
     case "disponibilidad":
       return producto.disponibilidad === "disponible";
@@ -93,9 +101,9 @@ export function describirAcote(acote: Acote, marcas: readonly Marca[]): string {
       return marcas.find((m) => m.slug === acote.slug)?.nombre ?? acote.slug;
     case "precio":
       return acote.min === undefined
-        ? `Precio hasta ${formatQ(acote.max ?? 0)}`
+        ? `Precio ${acote.maxExcluye ? "menos de" : "hasta"} ${formatQ(acote.max ?? 0)}`
         : acote.max === undefined
-          ? `Precio más de ${formatQ(acote.min)}`
+          ? `Precio ${acote.minIncluye ? "desde" : "más de"} ${formatQ(acote.min)}`
           : `Precio de ${formatQ(acote.min)} a ${formatQ(acote.max)}`;
     case "disponibilidad":
       return "Disponibles";
@@ -316,8 +324,8 @@ export function hrefAcotado(
       // Con «Q» delante, porque un número sin unidad ni «Q» se lee como
       // potencia si el texto habla de potencia («amplificadores potencia»).
       const partes = [
-        a.min !== undefined ? `mas de Q${a.min / 100}` : "",
-        a.max !== undefined ? `hasta Q${a.max / 100}` : "",
+        a.min !== undefined ? `${a.minIncluye ? "desde" : "mas de"} Q${a.min / 100}` : "",
+        a.max !== undefined ? `${a.maxExcluye ? "menos de" : "hasta"} Q${a.max / 100}` : "",
       ].filter(Boolean);
       q = `${q} ${partes.join(" ")}`;
     }

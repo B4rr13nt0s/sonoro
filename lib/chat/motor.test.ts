@@ -1118,7 +1118,8 @@ test("revisión M2/C1: un ordinal dentro de otra frase no es referencia", () => 
 
 test("revisión I1: «menos de 2,000» acota la búsqueda guardada", () => {
   const [, r2] = conversar(["subwoofers", "menos de 2,000"]);
-  assert.equal(textos(r2.bloques)[0], "Ahora hasta Q\u00a02,000.00. Quedan 5.");
+  // G2 cuesta Q 2,000.00 justos: «menos de» lo deja fuera.
+  assert.equal(textos(r2.bloques)[0], "Ahora de menos de Q\u00a02,000.00. Quedan 4.");
 });
 
 test("revisión I2: «más» dentro de un filtro no pasa de página", () => {
