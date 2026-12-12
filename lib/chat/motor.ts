@@ -56,13 +56,17 @@ import {
 import { resolverSeleccion } from "../vehiculos/url.ts";
 import { anioSolo, excluyeVehiculo, leerVehiculo, tieneFraseVehiculo } from "./vehiculo.ts";
 import {
+  TEXTO_CUAL_PRODUCTO,
   TEXTO_DATOS_FABRICANTE,
+  TEXTO_LISTA_CATEGORIAS,
   TEXTO_PEDIR_BUSQUEDA,
   TEXTO_PEDIR_PRODUCTO,
   TEXTO_SIN_CATALOGO,
   bloqueHablar,
   bloquesDeInicio,
+  bloquesDeMarcas,
   bloquesDeRecomendacion,
+  bloquesSinDato,
   TEMA_NOMBRE,
   bloquesDeTema,
   opcionesHablar,
@@ -381,6 +385,31 @@ function responderVago(texto: string): Respuesta {
     bloques: [{ tipo: "texto", texto: TEXTO_TIPO_EQUIPO }, opcionesDeCategorias()],
     evento: null,
   };
+}
+
+/**
+ * «¿qué marcas tienen?», «¿qué venden?», «¿dan factura?»: preguntas sobre la
+ * tienda. Como un tema, borran la memoria de la búsqueda.
+ */
+function responderTienda(
+  pregunta: "marcas" | "categorias" | "sin_dato",
+  texto: string,
+  contexto: Contexto,
+): Respuesta {
+  const estado: Estado = {
+    ultimaConsulta: pregunta === "sin_dato" ? texto : null,
+    ultimoTema: null,
+  };
+  if (pregunta === "sin_dato") return { estado, bloques: bloquesSinDato(texto), evento: null };
+  if (pregunta === "categorias") {
+    return {
+      estado,
+      bloques: [{ tipo: "texto", texto: TEXTO_LISTA_CATEGORIAS }, opcionesDeCategorias()],
+      evento: null,
+    };
+  }
+  if (contexto.productos === null) return sinCatalogo(estado);
+  return { estado, bloques: bloquesDeMarcas(contexto.marcas), evento: null };
 }
 
 /** Lo que se muestra como búsqueda base: lo escrito, o el nombre de la categoría. */
@@ -1060,6 +1089,17 @@ function responderSinMemoria(estado: Estado, entrada: Entrada, contexto: Context
       return responderCharla(estado, intencion.clase, contexto);
     case "vago":
       return responderVago(texto);
+    case "tienda":
+      return responderTienda(intencion.pregunta, texto, contexto);
+    case "sin_referente": {
+      // La memoria queda entera: «el segundo» después sigue apuntando.
+      const cual = (estado.mostrados?.length ?? 0) > 1;
+      return {
+        estado,
+        bloques: [{ tipo: "texto", texto: cual ? TEXTO_CUAL_PRODUCTO : TEXTO_PEDIR_PRODUCTO }],
+        evento: null,
+      };
+    }
     case "respuesta_pendiente": {
       // Con una búsqueda guardada, la categoría la acota; sin ella (tras «algo
       // para mi carro»), es la categoría entera.
@@ -1107,6 +1147,7 @@ export function necesitaCatalogo(entrada: Entrada, estado?: Estado): boolean {
     intencion.tipo === "referencia" ||
     intencion.tipo === "seguimiento" ||
     intencion.tipo === "respuesta_pendiente" ||
+    (intencion.tipo === "tienda" && intencion.pregunta === "marcas") ||
     (intencion.tipo === "dato" && intencion.consulta !== "") ||
     (intencion.tipo === "tema" && !!intencion.ambigua)
   );

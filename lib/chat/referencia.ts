@@ -155,6 +155,33 @@ const ACOMPANA_A_LA_ACCION = new Set([
 ]);
 
 /**
+ * ¿El mensaje solo apunta a un producto («me llevo ese», «el segundo», «lo
+ * quiero»), sin decir nada más? Si además no se sabe a cuál, se pregunta en vez
+ * de buscarlo como si fuera un nombre.
+ */
+export function soloApunta(texto: string): boolean {
+  let t = ` ${palabras(texto).join(" ")} `;
+  let apunta = [...CON_LO, "me llevo"].some((f) => t.includes(` ${f} `));
+  const frases = [...CARRITO, ...PRECIO].sort((a, b) => b.length - a.length);
+  for (const frase of frases.filter((f) => !CON_PRONOMBRE.test(f))) {
+    t = t.split(` ${frase} `).join(" ");
+  }
+  const quedan = palabras(t);
+  return (
+    quedan.every((p, i) => {
+      const senala =
+        PRONOMBRES.has(p) ||
+        CON_PRONOMBRE.test(p) ||
+        Object.hasOwn(ORDINALES, p) ||
+        ULTIMO.has(p) ||
+        (/^[1-9]$/.test(p) && ["el", "la", "numero"].includes(quedan[i - 1] ?? ""));
+      apunta ||= senala;
+      return senala || ACOMPANA_A_LA_ACCION.has(p) || ALREDEDOR.has(p) || p === "si";
+    }) && apunta
+  );
+}
+
+/**
  * ¿Lo que queda tras quitar la referencia es SOLO un pedido de carrito o de
  * precio? «agrégalo», «lo quiero», «¿cuánto cuesta?», «me lo llevo». Con otra
  * cosa al lado («primero quiero ver bocinas», «quiero un amplificador para este
