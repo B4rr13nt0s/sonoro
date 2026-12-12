@@ -89,9 +89,12 @@ export function lineaReceptores(conteo: { cabe: number; conAccesorios: number })
   return `Receptores: ${partes.join(" y ")}.`;
 }
 
-/** Un receptor cuyo marco depende del vehículo (PANTALLAS_ESPECIALES, «consultar»). */
-export function lineaConsultar(nombre: string): string {
-  return `${nombre}: también puede ir, pero su marco depende del vehículo; escríbenos por WhatsApp.`;
+/**
+ * Un receptor cuyo marco depende del vehículo (PANTALLAS_ESPECIALES,
+ * «consultar»). `tambien`: antes ya se dijo de otros receptores que caben.
+ */
+export function lineaConsultar(nombre: string, tambien: boolean): string {
+  return `${nombre}: ${tambien ? "también " : ""}puede ir, pero su marco depende del vehículo; escríbenos por WhatsApp.`;
 }
 
 /**

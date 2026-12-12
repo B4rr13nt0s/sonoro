@@ -161,7 +161,9 @@ function resumen(
   const conAccesorios = compat.receptores.filter((r) => r.estado.tipo === "con_accesorios").length;
   if (cabe + conAccesorios > 0) bloques.push(texto(lineaReceptores({ cabe, conAccesorios })));
   for (const r of compat.receptores) {
-    if (r.estado.tipo === "consultar") bloques.push(texto(lineaConsultar(r.producto.nombre)));
+    if (r.estado.tipo === "consultar") {
+      bloques.push(texto(lineaConsultar(r.producto.nombre, cabe + conAccesorios > 0)));
+    }
   }
 
   for (const grupo of compat.grupos) {
