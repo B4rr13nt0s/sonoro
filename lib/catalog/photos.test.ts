@@ -212,3 +212,9 @@ test("construirImagenes: el alt lleva la vista legible, con su número", () => {
     ["Subwoofer VR10 — frontal", "Subwoofer VR10 — lateral 2"],
   );
 });
+
+test("vistaLegible: «comp» son las piezas incluidas, «compc» el conjunto entero", () => {
+  assert.equal(vistaLegible("comp"), "componentes");
+  assert.equal(vistaLegible("comp2"), "componentes 2");
+  assert.equal(vistaLegible("compc"), "conjunto completo");
+});
