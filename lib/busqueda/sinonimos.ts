@@ -41,6 +41,8 @@ export const SINONIMOS: Readonly<Record<string, readonly string[]>> = {
   // Ecualizadores
   eq: ["ecualizador"],
   dsp: ["procesador"],
+  // Cajones para subwoofer: en Guatemala, «caja».
+  caja: ["cajon"],
   // Insonorización
   aislante: ["insonorizacion"],
   aislamiento: ["insonorizacion"],
@@ -96,6 +98,27 @@ export const PALABRAS_VACIAS: ReadonlySet<string> = new Set([
   "al",
   "ya",
   "hay",
+  // Los verbos con que se pide: «¿tenés…?», «ocupo…», «ando buscando…». Sin
+  // ellos la búsqueda quedaba en «parcial» y el chat la olvidaba.
+  "tenes",
+  "tienes",
+  "tiene",
+  "tienen",
+  "vende",
+  "venden",
+  "vendes",
+  "maneja",
+  "manejan",
+  "manejas",
+  "ofrecen",
+  "ocupo",
+  "necesito",
+  "quiero",
+  "busco",
+  "ando",
+  "buscando",
+  "usted",
+  "ustedes",
   "cual",
   "cuales",
   "como",
@@ -152,6 +175,21 @@ export const PALABRAS_VACIAS: ReadonlySet<string> = new Set([
   "estable",
   "estables",
 ]);
+
+// Palabras comunes en español que el catálogo no trae: están bien escritas, así
+// que no se leen como error de otra. Sin esto «atrás» → «otra», «potente» →
+// «puente», «rojo» → «mojo» o «factura» → «altura», y se mostraban sus
+// resultados. Se agregan las que se ven fallar; las que el catálogo sí trae no
+// hacen falta acá.
+export const PALABRAS_BIEN_ESCRITAS: ReadonlySet<string> = new Set(
+  [
+    "abajo atras centro derecho frente abierto",
+    "potente fuerte malo mala peor mediano mediana delgado delgada roto rota",
+    "cara caro rojo roja plateado plateada",
+    "factura local envio xela algo voces vatio vatios",
+    "tablero consola mapa casa reparan combo",
+  ].flatMap((linea) => linea.split(" ")),
+);
 
 /**
  * Los sinónimos de una palabra, o `[]`. Es la ÚNICA forma de leer SINONIMOS con

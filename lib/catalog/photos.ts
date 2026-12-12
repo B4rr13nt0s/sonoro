@@ -112,7 +112,8 @@ export function emparejarFotosConSkus(
   return { porSku, ignorados };
 }
 
-// Vistas cuyo nombre de archivo pega dos palabras: se leen como dos.
+// Vistas cuyo nombre de archivo pega dos palabras o las abrevia: se leen
+// completas. «comp» son las piezas que trae el producto; «compc», todo junto.
 const VISTAS_COMPUESTAS: Readonly<Record<string, string>> = {
   frontalposterior: "frontal y posterior",
   frontalateral: "frontal y lateral",
@@ -121,6 +122,8 @@ const VISTAS_COMPUESTAS: Readonly<Record<string, string>> = {
   lateralinferior: "lateral inferior",
   diagonalderecha: "diagonal derecha",
   diagonalizquierda: "diagonal izquierda",
+  comp: "componentes",
+  compc: "conjunto completo",
 };
 
 /**

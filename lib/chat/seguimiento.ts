@@ -154,6 +154,10 @@ export function interpretarSeguimiento(texto: string, opciones: Opciones): Cambi
         campo: "precio",
         ...(r.min !== undefined ? { min: Math.round(r.min * 100) } : {}),
         ...(r.max !== undefined ? { max: Math.round(r.max * 100) } : {}),
+        // Las cotas tal como se escribieron: sin esto «menos de 2000» incluía
+        // los de Q 2,000.00 y «al menos 2000» los dejaba fuera.
+        ...(r.min !== undefined && r.minIncluye ? { minIncluye: true } : {}),
+        ...(r.max !== undefined && !r.maxIncluye ? { maxExcluye: true } : {}),
       },
     });
   }
@@ -263,8 +267,12 @@ export function aplicarCambios(
 }
 
 function textoPrecio(acote: Extract<Acote, { campo: "precio" }>): string {
-  if (acote.min === undefined) return `hasta ${formatQ(acote.max ?? 0)}`;
-  if (acote.max === undefined) return `de más de ${formatQ(acote.min)}`;
+  if (acote.min === undefined) {
+    return `${acote.maxExcluye ? "de menos de" : "hasta"} ${formatQ(acote.max ?? 0)}`;
+  }
+  if (acote.max === undefined) {
+    return `${acote.minIncluye ? "desde" : "de más de"} ${formatQ(acote.min)}`;
+  }
   return `de ${formatQ(acote.min)} a ${formatQ(acote.max)}`;
 }
 

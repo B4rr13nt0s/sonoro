@@ -116,7 +116,7 @@ test("lineaReceptores: por estado, en singular o plural", () => {
 
 test("lineaConsultar", () => {
   assert.equal(
-    lineaConsultar('Pantalla de 9" DMH-AP6650BT'),
+    lineaConsultar('Pantalla de 9" DMH-AP6650BT', true),
     'Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbenos por WhatsApp.',
   );
 });

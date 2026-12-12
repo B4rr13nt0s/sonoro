@@ -163,7 +163,7 @@ export const ProductoSchema = z
     // Escala de la foto en la TARJETA (lib/catalog/escala-foto.ts). Derivado:
     // no viene de catalog.json, lo agrega el adaptador al leerlo, y solo para
     // bocinas y subwoofers. Ausente = la foto al tamaño de siempre.
-    escalaFoto: z.number().min(0.5).max(1).optional(),
+    escalaFoto: z.number().min(0.45).max(1).optional(),
   })
   .refine((p) => p.precioAntesCents === undefined || p.precioAntesCents > p.precioCents, {
     message: "precioAntesCents debe ser mayor que precioCents",

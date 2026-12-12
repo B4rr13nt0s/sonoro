@@ -22,7 +22,7 @@
 // pulgadas») dejan de ser texto y pasan a ser FILTROS sobre el dato.
 import { formatQ } from "../format/precio.ts";
 import type { Atributos, ProductoTarjeta, Spec, Uso } from "../catalog/types.ts";
-import { PALABRAS_VACIAS, sinonimosDe, USO_PALABRAS } from "./sinonimos.ts";
+import { PALABRAS_BIEN_ESCRITAS, PALABRAS_VACIAS, sinonimosDe, USO_PALABRAS } from "./sinonimos.ts";
 
 /**
  * La tarjeta más `claves`: los atributos normalizados del producto ya
@@ -378,7 +378,13 @@ function terminosDe(textoCanonico: string, conFallback = true): Termino[] {
           )
         : null,
       alternativas: sinonimosDe(r),
-      tolerable: !medida && !numero && !/\d/.test(r) && r.length >= 4,
+      tolerable:
+        !medida &&
+        !numero &&
+        !/\d/.test(r) &&
+        r.length >= 4 &&
+        !PALABRAS_BIEN_ESCRITAS.has(texto) &&
+        !PALABRAS_BIEN_ESCRITAS.has(r),
     };
   });
 }

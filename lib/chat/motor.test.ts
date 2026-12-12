@@ -1118,7 +1118,8 @@ test("revisión M2/C1: un ordinal dentro de otra frase no es referencia", () => 
 
 test("revisión I1: «menos de 2,000» acota la búsqueda guardada", () => {
   const [, r2] = conversar(["subwoofers", "menos de 2,000"]);
-  assert.equal(textos(r2.bloques)[0], "Ahora hasta Q\u00a02,000.00. Quedan 5.");
+  // G2 cuesta Q 2,000.00 justos: «menos de» lo deja fuera.
+  assert.equal(textos(r2.bloques)[0], "Ahora de menos de Q\u00a02,000.00. Quedan 4.");
 });
 
 test("revisión I2: «más» dentro de un filtro no pasa de página", () => {
@@ -1138,4 +1139,97 @@ test("«primero quiero ver bocinas» tras una lista busca bocinas, no agrega el 
   assert.ok(!textos(r2.bloques).some((t) => /para agregarlo al carrito/.test(t)));
   // Fue una búsqueda (el catálogo de estas pruebas no trae bocinas).
   assert.ok(["busqueda", "sin_resultados"].includes(r2.evento?.evento ?? ""));
+});
+
+// Preguntas sobre la tienda: antes se buscaban como producto («No encontramos
+// productos para «qué marcas tienen»») y el botón las mandaba a WhatsApp como si
+// lo fueran.
+const idsDeOpciones = (bloques: Bloque[]) =>
+  bloques.flatMap((b) => (b.tipo === "opciones" ? b.opciones.map((o) => o.id) : []));
+
+test("tienda: «¿qué marcas tienen?» responde con las marcas como botones", () => {
+  for (const t of [
+    "¿qué marcas tienen?",
+    "que marcas venden",
+    "marcas",
+    "hola, cuales marcas manejan?",
+  ]) {
+    const r = responder(ESTADO_INICIAL, texto(t), CONTEXTO);
+    assert.deepEqual(textos(r.bloques), ["Estas son las marcas del catálogo."], t);
+    assert.deepEqual(idsDeOpciones(r.bloques), ["marca:memphis", "marca:kbt", "hablar"], t);
+  }
+});
+
+test("tienda: «¿qué venden?» responde con las categorías", () => {
+  for (const t of ["que venden", "¿qué categorías tienen?", "que productos tienen"]) {
+    const r = responder(ESTADO_INICIAL, texto(t), CONTEXTO);
+    assert.deepEqual(textos(r.bloques), ["Estas son las categorías del catálogo."], t);
+    assert.ok(idsDeOpciones(r.bloques).includes("categoria:subwoofers"), t);
+  }
+});
+
+test("tienda: la tienda y el horario son contacto", () => {
+  for (const t of ["¿tienen tienda física?", "a que hora abren", "tienen sucursal?"]) {
+    const r = responder(ESTADO_INICIAL, texto(t), CONTEXTO);
+    assert.equal(r.estado.ultimoTema, "contacto", t);
+  }
+});
+
+test("tienda: factura y descuentos los confirma Sonoro por WhatsApp", () => {
+  for (const t of ["dan factura?", "tienen descuento", "hay ofertas?"]) {
+    const r = responder(ESTADO_INICIAL, texto(t), CONTEXTO);
+    assert.deepEqual(textos(r.bloques), ["Eso te lo confirma Sonoro directamente."], t);
+    const wa = r.bloques.find((b) => b.tipo === "whatsapp");
+    assert.ok(wa && wa.motivo === "hablar" && wa.mensaje.includes(t), t);
+  }
+});
+
+test("tienda: con un producto o una marca nombrados sigue siendo búsqueda", () => {
+  for (const t of ["venden bocinas?", "subwoofers marca memphis", "bocinas en oferta"]) {
+    const r = responder(ESTADO_INICIAL, texto(t), CONTEXTO);
+    assert.ok(
+      r.bloques.some((b) => b.tipo === "productos"),
+      t,
+    );
+  }
+});
+
+test("tienda: «más productos» tras una búsqueda sigue siendo la página siguiente", () => {
+  const primera = responder(ESTADO_INICIAL, texto("memphis"), CONTEXTO);
+  const r = responder(primera.estado, texto("más productos"), CONTEXTO);
+  assert.match(textos(r.bloques)[0] ?? "", /^Del 6 al /);
+});
+
+// «lo quiero» con varios en pantalla, o «el segundo» sin nada mostrado: antes se
+// buscaban tal cual, como si fueran el nombre de un producto.
+const PREGUNTA_CUAL = "¿Cuál de ellos? Escribe «el primero», «el segundo»… o su código.";
+
+test("referencia sin dueño: con varios en pantalla pregunta cuál y no pierde la memoria", () => {
+  const primera = responder(ESTADO_INICIAL, texto("memphis"), CONTEXTO);
+  for (const t of ["lo quiero", "me llevo ese", "¿cuánto cuesta ese?", "si, ese", "agrégalo"]) {
+    const r = responder(primera.estado, texto(t), CONTEXTO);
+    assert.deepEqual(textos(r.bloques), [PREGUNTA_CUAL], t);
+    assert.deepEqual(r.estado.mostrados, primera.estado.mostrados, t);
+    assert.deepEqual(r.estado.busqueda, primera.estado.busqueda, t);
+  }
+  const despues = responder(
+    responder(primera.estado, texto("lo quiero"), CONTEXTO).estado,
+    texto("el segundo"),
+    CONTEXTO,
+  );
+  assert.ok(despues.bloques.some((b) => b.tipo === "productos"));
+});
+
+test("referencia sin dueño: sin nada mostrado pide el producto", () => {
+  for (const t of ["el segundo", "agrégalo", "lo quiero", "me llevo ese"]) {
+    const r = responder(ESTADO_INICIAL, texto(t), CONTEXTO);
+    assert.deepEqual(textos(r.bloques), [TEXTO_PEDIR_PRODUCTO], t);
+  }
+});
+
+test("referencia sin dueño: con otra cosa al lado sigue siendo una búsqueda", () => {
+  for (const t of ["quiero un amplificador para este carro", "primero quiero ver bocinas"]) {
+    const r = responder(ESTADO_INICIAL, texto(t), CONTEXTO);
+    assert.ok(!textos(r.bloques).includes(TEXTO_PEDIR_PRODUCTO), t);
+  }
 });

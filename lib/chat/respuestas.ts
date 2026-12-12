@@ -2,6 +2,7 @@
 // (las mismas frases de /legal/*); acá solo se arman en bloques. Nada de
 // criterio experto ni de pago en línea (CLAUDE.md reglas 2 y 3).
 
+import { ordenarMarcas } from "../catalog/marcas.ts";
 import {
   COMO_PEDIR,
   CUOTAS,
@@ -59,8 +60,41 @@ export const TEXTO_DATOS_FABRICANTE = "Datos publicados por el fabricante.";
 
 export const TEXTO_NO_DEFINIDO = "Eso te lo confirma Sonoro directamente.";
 
+export const TEXTO_CUAL_PRODUCTO =
+  "¿Cuál de ellos? Escribe «el primero», «el segundo»… o su código.";
+
+export const TEXTO_LISTA_MARCAS = "Estas son las marcas del catálogo.";
+
+export const TEXTO_LISTA_CATEGORIAS = "Estas son las categorías del catálogo.";
+
 export function opcionesHablar(): Bloque {
   return { tipo: "opciones", opciones: [OPCION_HABLAR] };
+}
+
+/** «¿qué marcas tienen?»: las marcas como botones, en el orden del negocio. */
+export function bloquesDeMarcas(marcas: Contexto["marcas"]): Bloque[] {
+  return [
+    { tipo: "texto", texto: TEXTO_LISTA_MARCAS },
+    {
+      tipo: "opciones",
+      opciones: [
+        ...ordenarMarcas([...marcas]).map((m) => ({
+          id: `marca:${m.slug}` as const,
+          etiqueta: m.nombre,
+        })),
+        OPCION_HABLAR,
+      ],
+    },
+  ];
+}
+
+/** Lo que no está definido (factura, ofertas): se pasa a una persona con la pregunta. */
+export function bloquesSinDato(pregunta: string): Bloque[] {
+  return [
+    { tipo: "texto", texto: TEXTO_NO_DEFINIDO },
+    bloqueHablar({ ultimaConsulta: pregunta, ultimoTema: null }),
+    { tipo: "opciones", opciones: [OPCION_BUSCAR] },
+  ];
 }
 
 /**

@@ -266,7 +266,7 @@ test("el resumen: receptores por estado, una línea por ubicación, instalación
   assert.deepEqual(textos(bloques), [
     "Prueba Uno 2010",
     "Receptores: 2 caben y 2 caben con accesorios.",
-    lineaConsultar("Producto DMH-AP6650BT"),
+    lineaConsultar("Producto DMH-AP6650BT", true),
     'Puertas delanteras · 6.5": 6 bocinas, caben con',
     'Puertas traseras · 6.5": 6 bocinas, caben con accesorios.',
     'Bandeja trasera · 6x9": 1 bocina, cabe.',
@@ -384,4 +384,16 @@ test("con los datos reales: el resumen del Corolla 2010", () => {
   assert.equal(titulo, "Toyota Corolla 2010");
   assert.equal(textos(bloques)[0], "Toyota Corolla 2010");
   assert.ok(textos(bloques).includes(INSTALACION));
+});
+
+test("«también» solo si antes hubo una línea de receptores que caben", () => {
+  const soloPantalla = {
+    ...DATOS,
+    receptores: DATOS.receptores.filter((r) => r.sku === "DMH-AP6650BT"),
+  };
+  const { bloques } = responderVehiculo(pedido(SEL_2010), soloPantalla);
+  assert.equal(
+    textos(bloques)[1],
+    "Producto DMH-AP6650BT: puede ir, pero su marco depende del vehículo; escríbenos por WhatsApp.",
+  );
 });

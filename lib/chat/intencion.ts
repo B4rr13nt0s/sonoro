@@ -13,7 +13,7 @@ import { CATEGORIAS_SITIO } from "../catalog/categorias.ts";
 // Las fórmulas de saludo que abren un mensaje y se quitan antes de buscar.
 import { SALUDOS_DE_APERTURA, detectarCharla, esVago, type ClaseCharla } from "./charla.ts";
 import { PALABRAS_DE_PREGUNTA, VOCABULARIO_DATOS, type Campo } from "./datos.ts";
-import { encontrarReferencia, soloPideAccion } from "./referencia.ts";
+import { encontrarReferencia, soloApunta, soloPideAccion } from "./referencia.ts";
 import { interpretarSeguimiento, type Cambio } from "./seguimiento.ts";
 import type { Contexto, Estado, Tema } from "./tipos.ts";
 
@@ -52,6 +52,8 @@ export type Intencion =
   | { tipo: "respuesta_pendiente"; categoria: string }
   | { tipo: "referencia"; sku: string; resto: string }
   | { tipo: "seguimiento"; cambios: Cambio[] }
+  | { tipo: "sin_referente" }
+  | { tipo: "tienda"; pregunta: Exclude<PreguntaTienda, "contacto"> }
   | { tipo: "vago" };
 
 /** Lo que la memoria necesita del contexto: las marcas, y a qué va un número suelto. */
@@ -261,6 +263,79 @@ const ARRANQUES = [
   "necesito",
   "me interesa",
 ];
+
+/**
+ * Preguntas sobre la tienda, no sobre un producto: «¿qué marcas tienen?», «a
+ * qué hora abren», «¿dan factura?». Cuentan solo si TODAS las palabras son de la
+ * pregunta: con un producto o una marca al lado («venden bocinas?»,
+ * «subwoofers marca memphis») es una búsqueda. Antes se buscaban como producto
+ * («No encontramos productos para «qué marcas tienen»»).
+ */
+type PreguntaTienda = "marcas" | "categorias" | "contacto" | "sin_dato";
+
+// En el orden en que se prueban: «¿qué marcas tienen en oferta?» es la oferta.
+const PREGUNTAS_TIENDA: readonly { pregunta: PreguntaTienda; palabras: readonly string[] }[] = [
+  {
+    // Nada definido por el negocio: lo confirma una persona.
+    pregunta: "sin_dato",
+    palabras: [
+      "factura",
+      "facturas",
+      "facturan",
+      "facturacion",
+      "nit",
+      "descuento",
+      "descuentos",
+      "oferta",
+      "ofertas",
+      "promocion",
+      "promociones",
+      "rebaja",
+      "rebajas",
+    ],
+  },
+  {
+    pregunta: "contacto",
+    palabras: [
+      "tienda",
+      "local",
+      "sucursal",
+      "sucursales",
+      "hora",
+      "horas",
+      "abren",
+      "abierto",
+      "abiertos",
+      "cierran",
+      "atienden",
+    ],
+  },
+  { pregunta: "marcas", palabras: ["marca", "marcas"] },
+  {
+    pregunta: "categorias",
+    palabras: ["categoria", "categorias", "producto", "productos", "venden", "vende", "vendes"],
+  },
+];
+
+const PALABRAS_DE_TIENDA: ReadonlySet<string> = new Set([
+  ...PREGUNTAS_TIENDA.flatMap((p) => p.palabras),
+  ...[
+    "hola buenas buenos dias tardes noches gracias favor porfa",
+    "a al de del el la los las un una unos unas en y o con por para",
+    "que cual cuales como cuando donde si es son se me te le nos les",
+    "mi su sus tu tus usted ustedes",
+    "tienen tienes tiene tenes hay manejan manejas ofrecen dan da hacen",
+    "puedo pueden quiero quisiera necesito saber ver decir mostrar muestrame",
+    "todas todos otras otros mas algun alguna algunas algunos tambien",
+    "disponibles disponible fisica fisico ahora hoy aqui carro audio equipo sonido",
+  ].flatMap((linea) => linea.split(" ")),
+]);
+
+function preguntaDeTienda(palabras: readonly string[]): PreguntaTienda | null {
+  if (palabras.length === 0 || !palabras.every((p) => PALABRAS_DE_TIENDA.has(p))) return null;
+  const hallada = PREGUNTAS_TIENDA.find(({ palabras: v }) => v.some((p) => palabras.includes(p)));
+  return hallada?.pregunta ?? null;
+}
 
 /**
  * Saludos y arranques juntos, porque llegan mezclados («hola, busco…»).
@@ -481,6 +556,15 @@ export function detectarIntencion(
     });
     if (cambios) return { tipo: "seguimiento", cambios };
   }
+
+  // «lo quiero» con varios en pantalla, o «el segundo» sin nada mostrado. Va
+  // después del seguimiento: «el 6» puede contestar «¿Qué medida buscas?».
+  if (soloApunta(texto)) return { tipo: "sin_referente" };
+
+  // Después del seguimiento: «más productos» tras una búsqueda pasa de página.
+  const tienda = preguntaDeTienda(palabras.trim().split(" ").filter(Boolean));
+  if (tienda === "contacto") return { tipo: "tema", tema: "contacto" };
+  if (tienda) return { tipo: "tienda", pregunta: tienda };
 
   // «busco algo para mi carro»: el arranque se quita antes de comparar.
   if (esVago(texto) || esVago(despojado.consulta)) return { tipo: "vago" };

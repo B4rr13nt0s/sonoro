@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import type { ProductoTarjeta } from "../catalog/types.ts";
+import { formatQ } from "../format/precio.ts";
 import {
   acoteDeId,
   aplicarAcotes,
@@ -201,4 +202,28 @@ test("cercanosEnLista: el de abajo y el de arriba, primero el más cercano", () 
   );
   assert.equal(cercanosEnLista(SUBS, "medida", 12), null);
   assert.equal(cercanosEnLista(SUBS, "canales", 4), null);
+});
+
+// «menos de 2,000» y «al menos 2,000» escritos como seguimiento: el número justo
+// en la cota queda fuera y dentro, como en la búsqueda directa.
+test("precio: la cota puede excluir el máximo o incluir el mínimo", () => {
+  const skus = (acote: Acote) => aplicarAcotes(SUBS, [acote], MARCAS).map((p) => p.sku);
+  assert.deepEqual(skus({ campo: "precio", max: 200000, maxExcluye: true }), ["A", "B", "C", "D"]);
+  assert.deepEqual(skus({ campo: "precio", min: 200000, minIncluye: true }), ["E", "F"]);
+  assert.equal(
+    describirAcote({ campo: "precio", max: 200000, maxExcluye: true }, MARCAS),
+    `Precio menos de ${formatQ(200000)}`,
+  );
+  assert.equal(
+    describirAcote({ campo: "precio", min: 200000, minIncluye: true }, MARCAS),
+    `Precio desde ${formatQ(200000)}`,
+  );
+  assert.equal(
+    hrefAcotado("sub", [{ campo: "precio", max: 200000, maxExcluye: true }], MARCAS),
+    "/buscar?q=sub+menos+de+Q2000",
+  );
+  assert.equal(
+    hrefAcotado("sub", [{ campo: "precio", min: 200000, minIncluye: true }], MARCAS),
+    "/buscar?q=sub+desde+Q2000",
+  );
 });

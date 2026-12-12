@@ -61,6 +61,9 @@ const CASOS: { consulta: string; cumple: (p: ProductoBuscable) => boolean }[] = 
   { consulta: "eq", cumple: enCategoria("Ecualizadores") },
   { consulta: "insonorizacion", cumple: enCategoria("Insonorización") },
   { consulta: "jbl", cumple: (p) => p.marca === "JBL" },
+  { consulta: "caja", cumple: nombreDice("cajón") },
+  { consulta: "caja para sub", cumple: nombreDice("cajón") },
+  { consulta: "bocinas de atras", cumple: enCategoria("Bocinas") },
 ];
 
 for (const { consulta, cumple } of CASOS) {
@@ -71,6 +74,50 @@ for (const { consulta, cumple } of CASOS) {
     assert.deepEqual(fuera, []);
   });
 }
+
+// Palabras comunes que el catálogo no usa no son errores de escritura: antes
+// «atrás» → «otra», «potente» → «puente» y «rojo» → «mojo».
+for (const consulta of [
+  "bocinas de atras",
+  "amplificador potente",
+  "subwoofer potente 12",
+  "bocinas fuertes",
+  "amplificador rojo",
+  "bocinas delgadas",
+  "subwoofer mediano",
+  "dan factura",
+  "radio con vatios",
+  "tablero del carro",
+]) {
+  test(`«${consulta}»: sin «Quizá quisiste decir»`, () => {
+    assert.equal(buscar(productos, consulta, compararRelevancia).correccion, null);
+  });
+}
+
+// «¿tenés…?», «ocupo…»: el verbo no describe el producto. Antes la búsqueda
+// quedaba en «parcial» y el chat la olvidaba.
+for (const consulta of [
+  "tenés subwoofers de 12?",
+  "¿qué subwoofers de 12 tienen?",
+  "ocupo un subwoofer 12",
+  "venden subwoofers de 12",
+  "ando buscando un subwoofer de 12",
+  "ustedes manejan subwoofers de 12",
+]) {
+  test(`«${consulta}»: igual que «subwoofers de 12»`, () => {
+    const r = buscar(productos, consulta, compararRelevancia);
+    const directa = buscar(productos, "subwoofers de 12", compararRelevancia);
+    assert.equal(r.modo, "exacta");
+    assert.deepEqual(
+      r.productos.map((p) => p.sku),
+      directa.productos.map((p) => p.sku),
+    );
+  });
+}
+
+test("un error de escritura de verdad se sigue corrigiendo", () => {
+  assert.equal(buscar(productos, "bosinas", compararRelevancia).correccion, "bocina");
+});
 
 test("un código exacto sale primero", () => {
   assert.equal(buscar(productos, "MJP1244", compararRelevancia).productos[0]?.sku, "MJP1244");

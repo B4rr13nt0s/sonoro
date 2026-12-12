@@ -410,7 +410,8 @@ test("con memoria: seguimiento y referencia", () => {
 test("sin memoria, lo mismo es búsqueda como hoy", () => {
   assert.equal(detectarIntencion("12", ESTADO_INICIAL, CTX).tipo, "busqueda");
   assert.equal(detectarIntencion("solo memphis").tipo, "busqueda");
-  assert.equal(detectarIntencion("el primero").tipo, "busqueda");
+  // Solo apunta, y no hay a qué: se pide el producto en vez de buscar «primero».
+  assert.equal(detectarIntencion("el primero").tipo, "sin_referente");
 });
 
 test("con memoria, algo que nombra otra cosa es búsqueda nueva", () => {

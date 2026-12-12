@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { escalaFotoCatalogo, pulgadasEquivalentes } from "./escala-foto.ts";
+import { ProductoSchema } from "./types.ts";
 
 const bocina = (medida: string, configuracion?: string) =>
   escalaFotoCatalogo({ categoria: "Bocinas", medida, configuracion });
@@ -119,5 +121,15 @@ describe("pulgadasEquivalentes", () => {
     assert.ok(Math.abs(pulgadasEquivalentes("44.4 mm")! - 1.748) < 0.001);
     assert.equal(pulgadasEquivalentes('6x9"'), 6.5);
     assert.equal(pulgadasEquivalentes('4x10"'), 4);
+  });
+});
+
+describe("escalaFoto en el esquema de producto", () => {
+  it('acepta los dos extremos de la curva: un tweeter de 1" y un sub de 15"', () => {
+    const [producto] = JSON.parse(readFileSync("data/catalog.json", "utf8"));
+    for (const escalaFoto of [bocina('1"'), sub('15"')]) {
+      const r = ProductoSchema.safeParse({ ...producto, escalaFoto });
+      assert.ok(r.success, `${escalaFoto}: ${r.error?.message}`);
+    }
   });
 });
