@@ -7,6 +7,7 @@ import { listBrands } from "@/lib/catalog/index.ts";
 import { ordenarMarcas } from "@/lib/catalog/marcas.ts";
 import { INSTALACION } from "@/lib/politicas.ts";
 import { buildWhatsAppUrl, WHATSAPP_NUMBER } from "@/lib/whatsapp/index.ts";
+import { telefonoMayoreo } from "@/lib/whatsapp/mayoreo.ts";
 import { metadataPagina } from "@/lib/seo/metadata.ts";
 import { TEXTOS_NOSOTROS } from "@/lib/seo/textos.ts";
 
@@ -14,25 +15,18 @@ import { TEXTOS_NOSOTROS } from "@/lib/seo/textos.ts";
 // lenguaje de asesoría (CLAUDE.md § reglas 2).
 const MENSAJE_CONSULTA = "Hola Sonoro, quiero consultar disponibilidad de un producto.";
 
-// El teléfono de mayoreo (noviembre de 2026). No es el de contacto del sitio
-// (BUSINESS_PHONE / NEXT_PUBLIC_WHATSAPP_NUMBER): es otro número, el que el
-// negocio dio para quien quiere distribuir al por mayor. Se escribe como se
-// lee en el texto y el enlace de WhatsApp sale de sus dígitos con el prefijo de
-// Guatemala (502), sin mensaje prellenado.
-const TELEFONO_MAYOREO = "5951-2727";
-
 // El mapa de «Visítanos» sale de dos variables del negocio, como la dirección:
 // BUSINESS_MAP_EMBED_URL (la dirección del iframe que da Google Maps en
 // Compartir > Insertar un mapa) y BUSINESS_MAP_URL (el enlace de Compartir, para
 // «Cómo llegar»). Solo se dibuja un iframe de Google Maps: lo que no empiece
 // así —una variable mal pegada— se ignora, no se incrusta.
 const PREFIJO_MAPA_GOOGLE = "https://www.google.com/maps/embed";
-const WHATSAPP_MAYOREO = `https://wa.me/502${TELEFONO_MAYOREO.replace(/\D/g, "")}`;
 
 export const metadata: Metadata = metadataPagina({ ...TEXTOS_NOSOTROS, ruta: "/nosotros" });
 
 export default async function NosotrosPage() {
   const marcas = ordenarMarcas(await listBrands());
+  const mayoreo = telefonoMayoreo(process.env.BUSINESS_WHOLESALE_PHONE);
 
   return (
     <div className="flex flex-col">
@@ -64,18 +58,26 @@ export default async function NosotrosPage() {
             variedad de productos en exhibición por si deseas ver nuestros equipos en persona.
           </p>
           {/* Venta al por mayor: el teléfono (lleva a WhatsApp) y el sitio de
-              Sonido Digital son los que dio el negocio (noviembre de 2026). */}
+              Sonido Digital son los que dio el negocio (noviembre de 2026). El
+              teléfono sale de BUSINESS_WHOLESALE_PHONE; sin ella, el párrafo
+              queda solo con el sitio. */}
           <p className="text-texto-secundario text-[16px] leading-[1.6] sm:text-[17px]">
-            Si te interesa distribuir nuestros productos al por mayor, comunícate al{" "}
-            <a
-              href={WHATSAPP_MAYOREO}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-negro underline underline-offset-2"
-            >
-              {TELEFONO_MAYOREO}
-            </a>
-            , o visita la página de{" "}
+            Si te interesa distribuir nuestros productos al por mayor,{" "}
+            {mayoreo ? (
+              <>
+                comunícate al{" "}
+                <a
+                  href={mayoreo.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-negro underline underline-offset-2"
+                >
+                  {mayoreo.texto}
+                </a>
+                , o{" "}
+              </>
+            ) : null}
+            visita la página de{" "}
             <a
               href="https://sonidodigital.com.gt/"
               target="_blank"
