@@ -47,6 +47,9 @@ export type ResultadoEmparejamiento = {
 export function emparejarFotosConSkus(
   nombresArchivo: string[],
   skusValidos: ReadonlySet<string>,
+  // Las bocinas que no son juego de componentes: en ellas la frontal va antes
+  // que la «completo».
+  frontalPrimero: ReadonlySet<string> = new Set(),
 ): ResultadoEmparejamiento {
   const porSku = new Map<string, ArchivoFoto[]>();
   const ignorados: string[] = [];
@@ -96,14 +99,19 @@ export function emparejarFotosConSkus(
   // alfabético, una «cenital» o una «diagonal» le quitaban el lugar a la
   // frontal (VPAS12, VR10) y salía de foto principal. Delante de todas, las
   // «completo…»: el juego entero (165 AS, 165 AS3) es la foto principal y la
-  // de la tarjeta.
+  // de la tarjeta. La excepción es una bocina suelta (`frontalPrimero`): ahí
+  // abre la frontal, como en todas.
   const comparar = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-  const rango = (vista: string) =>
-    vista.startsWith("completo") ? 0 : vista.startsWith("frontal") ? 1 : 2;
-  for (const lista of porSku.values()) {
+  const rango = (vista: string, completoAbre: boolean) => {
+    if (vista.startsWith("completo")) return completoAbre ? 0 : 2;
+    if (vista.startsWith("frontal")) return 1;
+    return 3;
+  };
+  for (const [sku, lista] of porSku) {
+    const completoAbre = !frontalPrimero.has(sku);
     lista.sort(
       (a, b) =>
-        rango(a.vista) - rango(b.vista) ||
+        rango(a.vista, completoAbre) - rango(b.vista, completoAbre) ||
         comparar(a.vista, b.vista) ||
         comparar(a.archivo, b.archivo),
     );

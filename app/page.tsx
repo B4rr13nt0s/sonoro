@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Fragment } from "react";
 
 import { LogoMarca } from "@/components/catalog/LogoMarca";
-import { ProductGrid } from "@/components/catalog/ProductGrid";
+import { ProductCard } from "@/components/catalog/ProductCard";
+import { CarruselDestacados } from "@/components/home/CarruselDestacados";
 import { FotosCategoria } from "@/components/home/FotosCategoria";
 import { ProductCarousel3D } from "@/components/home/ProductCarousel3D";
 import { CATEGORIAS_SITIO } from "@/lib/catalog/categorias.ts";
@@ -268,7 +269,8 @@ const CARACTERISTICAS = [
 
 export default async function Home() {
   const [{ items: destacados }, todasLasMarcas] = await Promise.all([
-    listProducts({ destacado: true, activo: true, pageSize: 6 }),
+    // Todos los destacados: el carrusel los pasa en orden aleatorio.
+    listProducts({ destacado: true, activo: true, pageSize: Number.MAX_SAFE_INTEGER }),
     listBrands(),
   ]);
   const marcas = ordenarMarcas(todasLasMarcas);
@@ -416,13 +418,11 @@ export default async function Home() {
       {/* Destacados */}
       {destacados.length > 0 ? (
         <section className="bg-fondo-alt flex flex-col gap-7 px-6 py-16 sm:px-12">
-          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="text-26 sm:text-38 font-semibold tracking-[-0.025em]">Destacados</h2>
-            <span className="text-texto-terciario font-mono text-[12px]">
-              Precios en quetzales, IVA incluido
-            </span>
-          </div>
-          <ProductGrid productos={destacados} />
+          <CarruselDestacados>
+            {destacados.map((producto) => (
+              <ProductCard key={producto.sku} producto={producto} />
+            ))}
+          </CarruselDestacados>
         </section>
       ) : null}
 

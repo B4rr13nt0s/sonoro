@@ -86,5 +86,12 @@
     "slug": "cerwin-vega-cvp10d4",
     "nombre": "Subwoofer CVP de 10\" CVP10D4",
     "motivo": "Sonoro dejó de manejarlo (noviembre de 2026); su fila salió del libro."
+  },
+  {
+    "sku": "MSA1",
+    "slug": "memphis-msa1",
+    "nombre": "Tweeters MSeries de 1\" MSA1",
+    "motivo": "Código corregido a MSA1V en el libro (diciembre de 2026): cambió el sku y con él el slug.",
+    "reemplazo": "memphis-msa1v"
   }
 ]

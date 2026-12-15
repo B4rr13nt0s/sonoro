@@ -204,8 +204,18 @@ export default async function ProductoPage(props: PageProps<"/producto/[slug]">)
 
           <div className="flex flex-col gap-1 pt-1">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="text-34 font-semibold tracking-[-0.03em]">
-                {formatQ(producto.precioCents)}
+              {/* Los dos precios van juntos, alineados por la base. */}
+              <div className="flex flex-wrap items-baseline gap-x-3">
+                <div className="text-34 font-semibold tracking-[-0.03em]">
+                  {formatQ(producto.precioCents)}
+                </div>
+                {producto.precioAntesCents !== undefined && (
+                  <s className="text-texto-terciario text-22 tracking-[-0.02em]">
+                    {/* El tachado no lo anuncian todos los lectores de pantalla. */}
+                    <span className="sr-only">Precio anterior: </span>
+                    {formatQ(producto.precioAntesCents)}
+                  </s>
+                )}
               </div>
               {/* Junto al precio, no abajo del todo: es lo que decide si
                   tiene sentido seguir leyendo, y explica por qué el botón

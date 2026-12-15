@@ -2,22 +2,22 @@
   {
     "nombre": "Bocinas",
     "slug": "bocinas",
-    "cantidadProductos": 110
+    "cantidadProductos": 116
   },
   {
     "nombre": "Subwoofers",
     "slug": "subwoofers",
-    "cantidadProductos": 55
+    "cantidadProductos": 56
   },
   {
     "nombre": "Amplificadores",
     "slug": "amplificadores",
-    "cantidadProductos": 49
+    "cantidadProductos": 48
   },
   {
     "nombre": "Receptores",
     "slug": "receptores",
-    "cantidadProductos": 15
+    "cantidadProductos": 16
   },
   {
     "nombre": "Ecualizadores",
@@ -37,6 +37,6 @@
   {
     "nombre": "Accesorios",
     "slug": "accesorios",
-    "cantidadProductos": 66
+    "cantidadProductos": 68
   }
 ]
