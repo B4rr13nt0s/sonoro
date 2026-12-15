@@ -629,6 +629,11 @@
     "hash": "541e97da976d",
     "bytes": 40072
   },
+  "DMH-AP6850BT_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/DMH-AP6850BT_frontal.23b62ed53e7e.webp",
+    "hash": "23b62ed53e7e",
+    "bytes": 40908
+  },
   "DMH-G225BT_frontal.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/DMH-G225BT_frontal.9b44df0aab1c.webp",
     "hash": "9b44df0aab1c",
@@ -733,6 +738,11 @@
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/ETP-YM_frontal.5cad6b5df3e4.webp",
     "hash": "5cad6b5df3e4",
     "bytes": 43142
+  },
+  "H712GRL_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/H712GRL_frontal.6644cf5054f2.webp",
+    "hash": "6644cf5054f2",
+    "bytes": 306766
   },
   "HEAT SHIELD_frontal.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/HEAT%20SHIELD_frontal.edc7988a0b69.webp",
@@ -868,6 +878,16 @@
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KCLOTH_frontal.198126e56143.webp",
     "hash": "198126e56143",
     "bytes": 187680
+  },
+  "KCLS4B_completo.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KCLS4B_completo.719b6eb15826.webp",
+    "hash": "719b6eb15826",
+    "bytes": 69378
+  },
+  "KCLS4B_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KCLS4B_frontal.86b548fc87c1.webp",
+    "hash": "86b548fc87c1",
+    "bytes": 29820
   },
   "KDB-201_frontal.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KDB-201_frontal.a5f46bab3e3f.webp",
@@ -1784,18 +1804,18 @@
     "hash": "adfc259aa9f7",
     "bytes": 62528
   },
-  "MSA1_comp.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_comp.98b339315de6.webp",
+  "MSA1V_comp.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1V_comp.98b339315de6.webp",
     "hash": "98b339315de6",
     "bytes": 36254
   },
-  "MSA1_frontal.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_frontal.9782078005de.webp",
+  "MSA1V_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1V_frontal.9782078005de.webp",
     "hash": "9782078005de",
     "bytes": 121372
   },
-  "MSA1_frontal2.webp": {
-    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_frontal2.686c52488d6a.webp",
+  "MSA1V_frontal2.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1V_frontal2.686c52488d6a.webp",
     "hash": "686c52488d6a",
     "bytes": 28192
   },
@@ -2464,6 +2484,66 @@
     "hash": "cc67bcb8c2c9",
     "bytes": 39368
   },
+  "PPROV2-65_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-65_frontal.b6ddd4ce44dd.webp",
+    "hash": "b6ddd4ce44dd",
+    "bytes": 57092
+  },
+  "PPROV2-65_lateral1.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-65_lateral1.d5a14447d9d4.webp",
+    "hash": "d5a14447d9d4",
+    "bytes": 46076
+  },
+  "PPROV2-65_lateral2.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-65_lateral2.b0d0b226066e.webp",
+    "hash": "b0d0b226066e",
+    "bytes": 24142
+  },
+  "PPROV2-65_posterior.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-65_posterior.2989248e529e.webp",
+    "hash": "2989248e529e",
+    "bytes": 64658
+  },
+  "PPROV2-69_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-69_frontal.57f356908bd2.webp",
+    "hash": "57f356908bd2",
+    "bytes": 45546
+  },
+  "PPROV2-69_lateral1.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-69_lateral1.cb14e4d8f618.webp",
+    "hash": "cb14e4d8f618",
+    "bytes": 45696
+  },
+  "PPROV2-69_lateral2.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-69_lateral2.80d06a103465.webp",
+    "hash": "80d06a103465",
+    "bytes": 33992
+  },
+  "PPROV2-69_posterior.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-69_posterior.9b5444f21eee.webp",
+    "hash": "9b5444f21eee",
+    "bytes": 51198
+  },
+  "PPROV2-8_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-8_frontal.c0633d32f281.webp",
+    "hash": "c0633d32f281",
+    "bytes": 63600
+  },
+  "PPROV2-8_lateral1.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-8_lateral1.eedb161e9757.webp",
+    "hash": "eedb161e9757",
+    "bytes": 45338
+  },
+  "PPROV2-8_lateral2.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-8_lateral2.9f65c9325f3e.webp",
+    "hash": "9f65c9325f3e",
+    "bytes": 24118
+  },
+  "PPROV2-8_posterior.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-8_posterior.b8496a579d16.webp",
+    "hash": "b8496a579d16",
+    "bytes": 60380
+  },
   "PPS4-6_frontal1.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPS4-6_frontal1.9f2808517c06.webp",
     "hash": "9f2808517c06",
@@ -2733,6 +2813,16 @@
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXE12SFT_lateral.852f158a265c.webp",
     "hash": "852f158a265c",
     "bytes": 42576
+  },
+  "PRXG10_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXG10_frontal.8ba907f2be2f.webp",
+    "hash": "8ba907f2be2f",
+    "bytes": 304358
+  },
+  "PRXG12_frontal.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXG12_frontal.5f513c3fb6cd.webp",
+    "hash": "5f513c3fb6cd",
+    "bytes": 302392
   },
   "PRXL10FT_frontal.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXL10FT_frontal.509cca0f83d6.webp",
@@ -3463,6 +3553,11 @@
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX1244V_posterior.7baeadfd2dc6.webp",
     "hash": "7baeadfd2dc6",
     "bytes": 104418
+  },
+  "SRX1_completo.webp": {
+    "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX1_completo.1e01306aa9eb.webp",
+    "hash": "1e01306aa9eb",
+    "bytes": 37624
   },
   "SRX1_frontal.webp": {
     "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX1_frontal.dfe72905e15b.webp",

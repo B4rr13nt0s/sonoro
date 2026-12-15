@@ -406,7 +406,7 @@
         "alt": "Subwoofer Coronel de 12\" COR-124D — frontal y lateral"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "medida": "12\"",
@@ -653,7 +653,7 @@
         "alt": "Subwoofer Soldier de 12\" SDR-124D — lateral"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "medida": "12\"",
@@ -997,7 +997,7 @@
         "alt": "Subwoofer Sergeant plano de 12\" SGT-S124D — lateral"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "medida": "12\"",
@@ -1565,7 +1565,7 @@
         "alt": "Subwoofer MOJO Mini de 6.5\" MJM612 — lateral inferior"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "medida": "6.5\"",
@@ -1655,7 +1655,7 @@
         "alt": "Subwoofer MOJO Pro de 15\" MJP1544 — lateral"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "15\"",
@@ -2129,7 +2129,7 @@
         "alt": "Subwoofer Power Reference de 12\" PRXL12FT — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "12\"",
@@ -2808,7 +2808,7 @@
         "alt": "Subwoofer marino de 12\" MM1224 — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "12\"",
@@ -3127,7 +3127,7 @@
         "alt": "Subwoofer Power plano de 10\" T1S2-10S — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "10\"",
@@ -3924,7 +3924,7 @@
         "alt": "Subwoofer Marine de 10\" M2D4-10IB — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "10\"",
@@ -4295,7 +4295,7 @@
         "alt": "Subwoofer XED de 12\" XED12V2 — posterior"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "medida": "12\"",
@@ -4378,7 +4378,7 @@
     ],
     "precioCents": 59500,
     "moneda": "GTQ",
-    "disponibilidad": "agotado",
+    "disponibilidad": "disponible",
     "imagenes": [
       {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/TS-R6951S_frontal.11eca5a78174.webp",
@@ -4386,7 +4386,7 @@
       }
     ],
     "destacado": false,
-    "activo": false,
+    "activo": true,
     "atributos": {
       "medida": "6x9\"",
       "potencia_rms_w": 50,
@@ -4472,7 +4472,7 @@
     ],
     "precioCents": 47500,
     "moneda": "GTQ",
-    "disponibilidad": "disponible",
+    "disponibilidad": "agotado",
     "imagenes": [
       {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/TS-R1651S_frontal.ec0cf14959c5.webp",
@@ -4484,7 +4484,7 @@
       }
     ],
     "destacado": false,
-    "activo": true,
+    "activo": false,
     "atributos": {
       "medida": "6.5\"",
       "potencia_rms_w": 40,
@@ -4646,7 +4646,7 @@
       },
       {
         "etiqueta": "Contenido",
-        "valor": "Juego de componentes con crossover pasivo"
+        "valor": "2 woofers de 6.5\", 2 medios de 3\", 2 tweeters, 2 crossovers externos, rejillas para woofers y medios, y herrajes de montaje"
       },
       {
         "etiqueta": "Respuesta en frecuencia",
@@ -4756,7 +4756,7 @@
       },
       {
         "etiqueta": "Contenido",
-        "valor": "Juego de componentes con crossover pasivo"
+        "valor": "2 woofers de 6.5\", 2 tweeters, 2 crossovers externos, 2 rejillas para woofer y herrajes de montaje"
       },
       {
         "etiqueta": "Respuesta en frecuencia",
@@ -4976,7 +4976,7 @@
       },
       {
         "etiqueta": "Contenido",
-        "valor": "Juego de componentes"
+        "valor": "2 woofers de 6.5\", 2 tweeters, 2 crossovers externos, 2 rejillas para woofer y herrajes de montaje"
       },
       {
         "etiqueta": "Respuesta en frecuencia",
@@ -6234,7 +6234,7 @@
         "alt": "Tweeter de 40 mm KBT-S250 — lateral"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "medida": "40 mm",
@@ -6315,12 +6315,12 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KT-1A_completo.5ec35cc617e1.webp",
-        "alt": "Tweeters de 1\" KT-1A — completo"
-      },
-      {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KT-1A_frontal.ffc459263722.webp",
         "alt": "Tweeters de 1\" KT-1A — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KT-1A_completo.5ec35cc617e1.webp",
+        "alt": "Tweeters de 1\" KT-1A — completo"
       }
     ],
     "destacado": false,
@@ -6473,7 +6473,7 @@
       },
       {
         "etiqueta": "Contenido",
-        "valor": "2 woofers, 2 tweeters, 2 crossovers externos con montaje MClip y rejillas"
+        "valor": "2 woofers, 2 tweeters, 2 crossovers externos (con montaje MClip), 2 rejillas para woofer y herrajes de montaje"
       },
       {
         "etiqueta": "Respuesta en frecuencia",
@@ -6567,7 +6567,7 @@
       },
       {
         "etiqueta": "Contenido",
-        "valor": "Par de bocinas con crossovers externos, montaje MClip y rejillas"
+        "valor": "Par de bocinas coaxiales de 6x9\" con tweeter montado al centro, 2 crossovers externos con soportes MClip, 2 rejillas y 2 cables de extensión para el tweeter."
       },
       {
         "etiqueta": "Respuesta en frecuencia",
@@ -6607,7 +6607,7 @@
         "alt": "Bocinas convertibles MClass de 6x9\" MS69V — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "6x9\"",
@@ -6677,7 +6677,7 @@
       },
       {
         "etiqueta": "Contenido",
-        "valor": "Par de bocinas"
+        "valor": "Par de bocinas coaxiales de 6.5\" con tweeter montado al centro, 2 crossovers externos con soportes MClip, 2 rejillas y 2 cables de extensión para el tweeter."
       },
       {
         "etiqueta": "Respuesta en frecuencia",
@@ -6721,7 +6721,7 @@
         "alt": "Bocinas convertibles MClass de 6.5\" MS60V — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "6.5\"",
@@ -6733,9 +6733,9 @@
     }
   },
   {
-    "sku": "MSA1",
-    "slug": "memphis-msa1",
-    "nombre": "Tweeters MSeries de 1\" MSA1",
+    "sku": "MSA1V",
+    "slug": "memphis-msa1v",
+    "nombre": "Tweeters MSeries de 1\" MSA1V",
     "marca": "Memphis",
     "categoria": "Bocinas",
     "descripcionCorta": "Par de tweeters de domo de aluminio de 1 pulgada de la serie MSeries, con crossovers externos",
@@ -6807,19 +6807,19 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_frontal.9782078005de.webp",
-        "alt": "Tweeters MSeries de 1\" MSA1 — frontal"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1V_frontal.9782078005de.webp",
+        "alt": "Tweeters MSeries de 1\" MSA1V — frontal"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_frontal2.686c52488d6a.webp",
-        "alt": "Tweeters MSeries de 1\" MSA1 — frontal 2"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1V_frontal2.686c52488d6a.webp",
+        "alt": "Tweeters MSeries de 1\" MSA1V — frontal 2"
       },
       {
-        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1_comp.98b339315de6.webp",
-        "alt": "Tweeters MSeries de 1\" MSA1 — componentes"
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/MSA1V_comp.98b339315de6.webp",
+        "alt": "Tweeters MSeries de 1\" MSA1V — componentes"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "medida": "1\"",
@@ -7089,7 +7089,7 @@
       },
       {
         "etiqueta": "Contenido",
-        "valor": "2 medios MJP6, 2 tweeters MJPT25, 2 crossovers y rejillas de malla"
+        "valor": "2 medios MJP6 de 6.5\", 2 tweeters de bala MJPT25, 2 crossovers pasivos y 2 rejillas de malla para los medios"
       },
       {
         "etiqueta": "Respuesta en frecuencia",
@@ -7560,7 +7560,7 @@
       }
     ],
     "destacado": false,
-    "activo": true,
+    "activo": false,
     "atributos": {
       "medida": "1\"",
       "potencia_rms_w": 100,
@@ -7629,7 +7629,7 @@
       },
       {
         "etiqueta": "Contenido",
-        "valor": "2 medios, 2 tweeters, 2 crossovers y rejillas"
+        "valor": "2 woofers, 2 tweeters, 2 crossovers externos, 2 rejillas para woofer y herrajes de montaje"
       },
       {
         "etiqueta": "Respuesta en frecuencia",
@@ -9025,7 +9025,7 @@
     ],
     "precioCents": 179500,
     "moneda": "GTQ",
-    "disponibilidad": "bajo_pedido",
+    "disponibilidad": "disponible",
     "imagenes": [
       {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRXP82V2_frontal.d25877211db3.webp",
@@ -9033,7 +9033,7 @@
       }
     ],
     "destacado": false,
-    "activo": false,
+    "activo": true,
     "atributos": {
       "medida": "8\"",
       "potencia_rms_w": 175,
@@ -9716,9 +9716,13 @@
       {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX1_frontal.dfe72905e15b.webp",
         "alt": "Tweeters Street Reference SRX1 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/SRX1_completo.1e01306aa9eb.webp",
+        "alt": "Tweeters Street Reference SRX1 — completo"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "medida": "1\"",
@@ -10031,7 +10035,7 @@
         "alt": "Pods powersports de 6.5\" MX63PS — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "6.5\"",
@@ -10157,7 +10161,7 @@
         "alt": "Bocinas marinas de 6x9\" MXA69L — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "6x9\"",
@@ -10276,7 +10280,7 @@
         "alt": "Bocinas marinas de 6.5\" MXA60L — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "6.5\"",
@@ -10858,7 +10862,7 @@
       },
       {
         "etiqueta": "Contenido",
-        "valor": "Juego de componentes con crossover pasivo"
+        "valor": "2 woofers con rejillas, 2 tweeters de 1\", 2 crossovers externos, aros de tweeter (pulidos y cepillados), soportes de tweeter empotrado, en superficie y en ángulo, y placas adaptadoras"
       },
       {
         "etiqueta": "Respuesta en frecuencia",
@@ -11306,7 +11310,7 @@
       },
       {
         "etiqueta": "Contenido",
-        "valor": "Par de tweeters con crossovers dedicados, aros embellecedores y herrajes"
+        "valor": "Par de tweeters con crossovers dedicados, aros y herrajes"
       },
       {
         "etiqueta": "Respuesta en frecuencia",
@@ -11338,7 +11342,7 @@
         "alt": "Tweeters Power T1 de 1\" T1T-S — posterior"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "medida": "1\"",
@@ -11730,7 +11734,7 @@
       },
       {
         "etiqueta": "Contenido",
-        "valor": "2 woofers con rejillas, 2 tweeters y 2 crossovers externos"
+        "valor": "2 woofers con rejillas, 2 tweeters, 2 crossovers externos y herrajes de montaje"
       },
       {
         "etiqueta": "Respuesta en frecuencia",
@@ -12391,7 +12395,7 @@
     ],
     "precioCents": 145000,
     "moneda": "GTQ",
-    "disponibilidad": "agotado",
+    "disponibilidad": "disponible",
     "imagenes": [
       {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/P1T-S_frontal1.084480605366.webp",
@@ -12414,7 +12418,7 @@
         "alt": "Tweeters Punch P1 de 1\" P1T-S — posterior"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "medida": "1\"",
@@ -12423,6 +12427,348 @@
       "configuracion": "tweeter",
       "profundidad_mm": 13,
       "sensibilidad_db": 90
+    }
+  },
+  {
+    "sku": "PPROV2-69",
+    "slug": "rockford-fosgate-pprov2-69",
+    "nombre": "Bocinas de medio rango Punch Pro de 6x9\" PPROV2-69",
+    "marca": "Rockford Fosgate",
+    "categoria": "Bocinas",
+    "descripcionCorta": "Par de bocinas de medio rango de 6x9 pulgadas y 4 Ω para sistemas de alto SPL",
+    "uso": [
+      "carro"
+    ],
+    "specsDestacadas": [
+      {
+        "etiqueta": "Tamaño",
+        "valor": "6x9\" (15 x 23 cm)"
+      },
+      {
+        "etiqueta": "Configuración",
+        "valor": "Medio rango"
+      },
+      {
+        "etiqueta": "Potencia RMS",
+        "valor": "75 W por bocina"
+      }
+    ],
+    "specsFicha": [
+      {
+        "etiqueta": "Tamaño",
+        "valor": "6x9\" (15 x 23 cm)"
+      },
+      {
+        "etiqueta": "Configuración",
+        "valor": "Medio rango"
+      },
+      {
+        "etiqueta": "Potencia RMS",
+        "valor": "75 W por bocina"
+      },
+      {
+        "etiqueta": "Impedancia",
+        "valor": "4 Ω"
+      },
+      {
+        "etiqueta": "Profundidad de montaje",
+        "valor": "89.2 mm"
+      },
+      {
+        "etiqueta": "Sensibilidad",
+        "valor": "93.5 dB"
+      },
+      {
+        "etiqueta": "Potencia máxima",
+        "valor": "150 W"
+      },
+      {
+        "etiqueta": "Línea",
+        "valor": "Punch Pro V2"
+      },
+      {
+        "etiqueta": "Contenido",
+        "valor": "Par de bocinas de medio rango, plantilla de corte y tornillería"
+      },
+      {
+        "etiqueta": "Respuesta en frecuencia",
+        "valor": "60 Hz – 8.5 kHz"
+      },
+      {
+        "etiqueta": "Cono",
+        "valor": "Pulpa prensada curvilínea con borde de tela tratada multi-onda y tapón de fase de aluminio anodizado"
+      },
+      {
+        "etiqueta": "Bobina",
+        "valor": "38 mm (1.5\") de doble capa CCAW sobre formador de aluminio"
+      },
+      {
+        "etiqueta": "Frecuencia de resonancia",
+        "valor": "80 Hz"
+      },
+      {
+        "etiqueta": "Diámetro de corte",
+        "valor": "140.5 × 210.6 mm"
+      }
+    ],
+    "precioCents": 399500,
+    "moneda": "GTQ",
+    "disponibilidad": "disponible",
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-69_frontal.57f356908bd2.webp",
+        "alt": "Bocinas de medio rango Punch Pro de 6x9\" PPROV2-69 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-69_lateral1.cb14e4d8f618.webp",
+        "alt": "Bocinas de medio rango Punch Pro de 6x9\" PPROV2-69 — lateral 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-69_lateral2.80d06a103465.webp",
+        "alt": "Bocinas de medio rango Punch Pro de 6x9\" PPROV2-69 — lateral 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-69_posterior.9b5444f21eee.webp",
+        "alt": "Bocinas de medio rango Punch Pro de 6x9\" PPROV2-69 — posterior"
+      }
+    ],
+    "destacado": false,
+    "activo": true,
+    "atributos": {
+      "medida": "6x9\"",
+      "potencia_rms_w": 75,
+      "impedancia_ohm": 4,
+      "configuracion": "medio-rango",
+      "profundidad_mm": 89.2,
+      "sensibilidad_db": 93.5
+    }
+  },
+  {
+    "sku": "PPROV2-8",
+    "slug": "rockford-fosgate-pprov2-8",
+    "nombre": "Bocinas de medio rango Punch Pro de 8\" PPROV2-8",
+    "marca": "Rockford Fosgate",
+    "categoria": "Bocinas",
+    "descripcionCorta": "Par de bocinas de medio rango y medios graves de 8 pulgadas y 4 Ω para sistemas de alto SPL",
+    "uso": [
+      "carro"
+    ],
+    "specsDestacadas": [
+      {
+        "etiqueta": "Tamaño",
+        "valor": "8\" (20 cm)"
+      },
+      {
+        "etiqueta": "Configuración",
+        "valor": "Medio rango"
+      },
+      {
+        "etiqueta": "Potencia RMS",
+        "valor": "75 W por bocina"
+      }
+    ],
+    "specsFicha": [
+      {
+        "etiqueta": "Tamaño",
+        "valor": "8\" (20 cm)"
+      },
+      {
+        "etiqueta": "Configuración",
+        "valor": "Medio rango"
+      },
+      {
+        "etiqueta": "Potencia RMS",
+        "valor": "75 W por bocina"
+      },
+      {
+        "etiqueta": "Impedancia",
+        "valor": "4 Ω"
+      },
+      {
+        "etiqueta": "Profundidad de montaje",
+        "valor": "76.3 mm"
+      },
+      {
+        "etiqueta": "Sensibilidad",
+        "valor": "94.5 dB"
+      },
+      {
+        "etiqueta": "Potencia máxima",
+        "valor": "150 W"
+      },
+      {
+        "etiqueta": "Línea",
+        "valor": "Punch Pro V2"
+      },
+      {
+        "etiqueta": "Contenido",
+        "valor": "Par de bocinas de medio rango y medios graves, plantilla de corte y tornillería"
+      },
+      {
+        "etiqueta": "Respuesta en frecuencia",
+        "valor": "60 Hz – 7 kHz"
+      },
+      {
+        "etiqueta": "Cono",
+        "valor": "Pulpa prensada curvilínea con borde de tela tratada multi-onda y tapón de fase de aluminio anodizado"
+      },
+      {
+        "etiqueta": "Bobina",
+        "valor": "51 mm (2\") de cobre puro sobre formador de aluminio"
+      },
+      {
+        "etiqueta": "Frecuencia de resonancia",
+        "valor": "80 Hz"
+      },
+      {
+        "etiqueta": "Diámetro de corte",
+        "valor": "178.5 mm"
+      }
+    ],
+    "precioCents": 339500,
+    "moneda": "GTQ",
+    "disponibilidad": "disponible",
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-8_frontal.c0633d32f281.webp",
+        "alt": "Bocinas de medio rango Punch Pro de 8\" PPROV2-8 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-8_lateral1.eedb161e9757.webp",
+        "alt": "Bocinas de medio rango Punch Pro de 8\" PPROV2-8 — lateral 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-8_lateral2.9f65c9325f3e.webp",
+        "alt": "Bocinas de medio rango Punch Pro de 8\" PPROV2-8 — lateral 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-8_posterior.b8496a579d16.webp",
+        "alt": "Bocinas de medio rango Punch Pro de 8\" PPROV2-8 — posterior"
+      }
+    ],
+    "destacado": false,
+    "activo": true,
+    "atributos": {
+      "medida": "8\"",
+      "potencia_rms_w": 75,
+      "impedancia_ohm": 4,
+      "configuracion": "medio-rango",
+      "profundidad_mm": 76.3,
+      "sensibilidad_db": 94.5
+    }
+  },
+  {
+    "sku": "PPROV2-65",
+    "slug": "rockford-fosgate-pprov2-65",
+    "nombre": "Bocinas de medio rango Punch Pro de 6.5\" PPROV2-65",
+    "marca": "Rockford Fosgate",
+    "categoria": "Bocinas",
+    "descripcionCorta": "Par de bocinas de medio rango de 6.5 pulgadas y 4 Ω para sistemas de alto SPL",
+    "uso": [
+      "carro"
+    ],
+    "specsDestacadas": [
+      {
+        "etiqueta": "Tamaño",
+        "valor": "6.5\" (16.5 cm)"
+      },
+      {
+        "etiqueta": "Configuración",
+        "valor": "Medio rango"
+      },
+      {
+        "etiqueta": "Potencia RMS",
+        "valor": "75 W por bocina"
+      }
+    ],
+    "specsFicha": [
+      {
+        "etiqueta": "Tamaño",
+        "valor": "6.5\" (16.5 cm)"
+      },
+      {
+        "etiqueta": "Configuración",
+        "valor": "Medio rango"
+      },
+      {
+        "etiqueta": "Potencia RMS",
+        "valor": "75 W por bocina"
+      },
+      {
+        "etiqueta": "Impedancia",
+        "valor": "4 Ω"
+      },
+      {
+        "etiqueta": "Profundidad de montaje",
+        "valor": "59.1 mm"
+      },
+      {
+        "etiqueta": "Sensibilidad",
+        "valor": "92.5 dB"
+      },
+      {
+        "etiqueta": "Potencia máxima",
+        "valor": "150 W"
+      },
+      {
+        "etiqueta": "Línea",
+        "valor": "Punch Pro V2"
+      },
+      {
+        "etiqueta": "Contenido",
+        "valor": "Par de bocinas de medio rango, plantilla de corte y tornillería"
+      },
+      {
+        "etiqueta": "Respuesta en frecuencia",
+        "valor": "64 Hz – 7.3 kHz"
+      },
+      {
+        "etiqueta": "Cono",
+        "valor": "Pulpa prensada curvilínea con borde de tela tratada multi-onda y tapón de fase de aluminio anodizado"
+      },
+      {
+        "etiqueta": "Bobina",
+        "valor": "38 mm (1.5\") de cobre puro sobre formador Kapton"
+      },
+      {
+        "etiqueta": "Frecuencia de resonancia",
+        "valor": "85 Hz"
+      },
+      {
+        "etiqueta": "Diámetro de corte",
+        "valor": "144 mm"
+      }
+    ],
+    "precioCents": 279500,
+    "moneda": "GTQ",
+    "disponibilidad": "disponible",
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-65_frontal.b6ddd4ce44dd.webp",
+        "alt": "Bocinas de medio rango Punch Pro de 6.5\" PPROV2-65 — frontal"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-65_lateral1.d5a14447d9d4.webp",
+        "alt": "Bocinas de medio rango Punch Pro de 6.5\" PPROV2-65 — lateral 1"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-65_lateral2.b0d0b226066e.webp",
+        "alt": "Bocinas de medio rango Punch Pro de 6.5\" PPROV2-65 — lateral 2"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PPROV2-65_posterior.2989248e529e.webp",
+        "alt": "Bocinas de medio rango Punch Pro de 6.5\" PPROV2-65 — posterior"
+      }
+    ],
+    "destacado": false,
+    "activo": true,
+    "atributos": {
+      "medida": "6.5\"",
+      "potencia_rms_w": 75,
+      "impedancia_ohm": 4,
+      "configuracion": "medio-rango",
+      "profundidad_mm": 59.1,
+      "sensibilidad_db": 92.5
     }
   },
   {
@@ -12729,7 +13075,7 @@
       }
     ],
     "destacado": false,
-    "activo": false,
+    "activo": true,
     "atributos": {
       "medida": "1.5\"",
       "potencia_rms_w": 50,
@@ -13380,7 +13726,7 @@
         "alt": "Tweeters Prime de 1\" R1T-S — posterior"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "medida": "1\"",
@@ -14454,7 +14800,7 @@
         "alt": "Bocinas de medio rango HED Pro de 6x9\" HED69P — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "6x9\"",
@@ -14642,7 +14988,7 @@
         "alt": "Bocinas de medio rango HED Pro 6.5\" HED65P — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "6.5\"",
@@ -14744,7 +15090,7 @@
         "alt": "Bocina de rango completo CVP de 6x9\" CVP69 — puerta"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "6x9\"",
@@ -14940,7 +15286,7 @@
         "alt": "Bocinas de medio rango CVP de 6.5\" CVP65 — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "medida": "6.5\"",
@@ -15553,7 +15899,7 @@
         "alt": "Amplificador marino de 5 canales CM-3000X5 — frontal"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "potencia_rms_w": "180 W × 4 + 600 W × 1 @ 2 Ω · 120 W × 4 + 350 W × 1 @ 4 Ω · 360 W × 2 @ 4 Ω puente + 800 W × 1 @ 1 Ω",
@@ -15848,7 +16194,7 @@
         "alt": "Amplificador Coronel monoblock COR-3K — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "potencia_rms_w": [
@@ -16142,7 +16488,7 @@
         "alt": "Amplificador Delta de 5 canales D5-1500MD — posterior"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "potencia_rms_w": "180 W × 4 @ 2 Ω · 120 W × 4 @ 4 Ω · 360 W × 2 @ 4 Ω puente",
@@ -16246,7 +16592,7 @@
         "alt": "Amplificador Delta monoblock D1-2500MD — lateral"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "potencia_rms_w": [
@@ -16472,7 +16818,7 @@
         "alt": "Amplificador Delta de 4 canales D4-1500MD — lateral 2"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "potencia_rms_w": "225 W × 4 @ 2 Ω · 150 W × 4 @ 4 Ω · 450 W × 2 @ 4 Ω puente",
@@ -16568,7 +16914,7 @@
         "alt": "Amplificador Delta de 4 canales D4-1000MD — lateral 2"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "potencia_rms_w": "150 W × 4 @ 2 Ω · 100 W × 4 @ 4 Ω · 300 W × 2 @ 4 Ω puente",
@@ -16652,7 +16998,7 @@
         "alt": "Amplificador Lieutenant monoblock TNT-3000.1 — frontal"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "potencia_rms_w": [
@@ -16846,8 +17192,8 @@
         "alt": "Amplificador Lieutenant de 4 canales TNT-1600.4 — frontal"
       }
     ],
-    "destacado": true,
-    "activo": true,
+    "destacado": false,
+    "activo": false,
     "atributos": {
       "potencia_rms_w": "160 W × 4 @ 2 Ω · 120 W × 4 @ 4 Ω · 350 W × 2 @ 4 Ω puente",
       "canales": 4,
@@ -16930,7 +17276,7 @@
         "alt": "Amplificador Lieutenant de 4 canales TNT-1200.4 — frontal"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "potencia_rms_w": "120 W × 4 @ 2 Ω · 80 W × 4 @ 4 Ω · 240 W × 2 @ 4 Ω puente",
@@ -17034,7 +17380,7 @@
         "alt": "Amplificador Soldier monoblock SDR-1200.1 — lateral 2"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "potencia_rms_w": [
@@ -17151,7 +17497,7 @@
         "alt": "Amplificador Soldier de 4 canales SDR-3600.4 — lateral 2"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "potencia_rms_w": "90 W × 4 @ 2 Ω · 60 W × 4 @ 4 Ω · 180 W × 2 @ 4 Ω puente",
@@ -17259,7 +17605,7 @@
         "alt": "Amplificador Soldier de 2 canales SDR-1800.2 — lateral 2"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "potencia_rms_w": "90 W × 2 @ 2 Ω · 60 W × 2 @ 4 Ω · 180 W × 1 @ 4 Ω puente",
@@ -19557,7 +19903,7 @@
         "alt": "Amplificador Prime monoblock R2-1200X1 — lateral"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "potencia_rms_w": [
@@ -20198,7 +20544,7 @@
         "alt": "Amplificador Marine de 5 canales M5-1500X5 — lateral 3"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "potencia_rms_w": "100 W × 4 + 600 W × 1 @ 2 Ω · 100 W × 4 + 400 W × 1 @ 4 Ω",
@@ -20311,7 +20657,7 @@
         "alt": "Amplificador Marine de 5 canales M2-750X5 — transversal"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "potencia_rms_w": "100 W × 4 + 350 W × 1 @ 2 Ω · 50 W × 4 + 200 W × 1 @ 4 Ω · 200 W × 2 @ 4 Ω puente",
@@ -20777,7 +21123,8 @@
         "valor": "WebLink Cast, navegador web y YouTube"
       }
     ],
-    "precioCents": 469500,
+    "precioCents": 349500,
+    "precioAntesCents": 469500,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
     "imagenes": [
@@ -20788,6 +21135,100 @@
     ],
     "destacado": true,
     "activo": true,
+    "atributos": {
+      "formato": "especifico",
+      "pantalla_pulg": 9,
+      "carplay": true,
+      "android_auto": true,
+      "salidas_preamp_pares": 3,
+      "salidas_preamp_voltaje": 4
+    }
+  },
+  {
+    "sku": "DMH-AP6850BT",
+    "slug": "pioneer-dmh-ap6850bt",
+    "nombre": "Pantalla de 9\" DMH-AP6850BT",
+    "marca": "Pioneer",
+    "categoria": "Receptores",
+    "descripcionCorta": "Receptor multimedia de 9 pulgadas con Apple CarPlay y Android Auto inalámbricos, WebLink Cast y Bluetooth 5.4",
+    "uso": [
+      "carro"
+    ],
+    "specsDestacadas": [
+      {
+        "etiqueta": "Formato",
+        "valor": "Específico por vehículo"
+      },
+      {
+        "etiqueta": "Pantalla",
+        "valor": "9\""
+      },
+      {
+        "etiqueta": "Integración con el teléfono",
+        "valor": "Apple CarPlay y Android Auto"
+      }
+    ],
+    "specsFicha": [
+      {
+        "etiqueta": "Formato",
+        "valor": "Específico por vehículo"
+      },
+      {
+        "etiqueta": "Pantalla",
+        "valor": "9\""
+      },
+      {
+        "etiqueta": "Integración con el teléfono",
+        "valor": "Apple CarPlay y Android Auto"
+      },
+      {
+        "etiqueta": "Salidas preamp",
+        "valor": "3 pares (4 V)"
+      },
+      {
+        "etiqueta": "Conectividad",
+        "valor": "Apple CarPlay y Android Auto inalámbricos o por cable, Bluetooth 5.4 y Wi-Fi de 5 GHz"
+      },
+      {
+        "etiqueta": "Potencia de salida",
+        "valor": "50 W × 4 (máx.), amplificador MOSFET"
+      },
+      {
+        "etiqueta": "Ecualizador",
+        "valor": "Gráfico de 13 bandas"
+      },
+      {
+        "etiqueta": "Reproducción",
+        "valor": "MP3, WMA, AAC, WAV y FLAC · Video Full HD en H.264, MP4, MKV, FLV y TS · fotos JPEG"
+      },
+      {
+        "etiqueta": "Procesador",
+        "valor": "DSP de 64 bits con red de crossover de 3 vías y alineación de tiempo"
+      },
+      {
+        "etiqueta": "Espejeo",
+        "valor": "WebLink y WebLink Cast inalámbricos o por cable, WebLink Browser (solo Android) y YouTube"
+      },
+      {
+        "etiqueta": "USB",
+        "valor": "USB 2.0 con carga rápida de 1.5 A"
+      },
+      {
+        "etiqueta": "Entrada de cámara",
+        "valor": "Cámara de reversa con líneas de guía; vista 360° con adaptador opcional"
+      }
+    ],
+    "precioCents": 469500,
+    "moneda": "GTQ",
+    "disponibilidad": "disponible",
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/DMH-AP6850BT_frontal.23b62ed53e7e.webp",
+        "alt": "Pantalla de 9\" DMH-AP6850BT — frontal"
+      }
+    ],
+    "destacado": false,
+    "activo": false,
     "atributos": {
       "formato": "especifico",
       "pantalla_pulg": 9,
@@ -21135,7 +21576,7 @@
     ],
     "precioCents": 449500,
     "moneda": "GTQ",
-    "disponibilidad": "agotado",
+    "disponibilidad": "disponible",
     "imagenes": [
       {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/DMH-A5650BT_frontal.b8eb433a3aa3.webp",
@@ -21143,7 +21584,7 @@
       }
     ],
     "destacado": false,
-    "activo": false,
+    "activo": true,
     "atributos": {
       "formato": "1-din",
       "pantalla_pulg": 6.8,
@@ -21314,7 +21755,7 @@
         "alt": "Receptor digital MVH-S325BT — frontal"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "formato": "1-din",
@@ -21400,7 +21841,7 @@
         "alt": "Receptor digital MVH-X700BT — frontal"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "formato": "1-din",
@@ -21482,7 +21923,7 @@
         "alt": "Autoestéreo con CD DEH-S4250BT — frontal"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "formato": "1-din",
@@ -22068,7 +22509,7 @@
         "alt": "Ecualizador KEQ-BOOM — diagonal"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "canales": 4,
@@ -22485,7 +22926,7 @@
         "alt": "Procesador DSP de 6 canales DSP66LCD — frontal"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "canales": 6,
@@ -22746,7 +23187,7 @@
         "alt": "Ecualizador paramétrico de 7 bandas EQ780 — lateral"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "canales": 6,
@@ -22993,7 +23434,7 @@
         "alt": "Classic Lite - Láminas insonorizantes — frontal"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "espesor_mm": 1.3,
@@ -23155,7 +23596,7 @@
         "alt": "Pro Door Kit - Lámina de tres capas para puertas — frontal"
       }
     ],
-    "destacado": false,
+    "destacado": true,
     "activo": true,
     "atributos": {
       "espesor_mm": 4.5,
@@ -24733,6 +25174,71 @@
     }
   },
   {
+    "sku": "KCLS4B",
+    "slug": "kbt-kcls4b",
+    "nombre": "Kit de cierre central para puertas KCLS4B",
+    "marca": "KBT",
+    "categoria": "Accesorios",
+    "descripcionCorta": "Kit de bloqueo central de puertas con 1 motor maestro y 3 esclavos, con cables reforzados y diagrama de instalación",
+    "uso": [
+      "carro"
+    ],
+    "specsDestacadas": [
+      {
+        "etiqueta": "Tipo",
+        "valor": "Accesorio"
+      },
+      {
+        "etiqueta": "Función",
+        "valor": "Bloqueo central de puertas"
+      },
+      {
+        "etiqueta": "Motores",
+        "valor": "1 maestro y 3 esclavos, de fabricación japonesa"
+      }
+    ],
+    "specsFicha": [
+      {
+        "etiqueta": "Tipo",
+        "valor": "Accesorio"
+      },
+      {
+        "etiqueta": "Función",
+        "valor": "Bloqueo central de puertas"
+      },
+      {
+        "etiqueta": "Motores",
+        "valor": "1 maestro y 3 esclavos, de fabricación japonesa"
+      },
+      {
+        "etiqueta": "Cableado",
+        "valor": "Cables reforzados"
+      },
+      {
+        "etiqueta": "Contenido",
+        "valor": "Diagrama de instalación y kit de accesorios para la instalación"
+      }
+    ],
+    "precioCents": 25000,
+    "moneda": "GTQ",
+    "disponibilidad": "disponible",
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KCLS4B_completo.719b6eb15826.webp",
+        "alt": "Kit de cierre central para puertas KCLS4B — completo"
+      },
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KCLS4B_frontal.86b548fc87c1.webp",
+        "alt": "Kit de cierre central para puertas KCLS4B — frontal"
+      }
+    ],
+    "destacado": false,
+    "activo": true,
+    "atributos": {
+      "tipo_accesorio": "otro"
+    }
+  },
+  {
     "sku": "KEXP-34",
     "slug": "kbt-kexp-34",
     "nombre": "Funda expandible 3/4\" KEXP-34",
@@ -25718,7 +26224,7 @@
         "valor": "PVC flexible M-Flex para instalación fácil"
       }
     ],
-    "precioCents": 26500,
+    "precioCents": 25000,
     "moneda": "GTQ",
     "disponibilidad": "disponible",
     "imagenes": [
@@ -26348,7 +26854,7 @@
       }
     ],
     "destacado": false,
-    "activo": true,
+    "activo": false,
     "atributos": {
       "tipo_accesorio": "cable-rca",
       "longitud_m": 0.91
@@ -26635,6 +27141,128 @@
     "activo": true,
     "atributos": {
       "tipo_accesorio": "portafusible"
+    }
+  },
+  {
+    "sku": "PRXG12",
+    "slug": "memphis-prxg12",
+    "nombre": "Rejilla para subwoofer de 12\" PRXG12",
+    "marca": "Memphis",
+    "categoria": "Accesorios",
+    "descripcionCorta": "Rejilla de malla de aluminio pintado para subwoofers Memphis de 12 pulgadas",
+    "uso": [
+      "carro"
+    ],
+    "specsDestacadas": [
+      {
+        "etiqueta": "Tipo",
+        "valor": "Accesorio"
+      },
+      {
+        "etiqueta": "Material",
+        "valor": "Malla de aluminio pintado"
+      },
+      {
+        "etiqueta": "Diámetro",
+        "valor": "12\""
+      }
+    ],
+    "specsFicha": [
+      {
+        "etiqueta": "Tipo",
+        "valor": "Accesorio"
+      },
+      {
+        "etiqueta": "Material",
+        "valor": "Malla de aluminio pintado"
+      },
+      {
+        "etiqueta": "Diámetro",
+        "valor": "12\""
+      },
+      {
+        "etiqueta": "Compatibilidad",
+        "valor": "Subwoofers Memphis de 12\" Street Reference, Power Reference, Street Reference Slim, Power Reference Slim y MB; puede requerir adaptación según la instalación"
+      },
+      {
+        "etiqueta": "Diseño",
+        "valor": "De alta excursión: permite el libre movimiento del cono"
+      }
+    ],
+    "precioCents": 35000,
+    "moneda": "GTQ",
+    "disponibilidad": "disponible",
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXG12_frontal.5f513c3fb6cd.webp",
+        "alt": "Rejilla para subwoofer de 12\" PRXG12 — frontal"
+      }
+    ],
+    "destacado": false,
+    "activo": true,
+    "atributos": {
+      "tipo_accesorio": "otro"
+    }
+  },
+  {
+    "sku": "PRXG10",
+    "slug": "memphis-prxg10",
+    "nombre": "Rejilla para subwoofer de 10\" PRXG10",
+    "marca": "Memphis",
+    "categoria": "Accesorios",
+    "descripcionCorta": "Rejilla de malla de aluminio pintado para subwoofers Memphis de 10 pulgadas",
+    "uso": [
+      "carro"
+    ],
+    "specsDestacadas": [
+      {
+        "etiqueta": "Tipo",
+        "valor": "Accesorio"
+      },
+      {
+        "etiqueta": "Material",
+        "valor": "Malla de aluminio pintado"
+      },
+      {
+        "etiqueta": "Diámetro",
+        "valor": "10\""
+      }
+    ],
+    "specsFicha": [
+      {
+        "etiqueta": "Tipo",
+        "valor": "Accesorio"
+      },
+      {
+        "etiqueta": "Material",
+        "valor": "Malla de aluminio pintado"
+      },
+      {
+        "etiqueta": "Diámetro",
+        "valor": "10\""
+      },
+      {
+        "etiqueta": "Compatibilidad",
+        "valor": "Subwoofers Memphis de 10\" Street Reference, Power Reference, Street Reference Slim, Power Reference Slim y MB; puede requerir adaptación según la instalación"
+      },
+      {
+        "etiqueta": "Diseño",
+        "valor": "De alta excursión: permite el libre movimiento del cono"
+      }
+    ],
+    "precioCents": 29500,
+    "moneda": "GTQ",
+    "disponibilidad": "disponible",
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/PRXG10_frontal.8ba907f2be2f.webp",
+        "alt": "Rejilla para subwoofer de 10\" PRXG10 — frontal"
+      }
+    ],
+    "destacado": false,
+    "activo": true,
+    "atributos": {
+      "tipo_accesorio": "otro"
     }
   },
   {
@@ -27235,7 +27863,7 @@
       }
     ],
     "destacado": false,
-    "activo": true,
+    "activo": false,
     "atributos": {
       "tipo_accesorio": "cable-rca",
       "longitud_m": 1.83
@@ -27308,6 +27936,71 @@
     "activo": true,
     "atributos": {
       "tipo_accesorio": "distribuidor"
+    }
+  },
+  {
+    "sku": "H712GRL",
+    "slug": "cerwin-vega-h712grl",
+    "nombre": "Rejilla para subwoofer HED de 12\" H712GRL",
+    "marca": "Cerwin Vega",
+    "categoria": "Accesorios",
+    "descripcionCorta": "Rejilla de malla metálica expandida para subwoofers Cerwin-Vega HED Series de 12 pulgadas",
+    "uso": [
+      "carro"
+    ],
+    "specsDestacadas": [
+      {
+        "etiqueta": "Tipo",
+        "valor": "Accesorio"
+      },
+      {
+        "etiqueta": "Material",
+        "valor": "Malla de metal expandido calibre 20"
+      },
+      {
+        "etiqueta": "Diámetro",
+        "valor": "12\""
+      }
+    ],
+    "specsFicha": [
+      {
+        "etiqueta": "Tipo",
+        "valor": "Accesorio"
+      },
+      {
+        "etiqueta": "Material",
+        "valor": "Malla de metal expandido calibre 20"
+      },
+      {
+        "etiqueta": "Diámetro",
+        "valor": "12\""
+      },
+      {
+        "etiqueta": "Compatibilidad",
+        "valor": "Subwoofers HED Series H7124S, H7124D, H6E12SV, H6E12DV y H6TE12SV"
+      },
+      {
+        "etiqueta": "Diseño",
+        "valor": "Logotipo Cerwin-Vega en relieve al centro"
+      },
+      {
+        "etiqueta": "Línea",
+        "valor": "HED Series"
+      }
+    ],
+    "precioCents": 9500,
+    "moneda": "GTQ",
+    "disponibilidad": "disponible",
+    "imagenes": [
+      {
+        "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/H712GRL_frontal.6644cf5054f2.webp",
+        "alt": "Rejilla para subwoofer HED de 12\" H712GRL — frontal"
+      }
+    ],
+    "destacado": false,
+    "activo": true,
+    "atributos": {
+      "tipo_accesorio": "otro"
     }
   },
   {
@@ -28570,7 +29263,7 @@
       }
     ],
     "destacado": false,
-    "activo": false
+    "activo": true
   },
   {
     "sku": "RZR19PXP-STG4",
@@ -28660,7 +29353,7 @@
       }
     ],
     "destacado": false,
-    "activo": false
+    "activo": true
   },
   {
     "sku": "SB3X",
@@ -28795,7 +29488,7 @@
     ],
     "precioCents": 319500,
     "moneda": "GTQ",
-    "disponibilidad": "disponible",
+    "disponibilidad": "agotado",
     "imagenes": [
       {
         "url": "https://b7hb9bqpa9tgh6mi.public.blob.vercel-storage.com/productos/KSL-10DF_frontal.c17da367307b.webp",
@@ -28803,7 +29496,7 @@
       }
     ],
     "destacado": false,
-    "activo": true
+    "activo": false
   },
   {
     "sku": "KSL-10P",
