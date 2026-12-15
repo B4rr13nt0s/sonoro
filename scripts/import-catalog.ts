@@ -192,7 +192,17 @@ function main(): void {
   const diferenciasFotos = compararConManifiesto(hashesFotos, manifiestoFotos);
   const nombresFotos = [...hashesFotos.keys()];
   const skusValidos = new Set(productosValidos.map((p) => p.sku));
-  const resultadoFotos = emparejarFotosConSkus(nombresFotos, skusValidos);
+  // Una bocina abre con la frontal; un juego de componentes, con el juego entero.
+  const bocinasSueltas = new Set(
+    productosValidos
+      .filter(
+        (p) =>
+          p.categoria === "Bocinas" &&
+          !String(p.atributos?.configuracion ?? "").startsWith("componentes"),
+      )
+      .map((p) => p.sku),
+  );
+  const resultadoFotos = emparejarFotosConSkus(nombresFotos, skusValidos, bocinasSueltas);
   for (const producto of productosValidos) {
     producto.imagenes = construirImagenes(
       resultadoFotos.porSku.get(producto.sku) ?? [],

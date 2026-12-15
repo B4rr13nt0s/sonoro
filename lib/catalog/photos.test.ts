@@ -168,6 +168,18 @@ test("emparejarFotosConSkus: la vista completo va antes que la frontal", () => {
   );
 });
 
+test("emparejarFotosConSkus: en una bocina que no es juego de componentes, la frontal va primero", () => {
+  const { porSku } = emparejarFotosConSkus(
+    ["SRX1_completo.webp", "SRX1_lateral.webp", "SRX1_frontal.webp"],
+    new Set(["SRX1"]),
+    new Set(["SRX1"]),
+  );
+  assert.deepEqual(
+    porSku.get("SRX1")?.map((f) => f.vista),
+    ["frontal", "completo", "lateral"],
+  );
+});
+
 test("esNombreDeFoto: solo «SKU_vista.ext» con extensión de imagen soportada", () => {
   for (const ok of ["SRX62_frontal.webp", "ACX 165_frontal.JPG", "A_b_c.png", "X_1.jpeg"]) {
     assert.equal(esNombreDeFoto(ok), true, ok);
