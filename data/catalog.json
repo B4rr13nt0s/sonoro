@@ -14702,7 +14702,7 @@
         "alt": "Tweeter de bocina CVPX de 1\" CVPX1 — lateral 2"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "medida": "1\"",
@@ -27707,7 +27707,7 @@
         "alt": "Rodillo aplicador — frontal"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "tipo_accesorio": "otro"
@@ -28111,7 +28111,7 @@
         "alt": "Convertidor de línea de 2 canales IOEM22 — posterior"
       }
     ],
-    "destacado": true,
+    "destacado": false,
     "activo": true,
     "atributos": {
       "tipo_accesorio": "cable-rca"

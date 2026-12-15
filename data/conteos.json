@@ -13,16 +13,16 @@
     }
   },
   "productos": {
-    "total": 78,
+    "total": 75,
     "porFiltro": {
-      "cerwin-vega": 13,
+      "cerwin-vega": 11,
       "focal": 2,
       "jbl": 2,
       "kbt": 10,
       "memphis": 28,
       "pioneer": 5,
       "rockford-fosgate": 15,
-      "soundskins": 3
+      "soundskins": 2
     }
   },
   "categorias": {
