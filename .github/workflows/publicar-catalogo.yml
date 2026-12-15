@@ -1,0 +1,80 @@
+name: Publicar catálogo
+
+# Lo lanza el botón «Sonoro → Publicar catálogo» del libro SONORO_CATALOGO
+# (docs/apps-script/publicar-catalogo.gs) o «Run workflow» en GitHub.
+# Diseño: docs/superpowers/specs/2026-12-15-publicar-catalogo-design.md.
+# Configuración única: docs/publicar-catalogo.md.
+on:
+  workflow_dispatch:
+
+# Compartida con «Publicar vehículos»: dos pulsaciones se publican en orden y
+# no chocan en el push.
+concurrency:
+  group: publicar-datos
+  cancel-in-progress: false
+
+# Solo estos procesos escriben en el repo; el CI sigue en solo lectura.
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    name: Bajar, importar, probar y publicar
+    runs-on: ubuntu-latest
+    steps:
+      # main y no el commit en que se pulsó: una ejecución que esperó en la cola
+      # tiene que partir de lo que publicó la anterior, o su push se rechaza.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Guardar el catálogo publicado
+        run: cp data/catalog.json "$RUNNER_TEMP/catalog-antes.json"
+
+      - name: Bajar el libro de Google Sheets
+        run: npx tsx scripts/publicar/bajar-libro.ts catalogo
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          SHEET_ID_CATALOGO: ${{ secrets.SHEET_ID_CATALOGO }}
+
+      - name: Importar el catálogo
+        run: npm run import:catalog
+
+      # Con el vehiculos.xlsx del repo: valida los accesorios contra el catálogo
+      # nuevo. El build de Vercel lo corre; si falla, tiene que fallar acá.
+      - name: Importar los vehículos contra el catálogo nuevo
+        run: npm run import:vehiculos
+
+      - name: Freno de slugs
+        run: npx tsx scripts/publicar/slugs-cambiados.ts "$RUNNER_TEMP/catalog-antes.json"
+
+      - name: Pruebas
+        run: npm run test
+
+      # reports/ no se versiona: el resumen de la ejecución es donde se leen.
+      - name: Reportes al resumen
+        if: always()
+        run: |
+          for reporte in reports/*.md; do
+            [ -f "$reporte" ] || continue
+            { echo "## $(basename "$reporte")"; echo; cat "$reporte"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Publicar
+        run: |
+          git add data/
+          # Sin el .xlsx: cada export de Drive arma un zip con otras fechas aunque
+          # los datos sean iguales. catalogo.csv y los JSON dicen si algo cambió.
+          if git diff --cached --quiet -- data/ ':!data/source/*.xlsx'; then
+            echo "Sin cambios en el catálogo" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "datos: publica el catálogo desde Google Sheets"
+          git push origin HEAD:main

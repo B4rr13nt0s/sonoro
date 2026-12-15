@@ -1,0 +1,70 @@
+name: Publicar vehículos
+
+# Lo lanza el botón «Sonoro → Publicar vehículos» del libro SONORO_VEHICULOS
+# (docs/apps-script/publicar-vehiculos.gs) o «Run workflow» en GitHub.
+# Diseño: docs/superpowers/specs/2026-12-15-publicar-catalogo-design.md.
+# Configuración única: docs/publicar-catalogo.md.
+on:
+  workflow_dispatch:
+
+# Compartida con «Publicar catálogo»: dos pulsaciones se publican en orden y
+# no chocan en el push.
+concurrency:
+  group: publicar-datos
+  cancel-in-progress: false
+
+# Solo estos procesos escriben en el repo; el CI sigue en solo lectura.
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    name: Bajar, importar, probar y publicar
+    runs-on: ubuntu-latest
+    steps:
+      # main y no el commit en que se pulsó: una ejecución que esperó en la cola
+      # tiene que partir de lo que publicó la anterior, o su push se rechaza.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Bajar el libro de Google Sheets
+        run: npx tsx scripts/publicar/bajar-libro.ts vehiculos
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          SHEET_ID_VEHICULOS: ${{ secrets.SHEET_ID_VEHICULOS }}
+
+      # Valida los accesorios contra el data/catalog.json del repo.
+      - name: Importar los vehículos
+        run: npm run import:vehiculos
+
+      - name: Pruebas
+        run: npm run test
+
+      # reports/ no se versiona: el resumen de la ejecución es donde se leen.
+      - name: Reportes al resumen
+        if: always()
+        run: |
+          for reporte in reports/*.md; do
+            [ -f "$reporte" ] || continue
+            { echo "## $(basename "$reporte")"; echo; cat "$reporte"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Publicar
+        run: |
+          git add data/
+          # Sin el .xlsx: cada export de Drive arma un zip con otras fechas aunque
+          # los datos sean iguales. catalogo.csv y los JSON dicen si algo cambió.
+          if git diff --cached --quiet -- data/ ':!data/source/*.xlsx'; then
+            echo "Sin cambios en los vehículos" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "datos: publica los vehículos desde Google Sheets"
+          git push origin HEAD:main
