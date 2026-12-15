@@ -22,7 +22,11 @@ jobs:
     name: Bajar, importar, probar y publicar
     runs-on: ubuntu-latest
     steps:
+      # main y no el commit en que se pulsó: una ejecución que esperó en la cola
+      # tiene que partir de lo que publicó la anterior, o su push se rechaza.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -54,7 +58,9 @@ jobs:
       - name: Publicar
         run: |
           git add data/
-          if git diff --cached --quiet; then
+          # Sin el .xlsx: cada export de Drive arma un zip con otras fechas aunque
+          # los datos sean iguales. catalogo.csv y los JSON dicen si algo cambió.
+          if git diff --cached --quiet -- data/ ':!data/source/*.xlsx'; then
             echo "Sin cambios en los vehículos" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi

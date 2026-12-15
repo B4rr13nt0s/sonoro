@@ -1,0 +1,28 @@
+// Dos condiciones de los procesos de publicar que no se ven al leerlos de
+// pasada (revisión final de diciembre de 2026):
+//   - checkout de `main` y no del commit en que se pulsó el botón: una
+//     ejecución que esperó en la cola publicar-datos partía del main viejo y su
+//     push se rechazaba.
+//   - el «sin cambios» ignora el .xlsx: cada export de Drive arma un zip con
+//     otras fechas, y sin eso cada pulsación hacía un commit y un deploy aunque
+//     los datos fueran iguales.
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const leer = (archivo: string) =>
+  readFileSync(path.join(RAIZ, ".github", "workflows", archivo), "utf-8");
+
+for (const archivo of ["publicar-catalogo.yml", "publicar-vehiculos.yml"]) {
+  test(`${archivo}: hace checkout de main`, () => {
+    assert.match(leer(archivo), /uses: actions\/checkout@v4\n\s+with:\n\s+ref: main\n/);
+  });
+
+  test(`${archivo}: «sin cambios» no cuenta el .xlsx`, () => {
+    assert.match(leer(archivo), /git diff --cached --quiet -- data\/ ':!data\/source\/\*\.xlsx'/);
+  });
+}
