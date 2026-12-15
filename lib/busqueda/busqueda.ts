@@ -254,6 +254,8 @@ interface Entrada {
   nombre: string;
   /** El nombre sin el código que lo cierra: el «6» de «PPS4-6» no es un 6 del nombre. */
   nombreSinCodigo: string;
+  /** Lo anterior sin los niveles de sistema: el «6» de «Stage 6» no es 6". */
+  nombreDeMedidas: string;
   marca: string;
   sku: string;
   /** Nombre, marca y código. */
@@ -275,6 +277,8 @@ const PUNTUACION_DE_BORDE = /^[.,?!¿¡;:()@]+|[.,?!¿¡;:()@]+$/g;
 const SEPARADORES = /[\s,()/;:]+/;
 const NO_LETRAS = /[^a-z]+/;
 
+const NIVEL_DE_SISTEMA = /\bstage\s*\d+\b/g;
+
 const entradas = new WeakMap<ProductoBuscable, Entrada>();
 
 function entradaDe(producto: ProductoBuscable): Entrada {
@@ -289,6 +293,7 @@ function entradaDe(producto: ProductoBuscable): Entrada {
   const skuCompacto = sku.replace(/[\s.-]+/g, "");
   const codigos = `${sku}${skuCompacto === sku ? "" : ` ${skuCompacto}`}`;
   const principal = `${nombre} ${marca} ${codigos}`;
+  const nombreSinCodigo = nombre.endsWith(sku) ? nombre.slice(0, -sku.length) : nombre;
   const specs = producto.specsDestacadas.map((s) => `${s.etiqueta} ${s.valor}`).join(" ");
   const listaCategorias = [producto.categoria, ...(producto.categoriasSecundarias ?? [])];
   const categorias = listaCategorias.join(" ");
@@ -302,7 +307,8 @@ function entradaDe(producto: ProductoBuscable): Entrada {
   const entrada: Entrada = {
     producto,
     nombre,
-    nombreSinCodigo: nombre.endsWith(sku) ? nombre.slice(0, -sku.length) : nombre,
+    nombreSinCodigo,
+    nombreDeMedidas: nombreSinCodigo.replace(NIVEL_DE_SISTEMA, "stage"),
     marca,
     sku,
     principal,
@@ -413,7 +419,10 @@ function nivelExacto(e: Entrada, t: Termino): number {
     // tres cifras o más («612» encuentra MJM612): un «6» o un «12» metidos
     // en un código («MJP6», «MJM612») son ruido, y taparían que no hay
     // bocinas de 6".
-    if (t.entero?.test(e.nombreSinCodigo)) return NIVEL_NOMBRE;
+    if (t.entero?.test(e.nombreDeMedidas)) return NIVEL_NOMBRE;
+    // El nivel de un sistema cuenta como un dato de ficha: se encuentra con
+    // «stage 6», y no le gana a las bocinas en «bocinas 6».
+    if (t.entero?.test(e.nombreSinCodigo)) return NIVEL_EXTRA;
     if (t.texto.length >= 3 && e.principal.includes(t.texto)) return NIVEL_MARCA_O_CODIGO;
     return e.tokensExtra.has(t.texto) ? NIVEL_EXTRA : 0;
   }

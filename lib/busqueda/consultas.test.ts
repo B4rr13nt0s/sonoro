@@ -116,7 +116,15 @@ for (const consulta of [
 }
 
 test("un error de escritura de verdad se sigue corrigiendo", () => {
-  assert.equal(buscar(productos, "bosinas", compararRelevancia).correccion, "bocina");
+  // Singular o plural: gana el que más productos traen, y eso cambia con el libro.
+  assert.match(buscar(productos, "bosinas", compararRelevancia).correccion ?? "", /^bocinas?$/);
+});
+
+// El 6 de «Stage 6» es el nivel del sistema, no 6" («bocinas 6», abajo), pero
+// quien lo escribe completo lo tiene que encontrar.
+test("«sistema stage 6» encuentra los sistemas Stage 6", () => {
+  const primero = buscar(productos, "sistema stage 6", compararRelevancia).productos[0];
+  assert.ok(primero && nombreDice("stage 6")(primero), primero?.nombre ?? "sin resultados");
 });
 
 test("un código exacto sale primero", () => {
