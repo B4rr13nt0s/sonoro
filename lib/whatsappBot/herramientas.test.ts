@@ -9,7 +9,7 @@ import { listAllProducts, listBrands } from "../catalog/index.ts";
 import { perteneceACategoria } from "../catalog/categorias.ts";
 import { ORDEN_MARCAS, ordenarMarcas } from "../catalog/marcas.ts";
 import { cargarContextoBot } from "./catalogo.ts";
-import { ejecutarHerramienta, HERRAMIENTAS } from "./herramientas.ts";
+import { ejecutarHerramienta, fonetica, HERRAMIENTAS, resolverMarca } from "./herramientas.ts";
 import { preciosEnTexto } from "./seguridad.ts";
 
 const ctx = await cargarContextoBot();
@@ -143,6 +143,12 @@ test("buscar_productos: un error de escritura de una marca real se toma como ell
     ["Rockfort", "Rockford Fosgate"],
     ["Cervin Vega", "Cerwin Vega"],
     ["memhpis", "Memphis"],
+    // Equivalencias de sonido (decisión de Byron): ph/f, qu/k/c, c/s, v/b…
+    ["memfis", "Memphis"],
+    ["roquford", "Rockford Fosgate"],
+    ["serwin vega", "Cerwin Vega"],
+    ["sound squins", "SoundSkins"],
+    ["saundskins", "SoundSkins"],
   ]) {
     const r = await busqueda({ consulta: "", marca: escrita });
     const productos = r.json.productos as ProductoSalida[];
@@ -151,6 +157,58 @@ test("buscar_productos: un error de escritura de una marca real se toma como ell
     assert.equal(r.json.aviso, `Quizá quiso decir «${marca}».`, escrita);
     assert.equal(r.json.marcaNoManejada, undefined, escrita);
   }
+});
+
+test("buscar_productos: «kicker» no se vuelve una marca por las equivalencias de sonido", async () => {
+  const r = await busqueda({ consulta: "subwoofer", marca: "kicker" });
+  assert.equal(r.json.marcaNoManejada, "kicker");
+});
+
+test("buscar_productos: cada marca del catálogo escrita tal cual, sin aviso", async () => {
+  for (const marca of new Set(activos.map((p) => p.marca))) {
+    const r = await busqueda({ consulta: "", marca });
+    const productos = r.json.productos as ProductoSalida[];
+    assert.ok(productos.length > 0, marca);
+    for (const p of productos) assert.equal(p.marca, marca);
+    assert.equal(r.json.aviso, undefined, marca);
+    assert.equal(r.json.marcaNoManejada, undefined, marca);
+  }
+});
+
+test("buscar_productos: una marca vacía o solo puntuación no filtra", async () => {
+  for (const marca of ["---", "  ", ""]) {
+    const r = await busqueda({ consulta: "subwoofer", marca });
+    assert.ok((r.json.productos as ProductoSalida[]).length > 0, JSON.stringify(marca));
+    assert.equal(r.json.marcaNoManejada, undefined);
+    assert.equal(r.json.aviso, undefined);
+    assert.equal((r.json.filtros as { marca?: string }).marca, undefined);
+  }
+  // Sin consulta y con solo esa «marca», no hay ningún filtro: error.
+  assert.ok((await busqueda({ consulta: "", marca: "---" })).json.error);
+});
+
+test("resolverMarca: prefijo o error de escritura que calza con varias → ambigua", () => {
+  const marcas = ["Alpha Uno", "Alpine", "Sonix", "Sonox"];
+  assert.deepEqual(resolverMarca("alp", marcas), { tipo: "ambigua" });
+  assert.deepEqual(resolverMarca("alpi", marcas), { tipo: "marca", marca: "Alpine", quiza: false });
+  assert.deepEqual(resolverMarca("sonux", marcas), { tipo: "ambigua" });
+  assert.deepEqual(resolverMarca("Alpha Uno", marcas), {
+    tipo: "marca",
+    marca: "Alpha Uno",
+    quiza: false,
+  });
+  assert.deepEqual(resolverMarca("zzzz", marcas), { tipo: "ninguna" });
+});
+
+test("fonetica: equivalencias de sonido del español", () => {
+  assert.equal(fonetica("memphis"), fonetica("memfis"));
+  assert.equal(fonetica("rockford"), fonetica("roquford"));
+  assert.equal(fonetica("cerwin"), fonetica("serwin"));
+  assert.equal(fonetica("vega"), fonetica("bega"));
+  assert.equal(fonetica("zona"), fonetica("sona"));
+  assert.equal(fonetica("hola"), fonetica("ola"));
+  assert.equal(fonetica("rolly"), fonetica("roli"));
+  assert.notEqual(fonetica("chico"), fonetica("cico"));
 });
 
 test("buscar_productos: «jbl» sigue siendo JBL, sin aviso", async () => {

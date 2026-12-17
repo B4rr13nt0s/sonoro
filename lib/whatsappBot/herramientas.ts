@@ -308,12 +308,35 @@ const palabrasMarca = (texto: string) =>
     .split(/[^a-z0-9]+/)
     .filter(Boolean);
 
-type MarcaResuelta =
+export type MarcaResuelta =
   | { tipo: "marca"; marca: string; quiza: boolean }
   /** Lo escrito calza con varias marcas: no se sabe cuál, pero no es «no la maneja». */
   | { tipo: "ambigua" }
   /** Ninguna marca del catálogo: Sonoro no la maneja. */
   | { tipo: "ninguna" };
+
+/**
+ * Cómo SUENA una palabra para quien habla español (decisión de Byron): se
+ * escribe «memfis» por Memphis, «roquford» por Rockford, «serwin» por Cerwin.
+ * Recibe texto normalizado (minúsculas, sin acentos). El orden importa: c+e/i
+ * pasa a s ANTES de que k y qu pasen a c, para que «ke»/«que» no acaben en
+ * «se».
+ */
+export function fonetica(palabra: string): string {
+  return (
+    palabra
+      .replace(/ph/g, "f")
+      .replace(/c([ei])/g, "s$1")
+      .replace(/qu/g, "c")
+      .replace(/k/g, "c")
+      .replace(/v/g, "b")
+      .replace(/z/g, "s")
+      // La h muda; la de «ch» suena y se queda.
+      .replace(/(?<!c)h/g, "")
+      .replace(/(.)\1+/g, "$1")
+      .replace(/y$/, "i")
+  );
+}
 
 /** Errores de escritura que se perdonan, como en /buscar: nunca en palabras de menos de 4 letras. */
 const tolerancia = (palabra: string) => (palabra.length >= 7 ? 2 : palabra.length >= 4 ? 1 : 0);
@@ -323,11 +346,14 @@ const tolerancia = (palabra: string) => (palabra.length >= 7 ? 2 : palabra.lengt
  *  1. el nombre entero sin separadores («Cerwin Vega», «cerwin-vega»);
  *  2. el principio del nombre o de una de sus palabras («rockford»,
  *     «fosgate», «cerwin»), si calza con UNA sola marca;
- *  3. un error de escritura («Rockfort», «Cervin Vega»): el nombre entero o
- *     una de sus palabras a `distancia` (la de lib/busqueda/) dentro de la
- *     tolerancia, si señala a UNA sola marca; se avisa como «quizá».
+ *  3. un error de escritura («Rockfort», «Cervin Vega», «memfis»): el nombre
+ *     entero o una de sus palabras, llevados a su sonido (`fonetica`), a
+ *     `distancia` (la de lib/busqueda/) dentro de la tolerancia, si señala a
+ *     UNA sola marca; se avisa como «quizá».
+ *
+ * Pura y exportada para probar el caso ambiguo con marcas inventadas.
  */
-function resolverMarca(escrita: string, marcas: readonly string[]): MarcaResuelta {
+export function resolverMarca(escrita: string, marcas: readonly string[]): MarcaResuelta {
   const buscada = compacto(escrita);
   if (!buscada) return { tipo: "ninguna" };
   const exacta = marcas.find((m) => compacto(m) === buscada);
@@ -345,15 +371,18 @@ function resolverMarca(escrita: string, marcas: readonly string[]): MarcaResuelt
     if (calzan.length > 1) return { tipo: "ambigua" };
   }
 
+  // Las dos formas se comparan por cómo suenan, con la tolerancia de lo
+  // escrito ya llevado a su sonido.
   const cerca = (a: string, b: string) => {
-    const max = tolerancia(a);
-    return max > 0 && distancia(a, b, max) <= max;
+    const [fa, fb] = [fonetica(a), fonetica(b)];
+    const max = tolerancia(fa);
+    return fa === fb || (max > 0 && distancia(fa, fb, max) <= max);
   };
   const parecidas = marcas.filter((m) => {
     const nombre = palabrasMarca(m);
     return (
       cerca(buscada, compacto(m)) ||
-      escritas.some((e) => nombre.some((n) => n.length >= 4 && cerca(e, n)))
+      escritas.some((e) => e.length >= 3 && nombre.some((n) => n.length >= 4 && cerca(e, n)))
     );
   });
   if (parecidas.length === 1) return { tipo: "marca", marca: parecidas[0], quiza: true };
@@ -376,9 +405,11 @@ function marcasDelCatalogo(productos: readonly ProductoBuscable[]): string[] {
 function buscarProductos(input: z.infer<typeof BuscarSchema>, ctx: ContextoBot): Ejecucion {
   const salida = new Salida();
   const consulta = input.consulta.trim();
+  // Una «marca» vacía o de pura puntuación («---») no es un filtro.
+  const marcaEscrita = input.marca !== null && compacto(input.marca) !== "" ? input.marca : null;
   const hayFiltro =
     input.categoria !== null ||
-    input.marca !== null ||
+    marcaEscrita !== null ||
     input.uso !== null ||
     input.precio_max_q !== null ||
     input.solo_disponibles === true;
@@ -401,12 +432,12 @@ function buscarProductos(input: z.infer<typeof BuscarSchema>, ctx: ContextoBot):
   let aviso: string | null = null;
   let marcaNoManejada: string | null = null;
   const marcas = marcasDelCatalogo(ctx.productos);
-  if (input.marca !== null) {
-    const r = resolverMarca(input.marca, marcas);
+  if (marcaEscrita !== null) {
+    const r = resolverMarca(marcaEscrita, marcas);
     if (r.tipo === "ambigua") {
       // Calza con varias: no es «no la maneja», solo no se sabe cuál.
       return vacio(
-        `No reconocí la marca «${input.marca}». Las marcas disponibles son: ${marcas.join(", ")}.`,
+        `No reconocí la marca «${marcaEscrita}». Las marcas disponibles son: ${marcas.join(", ")}.`,
       );
     }
     if (r.tipo === "marca") {
@@ -415,9 +446,9 @@ function buscarProductos(input: z.infer<typeof BuscarSchema>, ctx: ContextoBot):
     } else {
       // Marca que Sonoro no maneja (spec, decisión de Byron): no se devuelve
       // cero, sino la misma búsqueda sin la marca, y se dice.
-      marcaNoManejada = input.marca;
+      marcaNoManejada = marcaEscrita;
       aviso =
-        `Sonoro no maneja la marca «${input.marca}». ` +
+        `Sonoro no maneja la marca «${marcaEscrita}». ` +
         "Estos son productos de las marcas que sí maneja con lo demás que pidió.";
     }
   }
