@@ -5,6 +5,7 @@ import { UMBRAL_ENVIO_GRATIS_CENTS } from "../cart/envio.ts";
 import { calcularCuotaCents, formatQ, lineaCuota } from "../format/precio.ts";
 import {
   LARGO_MAXIMO,
+  type PreciosPermitidos,
   preciosEnTexto,
   PROMESAS_PROHIBIDAS,
   revisarRespuesta,
@@ -26,7 +27,43 @@ test("preciosEnTexto no confunde códigos ni medidas con precios", () => {
   assert.deepEqual(preciosEnTexto("Sin precios aquí, 4 Ω y 500 W"), []);
 });
 
-const permitidos = new Set([245000, 118000, 40834]);
+test("preciosEnTexto lee también Q., minúscula, GTQ y «quetzales»", () => {
+  assert.deepEqual(preciosEnTexto("Q.2,450.00"), [245000]);
+  assert.deepEqual(preciosEnTexto("Q. 2,450"), [245000]);
+  assert.deepEqual(preciosEnTexto("q 2,450.00"), [245000]);
+  assert.deepEqual(preciosEnTexto("GTQ 2,450.00"), [245000]);
+  assert.deepEqual(preciosEnTexto("gtq2450"), [245000]);
+  assert.deepEqual(preciosEnTexto("son 2,450 quetzales"), [245000]);
+  assert.deepEqual(preciosEnTexto("son 2450 Quetzales."), [245000]);
+  assert.deepEqual(preciosEnTexto("2,450.50 quetzal"), [245050]);
+  // Lo de formatQ y lineaCuota, igual que antes.
+  assert.deepEqual(preciosEnTexto(`${formatQ(245000)} ${lineaCuota(245000)}`), [245000, 40834]);
+  // Una palabra que empieza con q no es precio, ni un número cualquiera.
+  assert.deepEqual(preciosEnTexto("que 12 bocinas, 4 quedan"), []);
+});
+
+test("revisarRespuesta: cada forma escrita de un precio no permitido se marca", () => {
+  const nada: PreciosPermitidos = { productos: new Set(), otros: new Set() };
+  for (const texto of [
+    "Cuesta Q.2,450.00",
+    "Cuesta Q. 2,450",
+    "Cuesta q 2,450.00",
+    "Cuesta GTQ 2,450.00",
+    "Cuesta 2,450 quetzales",
+    "Cuesta 2450 quetzales",
+  ]) {
+    const r = revisarRespuesta(texto, nada);
+    assert.ok(r, texto);
+    assert.match(r, /2,450\.00/, texto);
+  }
+  const conEse: PreciosPermitidos = { productos: new Set([245000]), otros: new Set() };
+  assert.equal(revisarRespuesta("Cuesta 2,450 quetzales", conEse), null);
+});
+
+const permitidos: PreciosPermitidos = {
+  productos: new Set([245000, 118000]),
+  otros: new Set([40834]),
+};
 
 test("revisarRespuesta: un precio que vino de una herramienta pasa", () => {
   assert.equal(revisarRespuesta(`El SQ12-D2 está en ${formatQ(245000)}.`, permitidos), null);
@@ -54,15 +91,45 @@ test("revisarRespuesta: sumas de 2 a 4 permitidos, y su cuota, pasan", () => {
   assert.ok(revisarRespuesta(`Total ${formatQ(245000 + 118000 * 4)}.`, permitidos));
 });
 
+test("revisarRespuesta: solo los precios de producto se suman; tope, cuota y precio antes no", () => {
+  // Dos productos de Q 1,000.00 y Q 500.00, y un tope de búsqueda de Q 2,350.00.
+  // (Con el tope de Q 2,000.00 del ejemplo, Q 3,000.00 seguiría pasando como
+  // 3 × Q 1,000.00: tres unidades del mismo producto son una suma válida.)
+  const p: PreciosPermitidos = {
+    productos: new Set([100000, 50000]),
+    otros: new Set([235000, calcularCuotaCents(100000, 6), 120000]),
+  };
+  assert.equal(revisarRespuesta(`Juntos: ${formatQ(150000)}.`, p), null);
+  assert.equal(revisarRespuesta(`Tope: ${formatQ(235000)}.`, p), null);
+  assert.equal(revisarRespuesta(`Antes: ${formatQ(120000)}.`, p), null);
+  assert.equal(revisarRespuesta(`${lineaCuota(150000)}.`, p), null);
+  // 1,000 + 2,350 (el tope) no es una suma de productos.
+  const r = revisarRespuesta(`Total: ${formatQ(335000)}.`, p);
+  assert.ok(r);
+  assert.match(r, /3,350\.00/);
+  // Ni precio + precio antes, ni precio + cuota.
+  assert.ok(revisarRespuesta(`Total: ${formatQ(220000)}.`, p));
+  assert.ok(revisarRespuesta(`Total: ${formatQ(100000 + calcularCuotaCents(100000, 6))}.`, p));
+  // Con el tope de Q 2,000.00, Q 3,000.00 pasa por 3 × Q 1,000.00, no por el tope.
+  const conTope2000: PreciosPermitidos = {
+    productos: new Set([100000, 50000]),
+    otros: new Set([200000]),
+  };
+  assert.equal(revisarRespuesta(`Tres: ${formatQ(300000)}.`, conTope2000), null);
+});
+
 test("revisarRespuesta: el umbral de envío gratis está permitido", () => {
   const texto = `El envío es gratis en pedidos mayores a ${formatQ(UMBRAL_ENVIO_GRATIS_CENTS)}.`;
-  assert.equal(revisarRespuesta(texto, new Set()), null);
+  assert.equal(revisarRespuesta(texto, { productos: new Set(), otros: new Set() }), null);
 });
 
 test("revisarRespuesta: un precio de un turno anterior (ya en permitidos) no es inventado", () => {
   // El agente arma `permitidos` con los precios de TODA la conversación, así
   // que repetir en este turno un precio que dio antes no dispara el reintento.
-  const deTurnosAnteriores = new Set([118000, calcularCuotaCents(118000, 6)]);
+  const deTurnosAnteriores: PreciosPermitidos = {
+    productos: new Set([118000]),
+    otros: new Set([calcularCuotaCents(118000, 6)]),
+  };
   const texto = `Como le comentaba, el PRX60C está en ${formatQ(118000)}.`;
   assert.equal(revisarRespuesta(texto, deTurnosAnteriores), null);
 });

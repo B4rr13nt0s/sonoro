@@ -12,6 +12,7 @@ import type { BetaTool } from "@anthropic-ai/sdk/resources/beta/messages/message
 import { z } from "zod";
 
 import { buscar, normalizar, type ProductoBuscable } from "../busqueda/busqueda.ts";
+import { sinonimosDe } from "../busqueda/sinonimos.ts";
 import { CATEGORIAS_SITIO, perteneceACategoria } from "../catalog/categorias.ts";
 import { listBrands } from "../catalog/index.ts";
 import { ordenarMarcas } from "../catalog/marcas.ts";
@@ -174,7 +175,12 @@ const textoCorto = z.string().max(MAX_TEXTO);
 const opcional = <T extends z.ZodType>(t: T) => t.nullish().transform((v) => v ?? null);
 
 const BuscarSchema = z.strictObject({
-  consulta: textoCorto,
+  // Una consulta larga se recorta y se busca: el modelo pudo pegar el mensaje
+  // entero del cliente, y eso no es un error.
+  consulta: z
+    .string()
+    .max(20_000)
+    .transform((t) => t.slice(0, MAX_TEXTO)),
   categoria: opcional(z.string().max(60)),
   marca: opcional(z.string().max(60)),
   uso: opcional(z.enum(["carro", "marino", "motorsports"])),
@@ -189,17 +195,28 @@ const CompatibilidadSchema = z.strictObject({ texto: textoCorto.min(1) });
 // Salida
 // ---------------------------------------------------------------------------
 
-interface Ejecucion {
+/**
+ * Lo que devuelve una herramienta. `precios`: los centavos de TODO precio que
+ * muestra `resultado` (precio, precio antes, cuota, tope de la búsqueda…).
+ * `preciosProducto`: de esos, solo los precios de producto (el campo
+ * `precio`), los únicos que la red de seguridad deja sumar. Task 7 los junta
+ * en un `PreciosPermitidos` (seguridad.ts): `productos` ← `preciosProducto`,
+ * `otros` ← `precios`.
+ */
+export interface Ejecucion {
   resultado: string;
   precios: number[];
+  preciosProducto: number[];
 }
 
 /** Lo que una herramienta arma: el objeto que verá el modelo y los centavos que muestra. */
 class Salida {
   readonly precios: number[] = [];
+  readonly preciosProducto: number[] = [];
 
   /** Precio, precio antes y cuota de un producto, con los centavos anotados. */
   precio(p: { precioCents: number; sku: string }, precioAntesCents: number | undefined) {
+    this.preciosProducto.push(p.precioCents);
     this.precios.push(p.precioCents, calcularCuotaCents(p.precioCents, 6));
     const salida: { precio: string; precioAntes?: string; cuota: string } = {
       precio: formatQ(p.precioCents),
@@ -219,12 +236,16 @@ class Salida {
   }
 
   cerrar(objeto: unknown): Ejecucion {
-    return { resultado: JSON.stringify(objeto), precios: this.precios };
+    return {
+      resultado: JSON.stringify(objeto),
+      precios: this.precios,
+      preciosProducto: this.preciosProducto,
+    };
   }
 }
 
 function error(mensaje: string): Ejecucion {
-  return { resultado: JSON.stringify({ error: mensaje }), precios: [] };
+  return { resultado: JSON.stringify({ error: mensaje }), precios: [], preciosProducto: [] };
 }
 
 const DISPONIBILIDAD: Record<Disponibilidad, string> = {
@@ -256,24 +277,60 @@ function tarjeta(p: ProductoTarjeta, ctx: ContextoBot, salida: Salida) {
 /** Para comparar nombres y códigos sin mayúsculas, acentos, espacios ni guiones. */
 const compacto = (texto: string) => normalizar(texto).replace(/[^a-z0-9]/g, "");
 
+/** La palabra, y sin la «s» o la «es» del plural: «parlantes» → «parlante». */
+const formas = (palabra: string) => [
+  palabra,
+  palabra.replace(/s$/, ""),
+  palabra.replace(/es$/, ""),
+];
+
+/**
+ * La categoría del sitio que nombra lo escrito: su nombre o su slug, en
+ * singular o plural, o una palabra de SINONIMOS («radios» → Receptores,
+ * «subs» → Subwoofers), leída con `sinonimosDe` (Object.hasOwn por dentro).
+ */
 function categoriaDe(escrita: string): string | null {
-  const buscada = compacto(escrita);
-  const sinPlural = buscada.replace(/(es|s)$/, "");
-  const c = CATEGORIAS_SITIO.find((x) => {
-    const nombre = compacto(x.nombre);
-    return (
-      nombre === buscada ||
-      compacto(x.slug) === buscada ||
-      nombre.replace(/(es|s)$/, "") === sinPlural
-    );
-  });
+  const escritas = formas(compacto(escrita)).filter((f) => f !== "");
+  const buscadas = new Set(
+    escritas.flatMap((f) => [f, ...sinonimosDe(f).map(compacto)]).flatMap(formas),
+  );
+  const c = CATEGORIAS_SITIO.find((x) =>
+    [...formas(compacto(x.nombre)), compacto(x.slug)].some((f) => buscadas.has(f)),
+  );
   return c?.nombre ?? null;
 }
 
-function marcaDe(escrita: string, productos: readonly ProductoBuscable[]): string | null {
+const palabrasMarca = (texto: string) =>
+  normalizar(texto)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+/**
+ * La marca del catálogo que nombra lo escrito: el nombre entero («Cerwin
+ * Vega», «cerwin-vega») o, si una sola marca calza, el principio de su nombre
+ * o de una de sus palabras («rockford», «fosgate», «cerwin»).
+ */
+function marcaDe(escrita: string, marcas: readonly string[]): string | null {
   const buscada = compacto(escrita);
   if (!buscada) return null;
-  return productos.find((p) => compacto(p.marca) === buscada)?.marca ?? null;
+  const exacta = marcas.find((m) => compacto(m) === buscada);
+  if (exacta) return exacta;
+  const escritas = palabrasMarca(escrita).join(" ");
+  if (escritas.length < 3) return null;
+  const calzan = marcas.filter((m) => {
+    const nombre = palabrasMarca(m);
+    // Desde el principio del nombre o desde cualquiera de sus palabras.
+    return nombre.some((_, i) => nombre.slice(i).join(" ").startsWith(escritas));
+  });
+  return calzan.length === 1 ? calzan[0] : null;
+}
+
+/** Las marcas de los productos, en el orden del negocio (ORDEN_MARCAS). */
+function marcasDelCatalogo(productos: readonly ProductoBuscable[]): string[] {
+  const nombres = [...new Set(productos.map((p) => p.marca))];
+  return ordenarMarcas(
+    nombres.map((nombre) => ({ nombre, slug: palabrasMarca(nombre).join("-") })),
+  ).map((m) => m.nombre);
 }
 
 // ---------------------------------------------------------------------------
@@ -306,10 +363,14 @@ function buscarProductos(input: z.infer<typeof BuscarSchema>, ctx: ContextoBot):
   }
   let marca: string | null = null;
   if (input.marca !== null) {
-    marca = marcaDe(input.marca, ctx.productos);
+    const marcas = marcasDelCatalogo(ctx.productos);
+    marca = marcaDe(input.marca, marcas);
+    // No se dice que Sonoro «no vende» algo: puede ser una marca mal escrita
+    // o abreviada, y el modelo repetiría la afirmación.
     if (!marca) {
-      const marcas = [...new Set(ctx.productos.map((p) => p.marca))].join(", ");
-      return vacio(`Sonoro no vende productos de la marca «${input.marca}». Marcas: ${marcas}.`);
+      return vacio(
+        `No reconocí la marca «${input.marca}». Las marcas disponibles son: ${marcas.join(", ")}.`,
+      );
     }
   }
   const maxCents = input.precio_max_q === null ? null : Math.round(input.precio_max_q * 100);

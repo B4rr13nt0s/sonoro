@@ -1,6 +1,7 @@
 // La red de seguridad del bot (spec § Red de seguridad): antes de enviar, el
-// texto de Claude se revisa en código. Todo «Q …» tiene que venir de una
-// herramienta —o ser una suma o una cuota de lo que vino—, el mensaje no
+// texto de Claude se revisa en código. Todo precio («Q …», «GTQ …», «…
+// quetzales») tiene que venir de una herramienta —o ser una suma de precios
+// de producto, o una cuota—, el mensaje no
 // puede pasar del tope y no puede prometer lo que el negocio no definió. Es
 // una red, no el control principal: lo principal son las instrucciones.
 //
@@ -10,18 +11,31 @@ import { calcularCuotaCents, formatQ } from "../format/precio.ts";
 
 export const LARGO_MAXIMO = 1500;
 
-// «Q 1,234.56», «Q1234», «Q 1,234», «Q1,234.5» y la forma de formatQ, con
-// espacio duro (U+00A0). La Q no puede venir pegada a otra letra o cifra: en
-// «SQ 12"» no hay un precio.
-const PRECIO = /(?<![\p{L}\p{N}])Q[  ]?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?(?![\d,]\d)/gu;
+// Un monto: «2,450», «2450», con o sin decimales («2,450.00», «1,234.5»).
+const MONTO = String.raw`(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?`;
+
+// Dos formas, en una sola expresión para conservar el orden del texto:
+//  1. Símbolo delante: «Q 1,234.56», «Q1234», «Q.2,450.00», «Q. 2,450»,
+//     «q 2,450.00», «GTQ 2,450.00» y la forma de formatQ, con espacio duro
+//     (U+00A0). El símbolo no puede venir pegado a otra letra o cifra: en
+//     «SQ 12"» no hay un precio.
+//  2. La palabra detrás: «2,450 quetzales», «2450 quetzal».
+const PRECIO = new RegExp(
+  String.raw`(?<![\p{L}\p{N}])(?:gtq|q)\.?[ \u00A0]?${MONTO}(?![\d,]\d)` +
+    String.raw`|(?<![\p{L}\p{N}.,])${MONTO}[ \u00A0]*quetzal(?:es)?(?!\p{L})`,
+  "giu",
+);
 
 /** Los centavos de cada precio escrito en el texto, en orden de aparición. */
 export function preciosEnTexto(texto: string): number[] {
   const precios: number[] = [];
   for (const m of texto.matchAll(PRECIO)) {
-    const enteros = Number(m[1].replaceAll(",", ""));
-    const decimales = m[2] === undefined ? 0 : Number(m[2].padEnd(2, "0"));
-    precios.push(enteros * 100 + decimales);
+    const enteros = m[1] ?? m[3];
+    const decimales = m[1] !== undefined ? m[2] : m[4];
+    precios.push(
+      Number(enteros.replaceAll(",", "")) * 100 +
+        (decimales === undefined ? 0 : Number(decimales.padEnd(2, "0"))),
+    );
   }
   return precios;
 }
@@ -44,37 +58,53 @@ export const PROMESAS_PROHIBIDAS: RegExp[] = [
 ];
 
 /**
- * Los valores que un precio permitido puede tomar: cada permitido, las sumas
- * de 2 a 4 de ellos (con repetición: dos unidades del mismo producto) y el
- * umbral del envío gratis. Las sumas no se enumeran: con 100 permitidos las
- * de cuatro serían millones. Se guardan las de dos y las de tres y cuatro se
+ * Lo que el bot puede escribir como precio, separado en dos: `productos` son
+ * los precios de producto (el campo `precio` de cada producto que mostró una
+ * herramienta, `preciosProducto` del ejecutor) y `otros` todo lo demás que
+ * mostró (cuotas, precios antes, el tope de una búsqueda; `precios` del
+ * ejecutor, que puede traer también los de producto). Task 7 junta los de
+ * TODA la conversación: repetir un precio ya dado no es inventarlo.
+ */
+export interface PreciosPermitidos {
+  productos: ReadonlySet<number>;
+  otros: ReadonlySet<number>;
+}
+
+/**
+ * Los valores admitidos: cualquier permitido suelto (de producto u otro), las
+ * sumas de 2 a 4 precios DE PRODUCTO (con repetición: dos unidades del mismo
+ * producto) y el umbral del envío gratis; más la cuota de 6 de cualquiera de
+ * ellos. Una cuota, un precio antes o un tope no se suman: «precio + tope» no
+ * es el total de nada. Las sumas no se enumeran —con 100 precios las de
+ * cuatro serían millones—: se guardan las de dos, y las de tres y cuatro se
  * comprueban contra ellas.
  */
 class Permitidos {
+  private readonly sueltos: ReadonlySet<number>;
   private readonly base: number[];
-  private readonly unos: ReadonlySet<number>;
   private readonly pares = new Set<number>();
 
-  constructor(permitidos: ReadonlySet<number>) {
-    this.base = [...permitidos].filter((x) => Number.isSafeInteger(x) && x > 0);
-    this.unos = new Set(this.base);
+  constructor({ productos, otros }: PreciosPermitidos) {
+    const valido = (x: number) => Number.isSafeInteger(x) && x > 0;
+    this.base = [...productos].filter(valido);
+    this.sueltos = new Set([...this.base, ...[...otros].filter(valido)]);
     for (let i = 0; i < this.base.length; i += 1) {
       for (let j = i; j < this.base.length; j += 1) this.pares.add(this.base[i] + this.base[j]);
     }
   }
 
   private esSuma(x: number): boolean {
-    if (this.unos.has(x) || this.pares.has(x)) return true;
+    if (this.pares.has(x)) return true;
     for (const a of this.base) if (this.pares.has(x - a)) return true;
     for (const p of this.pares) if (this.pares.has(x - p)) return true;
     return false;
   }
 
   private esValor(x: number): boolean {
-    return x === UMBRAL_ENVIO_GRATIS_CENTS || this.esSuma(x);
+    return x === UMBRAL_ENVIO_GRATIS_CENTS || this.sueltos.has(x) || this.esSuma(x);
   }
 
-  /** El precio es un valor permitido o la cuota de 6 de uno. */
+  /** El precio es un valor admitido o la cuota de 6 de uno. */
   admite(precio: number): boolean {
     if (this.esValor(precio)) return true;
     // calcularCuotaCents(x, 6) === precio ⇔ 6·(precio − 1) < x ≤ 6·precio.
@@ -87,11 +117,10 @@ class Permitidos {
 
 /**
  * `null` si el texto se puede enviar; si no, la corrección para el modelo.
- * `permitidos` son los centavos que las herramientas devolvieron en la
- * conversación (no solo en este turno: repetir un precio ya dado no es
- * inventarlo).
+ * `permitidos`: los precios que las herramientas devolvieron en la
+ * conversación, ver `PreciosPermitidos`.
  */
-export function revisarRespuesta(texto: string, permitidos: ReadonlySet<number>): string | null {
+export function revisarRespuesta(texto: string, permitidos: PreciosPermitidos): string | null {
   const problemas: string[] = [];
 
   if (texto.length > LARGO_MAXIMO) {
@@ -107,7 +136,8 @@ export function revisarRespuesta(texto: string, permitidos: ReadonlySet<number>)
     if (dudosos.length > 0) {
       problemas.push(
         `Estos precios no salieron de ninguna herramienta: ${dudosos.map(formatQ).join(", ")}. ` +
-          "Use solo precios, precios antes y cuotas que devolvieron las herramientas (o sus sumas), " +
+          "Use solo precios, precios antes y cuotas que devolvieron las herramientas, sumas de " +
+          "precios de producto y sus cuotas, " +
           "o consulte de nuevo el producto con una herramienta.",
       );
     }
