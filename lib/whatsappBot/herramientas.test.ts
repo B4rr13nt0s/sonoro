@@ -99,19 +99,66 @@ test("buscar_productos: subwoofer de una marca → solo esa marca y solo subwoof
   }
 });
 
-// El plan pedía «kicker», pero el catálogo no tiene esa marca: lo que se
-// comprueba es que no salga nada de otra marca, y que la respuesta diga que
-// no la reconoció —nunca que Sonoro «no vende» algo— con las marcas que hay.
-test("buscar_productos: una marca que no se reconoce → nada, y lista las marcas", async () => {
-  const r = await busqueda({ consulta: "subwoofer", marca: "kicker" });
+// Marca que Sonoro no maneja (spec, decisión de Byron): no se devuelve cero,
+// sino la misma búsqueda sin la marca, y se dice. Kicker no está en el catálogo.
+test("buscar_productos: una marca que Sonoro no maneja → alternativas sin esa marca", async () => {
+  assert.ok(!activos.some((p) => /kicker/i.test(p.marca)));
+  const r = await busqueda({ consulta: "subwoofer", categoria: "Subwoofers", marca: "Kicker" });
+  const productos = r.json.productos as ProductoSalida[];
+  assert.ok(productos.length > 0);
+  assert.ok(productos.length <= 10);
+  for (const p of productos) {
+    assert.ok(perteneceACategoria(porSku.get(p.sku)!, "Subwoofers"), p.sku);
+    assert.doesNotMatch(p.marca, /kicker/i);
+  }
+  assert.equal(r.json.marcaNoManejada, "Kicker");
+  assert.equal(
+    r.json.aviso,
+    "Sonoro no maneja la marca «Kicker». Estos son productos de las marcas que sí maneja con lo demás que pidió.",
+  );
+  assert.equal((r.json.filtros as { marca?: string }).marca, undefined);
+  // Los precios cubren las alternativas mostradas.
+  assert.deepEqual(
+    sinRepetir(r.preciosProducto),
+    sinRepetir(productos.map((p) => preciosEnTexto(p.precio)[0])),
+  );
+});
+
+test("buscar_productos: una marca desconocida corta tampoco es error", async () => {
+  const r = await busqueda({ consulta: "amplificador", marca: "xyz" });
+  assert.equal(r.json.error, undefined);
+  assert.equal(r.json.marcaNoManejada, "xyz");
+  assert.ok((r.json.productos as ProductoSalida[]).length > 0);
+});
+
+test("buscar_productos: sin alternativas, el aviso lista las marcas que sí maneja", async () => {
+  const r = await busqueda({ consulta: "zzqqxxww", marca: "Kicker" });
   assert.equal(r.json.total, 0);
-  assert.deepEqual(r.json.productos, []);
-  const aviso = String(r.json.aviso);
-  assert.match(aviso, /^No reconocí la marca «kicker»\. Las marcas disponibles son: /);
-  assert.doesNotMatch(aviso, /no vende/i);
-  assert.match(aviso, /Memphis/);
-  assert.deepEqual(r.precios, []);
-  assert.deepEqual(r.preciosProducto, []);
+  assert.equal(r.json.marcaNoManejada, "Kicker");
+  assert.match(String(r.json.aviso), /^Sonoro no maneja la marca «Kicker»\..*Memphis/);
+});
+
+test("buscar_productos: un error de escritura de una marca real se toma como ella", async () => {
+  for (const [escrita, marca] of [
+    ["Rockfort", "Rockford Fosgate"],
+    ["Cervin Vega", "Cerwin Vega"],
+    ["memhpis", "Memphis"],
+  ]) {
+    const r = await busqueda({ consulta: "", marca: escrita });
+    const productos = r.json.productos as ProductoSalida[];
+    assert.ok(productos.length > 0, escrita);
+    for (const p of productos) assert.equal(p.marca, marca, escrita);
+    assert.equal(r.json.aviso, `Quizá quiso decir «${marca}».`, escrita);
+    assert.equal(r.json.marcaNoManejada, undefined, escrita);
+  }
+});
+
+test("buscar_productos: «jbl» sigue siendo JBL, sin aviso", async () => {
+  const r = await busqueda({ consulta: "", marca: "jbl" });
+  const productos = r.json.productos as ProductoSalida[];
+  assert.ok(productos.length > 0);
+  for (const p of productos) assert.equal(p.marca, "JBL");
+  assert.equal(r.json.aviso, undefined);
 });
 
 test("buscar_productos: la marca se reconoce por su primera palabra o un prefijo", async () => {
