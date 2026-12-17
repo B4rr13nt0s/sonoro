@@ -35,6 +35,13 @@ export const CUOTAS_CONDICIONES =
 export const INSTALACION =
   "Incluye instalación básica. En caso de que se requiera una instalación más compleja, accesorios o componentes para llevar a cabo el trabajo, dicha instalación y artículos adicionales se cobran por aparte y tienen un costo añadido.";
 
+/**
+ * Cómo se instala: con cita, y adelanto si es compleja. Texto del negocio,
+ * borrador pendiente de aprobación de Byron; solo lo usa el bot de WhatsApp.
+ * No define qué es básica o compleja ni precios (CLAUDE.md § Decisiones abiertas).
+ */
+export const INSTALACION_PROCESO = `${INSTALACION} Las instalaciones se realizan con cita: si usted adquiere un producto y desea que se lo instalemos, acordamos un día y una hora. Si la instalación es compleja, además del pago de los productos se da un adelanto del valor de la instalación cotizada. Sonoro solamente instala productos vendidos por Sonoro.`;
+
 /** CLAUDE.md regla 4. */
 export const GARANTIA_ALCANCE = "La garantía de Sonoro cubre únicamente desperfectos de fábrica.";
 
