@@ -16,12 +16,17 @@ export type EventoWhatsApp =
 
 /** `firma` es la cabecera X-Hub-Signature-256 (`sha256=<hex>`). */
 export function verificarFirma(cuerpo: string, firma: string | null, appSecret: string): boolean {
+  if (typeof appSecret !== "string" || appSecret === "") return false;
   if (typeof firma !== "string" || !firma.startsWith("sha256=")) return false;
   const hex = firma.slice("sha256=".length);
   if (!/^[0-9a-fA-F]{64}$/.test(hex)) return false;
-  const esperado = createHmac("sha256", appSecret).update(cuerpo, "utf8").digest();
-  const recibido = Buffer.from(hex, "hex");
-  return recibido.length === esperado.length && timingSafeEqual(recibido, esperado);
+  try {
+    const esperado = createHmac("sha256", appSecret).update(cuerpo, "utf8").digest();
+    const recibido = Buffer.from(hex, "hex");
+    return recibido.length === esperado.length && timingSafeEqual(recibido, esperado);
+  } catch {
+    return false;
+  }
 }
 
 const CLASES: Record<string, ClaseNoTexto> = {
@@ -45,8 +50,8 @@ function texto(x: unknown): string | null {
 
 /** `timestamp` de Meta: segundos unix como texto → milisegundos. */
 function aMs(x: unknown): number {
-  const n = typeof x === "string" || typeof x === "number" ? Number(x) : NaN;
-  return Number.isFinite(n) ? n * 1000 : 0;
+  const n = (typeof x === "string" && x.trim() !== "") || typeof x === "number" ? Number(x) : NaN;
+  return Number.isFinite(n) && n > 0 ? n * 1000 : Date.now();
 }
 
 function leerMensaje(m: unknown): EventoWhatsApp | null {
@@ -56,20 +61,19 @@ function leerMensaje(m: unknown): EventoWhatsApp | null {
   const tipo = texto(m.type);
   if (id === null || from === null || tipo === null) return null;
   const numero = soloDigitos(from);
+  if (numero === "") return null;
   const ts = aMs(m.timestamp);
   if (tipo === "reaction") return null;
 
   let cuerpo: string | null = null;
   if (tipo === "text") {
     cuerpo = esObjeto(m.text) ? texto(m.text.body) : null;
-    if (cuerpo === null) return null;
   } else if (tipo === "interactive") {
     const i = esObjeto(m.interactive) ? m.interactive : null;
     const r =
       i &&
       (esObjeto(i.button_reply) ? i.button_reply : esObjeto(i.list_reply) ? i.list_reply : null);
     cuerpo = r ? texto(r.title) : null;
-    if (cuerpo === null) return null;
   }
   if (cuerpo !== null) return { tipo: "texto", id, numero, texto: cuerpo, ts };
   return { tipo: "no_texto", id, numero, clase: CLASES[tipo] ?? "otro", ts };
@@ -83,7 +87,9 @@ function leerEco(m: unknown): EventoWhatsApp | null {
   const to = texto(m.to);
   if (id === null || to === null) return null;
   const cuerpo = texto(m.type) === "text" && esObjeto(m.text) ? texto(m.text.body) : null;
-  return { tipo: "eco", id, numero: soloDigitos(to), texto: cuerpo, ts: aMs(m.timestamp) };
+  const numero = soloDigitos(to);
+  if (numero === "") return null;
+  return { tipo: "eco", id, numero, texto: cuerpo, ts: aMs(m.timestamp) };
 }
 
 export function leerEventos(payload: unknown): EventoWhatsApp[] {

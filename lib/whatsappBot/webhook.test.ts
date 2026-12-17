@@ -177,9 +177,77 @@ test("payload malformado → [] sin excepción", () => {
         5,
         { from: 1, id: "x", type: "text" },
         { from: "1", id: 2, type: "text" },
-        { from: "1", id: "ok", type: "text", text: {} },
       ]),
     ),
     [],
   );
+});
+
+test("texto sin body o interactive sin título → no_texto otro", () => {
+  const eventos = leerEventos(
+    conMensajes([
+      { from: "1", id: "t", timestamp: "5", type: "text", text: {} },
+      {
+        from: "1",
+        id: "n",
+        timestamp: "5",
+        type: "interactive",
+        interactive: { type: "nfm_reply" },
+      },
+      {
+        from: "1",
+        id: "b",
+        timestamp: "5",
+        type: "interactive",
+        interactive: { button_reply: {} },
+      },
+    ]),
+  );
+  assert.deepEqual(
+    eventos.map((e) => [e.id, e.tipo, e.tipo === "no_texto" ? e.clase : null]),
+    [
+      ["t", "no_texto", "otro"],
+      ["n", "no_texto", "otro"],
+      ["b", "no_texto", "otro"],
+    ],
+  );
+});
+
+test("verificarFirma con secreto vacío o no texto → false sin excepción", () => {
+  const cuerpo = "{}";
+  assert.equal(verificarFirma(cuerpo, firmar(cuerpo, ""), ""), false);
+  assert.equal(verificarFirma(cuerpo, firmar(cuerpo), undefined as unknown as string), false);
+});
+
+test("timestamp ausente o inválido → hora actual, no 0", () => {
+  const antes = Date.now();
+  const eventos = leerEventos(
+    conMensajes([
+      { from: "1", id: "a", type: "text", text: { body: "x" } },
+      { from: "1", id: "b", timestamp: "", type: "text", text: { body: "x" } },
+      { from: "1", id: "c", timestamp: "abc", type: "text", text: { body: "x" } },
+    ]),
+  );
+  assert.equal(eventos.length, 3);
+  for (const e of eventos) assert.ok(e.ts >= antes && e.ts <= Date.now());
+});
+
+test("sin dígitos en from/to → se omite el evento", () => {
+  const msgs = leerEventos(
+    conMensajes([{ from: "abc", id: "a", timestamp: "1", type: "text", text: { body: "x" } }]),
+  );
+  assert.deepEqual(msgs, []);
+  const ecos = leerEventos({
+    entry: [
+      {
+        changes: [
+          {
+            field: "smb_message_echoes",
+            value: { message_echoes: [{ to: "", id: "e", timestamp: "1", type: "text" }] },
+          },
+        ],
+      },
+    ],
+  });
+  assert.deepEqual(ecos, []);
 });
