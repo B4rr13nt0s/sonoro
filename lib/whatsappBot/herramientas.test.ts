@@ -1,0 +1,293 @@
+// Las herramientas del bot contra el catálogo REAL (data/catalog.json y
+// data/vehiculos.json), como lib/chat/conversaciones.test.ts: se comprueban
+// cualidades de lo que sale —marca, categoría, uso, formato— y no skus, que
+// cambian con el libro.
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { listAllProducts, listBrands } from "../catalog/index.ts";
+import { perteneceACategoria } from "../catalog/categorias.ts";
+import { ORDEN_MARCAS, ordenarMarcas } from "../catalog/marcas.ts";
+import { cargarContextoBot } from "./catalogo.ts";
+import { ejecutarHerramienta, HERRAMIENTAS } from "./herramientas.ts";
+import { preciosEnTexto } from "./seguridad.ts";
+
+const ctx = await cargarContextoBot();
+const activos = await listAllProducts({ activo: true });
+const porSku = new Map(activos.map((p) => [p.sku, p]));
+
+interface ProductoSalida {
+  sku: string;
+  nombre: string;
+  marca: string;
+  categoria: string;
+  precio: string;
+  disponibilidad: string;
+  url: string;
+}
+
+async function correr(nombre: string, input: unknown) {
+  const r = await ejecutarHerramienta(nombre, input, ctx);
+  return { ...r, json: JSON.parse(r.resultado) as Record<string, unknown> };
+}
+
+interface Busqueda {
+  consulta: string;
+  categoria: string | null;
+  marca: string | null;
+  uso: string | null;
+  precio_max_q: number | null;
+  solo_disponibles: boolean | null;
+}
+
+const BUSQUEDA_VACIA: Busqueda = {
+  consulta: "",
+  categoria: null,
+  marca: null,
+  uso: null,
+  precio_max_q: null,
+  solo_disponibles: null,
+};
+
+function busqueda(campos: Partial<Busqueda>) {
+  return correr("buscar_productos", { ...BUSQUEDA_VACIA, ...campos });
+}
+
+/** Los centavos que muestra el resultado, sin repetir, ordenados. */
+function centavosMostrados(resultado: string): number[] {
+  return [...new Set(preciosEnTexto(resultado))].sort((a, b) => a - b);
+}
+
+function sinRepetir(precios: number[]): number[] {
+  return [...new Set(precios)].sort((a, b) => a - b);
+}
+
+test("las herramientas son estrictas y piden todos sus campos", () => {
+  const nombres = HERRAMIENTAS.map((h) => h.name);
+  assert.deepEqual(nombres, [
+    "buscar_productos",
+    "ver_producto",
+    "listar_marcas",
+    "compatibilidad_vehiculo",
+    "pasar_a_byron",
+  ]);
+  for (const h of HERRAMIENTAS) {
+    assert.equal(h.strict, true, h.name);
+    assert.ok(h.description && h.description.length > 40, h.name);
+    const schema = h.input_schema as {
+      additionalProperties?: boolean;
+      properties?: Record<string, unknown>;
+      required?: string[];
+    };
+    assert.equal(schema.additionalProperties, false, h.name);
+    assert.deepEqual(
+      [...(schema.required ?? [])].sort(),
+      Object.keys(schema.properties ?? {}).sort(),
+      h.name,
+    );
+  }
+});
+
+test("buscar_productos: subwoofer de una marca → solo esa marca y solo subwoofers", async () => {
+  const r = await busqueda({ consulta: "subwoofer", marca: "memphis" });
+  const productos = r.json.productos as ProductoSalida[];
+  assert.ok(productos.length > 0);
+  assert.ok(productos.length <= 10);
+  for (const p of productos) {
+    assert.equal(p.marca, "Memphis", p.sku);
+    assert.ok(perteneceACategoria(porSku.get(p.sku)!, "Subwoofers"), p.sku);
+  }
+});
+
+// El plan pedía «kicker», pero el catálogo no tiene esa marca: lo que se
+// comprueba es que no salga nada de otra marca y que la respuesta lo diga.
+test("buscar_productos: una marca que el catálogo no tiene → nada, y lo dice", async () => {
+  const r = await busqueda({ consulta: "subwoofer", marca: "kicker" });
+  assert.equal(r.json.total, 0);
+  assert.deepEqual(r.json.productos, []);
+  assert.match(String(r.json.aviso), /kicker/i);
+  assert.deepEqual(r.precios, []);
+});
+
+test("buscar_productos: «radio 1 din» → todos los receptores 1 DIN activos", async () => {
+  const r = await busqueda({ consulta: "radio 1 din" });
+  const productos = r.json.productos as ProductoSalida[];
+  const esperados = activos.filter(
+    (p) =>
+      p.categoria === "Receptores" &&
+      p.atributos?.formato === "1-din" &&
+      p.disponibilidad !== "agotado",
+  );
+  assert.ok(esperados.length > 0);
+  const skus = new Set(productos.map((p) => p.sku));
+  for (const p of esperados) assert.ok(skus.has(p.sku), p.sku);
+});
+
+test("buscar_productos: bocinas marinas → todas con uso marino", async () => {
+  const r = await busqueda({ consulta: "bocinas", uso: "marino" });
+  const productos = r.json.productos as ProductoSalida[];
+  assert.ok(productos.length > 0);
+  for (const p of productos) assert.ok(porSku.get(p.sku)!.uso?.includes("marino"), p.sku);
+});
+
+test("buscar_productos: no ofrece agotados, y respeta precio y disponibilidad", async () => {
+  const r = await busqueda({ consulta: "bocinas", precio_max_q: 1000, solo_disponibles: true });
+  const productos = r.json.productos as ProductoSalida[];
+  assert.ok(productos.length > 0);
+  for (const p of productos) {
+    const original = porSku.get(p.sku)!;
+    assert.equal(original.disponibilidad, "disponible", p.sku);
+    assert.ok(original.precioCents <= 100000, p.sku);
+  }
+  const todas = await busqueda({ consulta: "subwoofer" });
+  for (const p of todas.json.productos as ProductoSalida[]) {
+    assert.notEqual(porSku.get(p.sku)!.disponibilidad, "agotado", p.sku);
+  }
+});
+
+test("buscar_productos: consulta vacía con un filtro lista por relevancia", async () => {
+  const r = await busqueda({ categoria: "Amplificadores" });
+  const productos = r.json.productos as ProductoSalida[];
+  assert.ok(productos.length > 0);
+  for (const p of productos) {
+    assert.ok(perteneceACategoria(porSku.get(p.sku)!, "Amplificadores"), p.sku);
+  }
+  assert.ok((r.json.total as number) >= productos.length);
+});
+
+test("buscar_productos: sin consulta ni filtros → error", async () => {
+  const r = await busqueda({});
+  assert.ok(r.json.error);
+  assert.deepEqual(r.precios, []);
+});
+
+test("ver_producto: la ficha completa por código, sin importar mayúsculas", async () => {
+  const conAntes = activos.find((p) => p.precioAntesCents !== undefined) ?? activos[0];
+  const r = await correr("ver_producto", { sku: `  ${conAntes.sku.toLowerCase()} ` });
+  assert.equal(r.json.sku, conAntes.sku);
+  assert.ok(Array.isArray(r.json.ficha));
+  assert.equal((r.json.ficha as unknown[]).length, conAntes.specsFicha.length);
+  assert.ok(String(r.json.url).endsWith(`/producto/${conAntes.slug}`));
+  assert.ok(r.precios.includes(conAntes.precioCents));
+  if (conAntes.precioAntesCents !== undefined) {
+    assert.ok(r.precios.includes(conAntes.precioAntesCents));
+  }
+});
+
+test("ver_producto: un código que no existe → error y sin precios", async () => {
+  const r = await correr("ver_producto", { sku: "NO-EXISTE" });
+  assert.ok(r.json.error);
+  assert.deepEqual(r.precios, []);
+});
+
+test("listar_marcas: exactamente las marcas con subwoofers activos, en ORDEN_MARCAS", async () => {
+  const r = await correr("listar_marcas", { categoria: "Subwoofers" });
+  const nombres = (r.json.marcas as { nombre: string }[]).map((m) => m.nombre);
+  const conSubs = new Set(
+    activos.filter((p) => perteneceACategoria(p, "Subwoofers")).map((p) => p.marca),
+  );
+  const esperadas = ordenarMarcas((await listBrands()).filter((m) => conSubs.has(m.nombre))).map(
+    (m) => m.nombre,
+  );
+  assert.ok(esperadas.length > 1);
+  assert.deepEqual(nombres, esperadas);
+  // Y el orden es el del negocio: Memphis, la primera de ORDEN_MARCAS, abre.
+  if (conSubs.has("Memphis")) assert.equal(nombres[0], "Memphis");
+  assert.equal(ORDEN_MARCAS[0], "memphis");
+  assert.deepEqual(r.precios, []);
+});
+
+test("listar_marcas: sin categoría, todas", async () => {
+  const r = await correr("listar_marcas", { categoria: null });
+  assert.equal((r.json.marcas as unknown[]).length, (await listBrands()).length);
+});
+
+test("compatibilidad_vehiculo: «corolla 2012» → grupos de bocinas", async () => {
+  const r = await correr("compatibilidad_vehiculo", { texto: "corolla 2012" });
+  const grupos = r.json.bocinas as { ubicacion: string; productos: unknown[] }[];
+  assert.ok(Array.isArray(grupos) && grupos.length > 0);
+  assert.ok(grupos.some((g) => g.productos.length > 0));
+  for (const g of grupos) assert.ok(g.productos.length <= 8);
+  assert.ok((r.json.receptores as unknown[]).length <= 8);
+  assert.ok(r.precios.length > 0);
+});
+
+test("compatibilidad_vehiculo: «mazda 3» → falta el año, con opciones", async () => {
+  const r = await correr("compatibilidad_vehiculo", { texto: "mazda 3" });
+  assert.equal(r.json.falta, "año");
+  assert.ok((r.json.opciones as unknown[]).length > 0);
+  assert.deepEqual(r.precios, []);
+});
+
+test("compatibilidad_vehiculo: la versión escrita elige el vehículo", async () => {
+  const conVersion = ctx.datosVehiculos.vehiculos.find(
+    (v) => v.version !== null && !/^\d+$/.test(v.modelo),
+  );
+  assert.ok(conVersion);
+  const base = `${conVersion.marca} ${conVersion.modelo} ${conVersion.desde}`;
+  const sinVersion = await correr("compatibilidad_vehiculo", { texto: base });
+  assert.equal(sinVersion.json.falta, "versión");
+  assert.ok((sinVersion.json.opciones as string[]).includes(conVersion.version!));
+  const conTodo = await correr("compatibilidad_vehiculo", {
+    texto: `${base} ${conVersion.version}`,
+  });
+  assert.equal(conTodo.json.falta, undefined);
+  assert.ok(Array.isArray(conTodo.json.bocinas));
+});
+
+test("compatibilidad_vehiculo: un vehículo que la guía no trae → noEstaEnLaGuia", async () => {
+  const r = await correr("compatibilidad_vehiculo", { texto: "lancha yamaha" });
+  assert.equal(r.json.noEstaEnLaGuia, true);
+});
+
+test("entradas raras no lanzan y devuelven error o vacío", async () => {
+  const largo = "subwoofer ".repeat(400);
+  const casos: [string, unknown][] = [
+    ["buscar_productos", { ...BUSQUEDA_VACIA, consulta: largo }],
+    ["buscar_productos", { ...BUSQUEDA_VACIA, consulta: "constructor __proto__" }],
+    ["buscar_productos", { ...BUSQUEDA_VACIA, consulta: "x", marca: "__proto__" }],
+    ["buscar_productos", { ...BUSQUEDA_VACIA, consulta: "x", categoria: "constructor" }],
+    ["buscar_productos", { consulta: 5 }],
+    ["buscar_productos", null],
+    ["buscar_productos", "texto"],
+    ["ver_producto", { sku: "constructor" }],
+    ["ver_producto", {}],
+    ["listar_marcas", { categoria: "__proto__" }],
+    ["compatibilidad_vehiculo", { texto: largo }],
+    ["compatibilidad_vehiculo", { texto: "constructor __proto__" }],
+    ["pasar_a_byron", { motivo: "x" }],
+    ["constructor", {}],
+    ["__proto__", {}],
+  ];
+  for (const [nombre, input] of casos) {
+    const r = await ejecutarHerramienta(nombre, input, ctx);
+    assert.equal(typeof r.resultado, "string", nombre);
+    JSON.parse(r.resultado);
+  }
+  const malo = await ejecutarHerramienta("no_existe", {}, ctx);
+  assert.ok(JSON.parse(malo.resultado).error);
+  assert.deepEqual(malo.precios, []);
+  const byron = await ejecutarHerramienta("pasar_a_byron", { motivo: "x" }, ctx);
+  assert.ok(JSON.parse(byron.resultado).error);
+});
+
+test("precios coincide con los centavos que muestra cada resultado", async () => {
+  const casos: [string, unknown][] = [
+    ["buscar_productos", { ...BUSQUEDA_VACIA, consulta: "subwoofer 12" }],
+    ["buscar_productos", { ...BUSQUEDA_VACIA, consulta: "amplificador", marca: "memphis" }],
+    ["ver_producto", { sku: activos[0].sku }],
+    ["compatibilidad_vehiculo", { texto: "corolla 2012" }],
+    ["compatibilidad_vehiculo", { texto: "civic 2010" }],
+  ];
+  const conAntes = activos.find((p) => p.precioAntesCents !== undefined);
+  if (conAntes) casos.push(["ver_producto", { sku: conAntes.sku }]);
+  for (const [nombre, input] of casos) {
+    const r = await ejecutarHerramienta(nombre, input, ctx);
+    assert.ok(r.precios.length > 0, nombre);
+    assert.deepEqual(sinRepetir(r.precios), centavosMostrados(r.resultado), nombre);
+  }
+});
+
+test("cargarContextoBot se memoriza", async () => {
+  assert.equal(await cargarContextoBot(), ctx);
+});
