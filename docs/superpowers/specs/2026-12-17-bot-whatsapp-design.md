@@ -159,6 +159,9 @@ Todas en código, sobre las funciones que ya usa la web. Devuelven datos ya form
 | `compatibilidad_vehiculo` | Con marca, modelo, año (y versión): receptores y bocinas que caben y con qué accesorio. Si falta un dato, devuelve las opciones (modelos, generaciones, versiones). Si el vehículo no está en la guía, lo dice | `lib/chat/vehiculo.ts` (lectura de marca/modelo/año), `lib/vehiculos/compatibilidad.ts`, `armarDatosVehiculos` |
 | `pasar_a_byron` | Pasa el chat a Byron con un motivo corto | estado del chat |
 
+**Marca que Sonoro no maneja** (decisión de Byron, 17 de diciembre): si el cliente pide una marca que no está en el catálogo («subwoofer Kicker»), `buscar_productos` no devuelve cero. Repite la búsqueda sin la marca, con todo lo demás que pidió (categoría, medida, uso, precio…), y lo dice en un `aviso`. El bot informa que Sonoro no ofrece esa marca y ofrece esas alternativas de las marcas que sí maneja. Antes de concluir que no se maneja, la herramienta descarta un error de escritura de una marca real («Rockfort», «Cervin Vega»): eso se toma como la marca y se avisa como «quizá quiso decir».
+
+
 - Lo agotado sale con su estado (el cliente puede preguntar), pero el bot no lo ofrece como opción. Lo bajo pedido se dice como tal.
 - Las políticas, el contacto, el horario y el proceso de instalación **no** son herramientas: van fijos en las instrucciones (son cortos y casi no cambian; así entran en el caché).
 
@@ -239,7 +242,7 @@ No se guarda nada en el registro anónimo del chat de la web (`/api/chat-log`): 
 ## Pruebas
 
 - **Unitarias (`node --test`, sin red ni modelo):** la máquina de dueños del chat (tabla de § Quién tiene el chat), la detección del pedido del carrito y del traspaso de la web (contra `buildOrderMessage` y `buildChatHandoffMessage` reales, no contra copias del texto), la verificación de la firma, el filtro de repetidos, la red de precios, el formato de horario, el enmascarado de números.
-- **Herramientas contra el catálogo real**, como `lib/chat/conversaciones.test.ts`: «subwoofer Kicker» trae solo subwoofers Kicker; «radio 1 DIN» trae todos los receptores de 1 DIN; el Corolla 2012 trae bocinas que caben; «qué marcas de subwoofers» lista las marcas correctas.
+- **Herramientas contra el catálogo real**, como `lib/chat/conversaciones.test.ts`: «subwoofer Memphis» trae solo subwoofers Memphis; «subwoofer Kicker» (marca que no se maneja) trae subwoofers de otras marcas con el aviso; «radio 1 DIN» trae todos los receptores de 1 DIN; el Corolla 2012 trae bocinas que caben; «qué marcas de subwoofers» lista las marcas correctas.
 - **El bucle con un modelo simulado** (respuestas fijas que llaman herramientas): traspaso, reintento por precio inventado y tope diario.
 - **Evaluación con Claude real** (cuesta; solo cuando se pida): un script que corre las 12 preguntas de Byron y conversaciones de varios turnos (Mazda sin caja, amplificador para equipo propio, cierre de pedido, pedir una persona, intento de sacarle un descuento) e imprime las respuestas para revisarlas a mano.
 - e2e de `/bot`: 404 sin contraseña y sin sesión no se ve ningún número.
