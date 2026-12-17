@@ -1,0 +1,104 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { recortarHistorial, type EntradaHistorial } from "./almacen.ts";
+import { crearAlmacenMemoria } from "./almacen-memoria.ts";
+import type { EstadoChat } from "./dueno.ts";
+
+const DIA = 24 * 60 * 60 * 1000;
+
+function estado(dueno: "bot" | "byron"): EstadoChat {
+  return { dueno, motivo: null, desde: 1, dia: "2026-12-17", respuestasHoy: 0, precios: [] };
+}
+
+function entrada(ts: number, texto = "x"): EntradaHistorial {
+  return { autor: "cliente", texto, ts };
+}
+
+test("recortarHistorial: 35 entradas dejan las últimas 30", () => {
+  const ahora = 1_000_000_000_000;
+  const entradas = Array.from({ length: 35 }, (_, i) => entrada(ahora - 1000 + i, `m${i}`));
+  const r = recortarHistorial(entradas, ahora);
+  assert.equal(r.length, 30);
+  assert.equal(r[0].texto, "m5");
+  assert.equal(r[29].texto, "m34");
+});
+
+test("recortarHistorial: quita lo de hace más de 30 días", () => {
+  const ahora = 1_000_000_000_000;
+  const r = recortarHistorial(
+    [entrada(ahora - 31 * DIA, "viejo"), entrada(ahora - DIA, "nuevo")],
+    ahora,
+  );
+  assert.deepEqual(
+    r.map((e) => e.texto),
+    ["nuevo"],
+  );
+});
+
+test("marcarVisto: true la primera vez, false la segunda", async () => {
+  const a = crearAlmacenMemoria();
+  assert.equal(await a.marcarVisto("wamid.1"), true);
+  assert.equal(await a.marcarVisto("wamid.1"), false);
+  assert.equal(await a.marcarVisto("wamid.2"), true);
+});
+
+test("candado: el segundo falla hasta soltarlo", async () => {
+  const a = crearAlmacenMemoria();
+  assert.equal(await a.tomarCandado("502", 5000), true);
+  assert.equal(await a.tomarCandado("502", 5000), false);
+  assert.equal(await a.tomarCandado("503", 5000), true);
+  await a.soltarCandado("502");
+  assert.equal(await a.tomarCandado("502", 5000), true);
+});
+
+test("guardarChat: byron entra a chatsConByron y bot lo saca", async () => {
+  const a = crearAlmacenMemoria();
+  await a.guardarHistorial("502", [entrada(Date.now(), "hola"), entrada(Date.now(), "último")]);
+  await a.guardarChat("502", estado("byron"));
+  await a.guardarChat("503", estado("bot"));
+  let lista = await a.chatsConByron();
+  assert.equal(lista.length, 1);
+  assert.equal(lista[0].numero, "502");
+  assert.equal(lista[0].ultimo?.texto, "último");
+  await a.guardarChat("502", estado("bot"));
+  lista = await a.chatsConByron();
+  assert.equal(lista.length, 0);
+});
+
+test("chatsConByron: sin historial el último es null", async () => {
+  const a = crearAlmacenMemoria();
+  await a.guardarChat("502", estado("byron"));
+  const lista = await a.chatsConByron();
+  assert.equal(lista[0].ultimo, null);
+});
+
+test("leerChat devuelve null si no existe y lo guardado si existe", async () => {
+  const a = crearAlmacenMemoria();
+  assert.equal(await a.leerChat("502"), null);
+  await a.guardarChat("502", estado("bot"));
+  assert.deepEqual(await a.leerChat("502"), estado("bot"));
+});
+
+test("guardarHistorial recorta", async () => {
+  const a = crearAlmacenMemoria();
+  const ahora = Date.now();
+  await a.guardarHistorial(
+    "502",
+    Array.from({ length: 35 }, (_, i) => entrada(ahora, `m${i}`)),
+  );
+  assert.equal((await a.leerHistorial("502")).length, 30);
+  assert.deepEqual(await a.leerHistorial("999"), []);
+});
+
+test("pausa y config", async () => {
+  const a = crearAlmacenMemoria();
+  assert.equal(await a.leerPausa(), false);
+  await a.ponerPausa(true);
+  assert.equal(await a.leerPausa(), true);
+  await a.ponerPausa(false);
+  assert.equal(await a.leerPausa(), false);
+  assert.equal(await a.leerConfig(), null);
+  await a.guardarConfig({ modelo: "claude-haiku-5-5", esfuerzo: "medium" });
+  assert.deepEqual(await a.leerConfig(), { modelo: "claude-haiku-5-5", esfuerzo: "medium" });
+});
