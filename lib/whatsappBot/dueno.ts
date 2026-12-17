@@ -31,7 +31,7 @@ export function diaGuatemala(ahora: Date): string {
   return FORMATO_DIA.format(ahora);
 }
 
-const MOTIVO_NO_TEXTO: Record<string, string> = {
+const MOTIVO_NO_TEXTO: Record<Extract<EventoWhatsApp, { tipo: "no_texto" }>["clase"], string> = {
   audio: "Mandó un audio",
   imagen: "Mandó una foto",
   video: "Mandó un video",
@@ -90,7 +90,7 @@ export function aplicarEvento(
     return { estado: pasarAByron(actual, "Byron escribió en el chat", ahora), accion: "nada" };
   }
   if (evento.tipo === "no_texto") {
-    const motivo = MOTIVO_NO_TEXTO[evento.clase] ?? MOTIVO_NO_TEXTO.otro;
+    const motivo = MOTIVO_NO_TEXTO[evento.clase];
     return { estado: pasarAByron(actual, motivo, ahora), accion: "nada" };
   }
 

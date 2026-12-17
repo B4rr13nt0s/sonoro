@@ -149,3 +149,34 @@ test("no muta el estado de entrada", () => {
   contarRespuesta(e, AHORA);
   assert.deepEqual(e, copia);
 });
+
+test("con 49 respuestas del día todavía contesta (la 50 se permite)", () => {
+  const r = aplicarEvento(estado({ respuestasHoy: TOPE_DIARIO - 1 }), texto("hola"), AHORA);
+  assert.equal(r.estado.dueno, "bot");
+  assert.equal(r.accion, "contestar");
+});
+
+test("el pedido del carrito gana al tope diario", () => {
+  const msg = buildOrderMessage({ items: [item], ref: "SNR-A7K2M" });
+  const r = aplicarEvento(estado({ respuestasHoy: TOPE_DIARIO }), texto(msg), AHORA);
+  assert.equal(r.estado.motivo, "Pedido del carrito SNR-A7K2M");
+  assert.equal(r.accion, "traspasar");
+});
+
+test("pedido del carrito sin línea Ref: motivo sin referencia", () => {
+  const r = aplicarEvento(estado(), texto("Hola Sonoro, quiero pedir:\n\n1x algo"), AHORA);
+  assert.equal(r.estado.dueno, "byron");
+  assert.equal(r.estado.motivo, "Pedido del carrito");
+  assert.equal(r.accion, "traspasar");
+});
+
+test("chat de byron con día viejo: reinicia el conteo y sigue con byron", () => {
+  const e = estado({ dueno: "byron", motivo: "x", dia: "2026-12-16", respuestasHoy: 40 });
+  for (const ev of [texto("hola"), eco, noTexto("audio")]) {
+    const r = aplicarEvento(e, ev, AHORA);
+    assert.equal(r.estado.dueno, "byron");
+    assert.equal(r.estado.respuestasHoy, 0);
+    assert.equal(r.estado.dia, HOY);
+    assert.equal(r.accion, "nada");
+  }
+});
