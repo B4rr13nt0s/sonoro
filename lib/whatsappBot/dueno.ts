@@ -1,0 +1,109 @@
+// Quién tiene cada chat: el bot o Byron. Funciones puras, sin I/O: quien las
+// llama guarda el estado y ejecuta la acción (spec § Quién tiene el chat).
+
+import { esPedidoDelCarrito } from "./textos.ts";
+import type { EventoWhatsApp } from "./webhook.ts";
+
+export const TOPE_DIARIO = 50;
+
+export interface EstadoChat {
+  dueno: "bot" | "byron";
+  motivo: string | null;
+  /** Milisegundos desde la época en que el chat tomó su dueño actual. */
+  desde: number;
+  /** Día de Guatemala (YYYY-MM-DD) al que se refiere `respuestasHoy`. */
+  dia: string;
+  respuestasHoy: number;
+  precios: number[];
+}
+
+export type Accion = "contestar" | "traspasar" | "nada";
+
+const FORMATO_DIA = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Guatemala",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Día calendario en Guatemala, `YYYY-MM-DD`. */
+export function diaGuatemala(ahora: Date): string {
+  return FORMATO_DIA.format(ahora);
+}
+
+const MOTIVO_NO_TEXTO: Record<string, string> = {
+  audio: "Mandó un audio",
+  imagen: "Mandó una foto",
+  video: "Mandó un video",
+  documento: "Mandó un documento",
+  ubicacion: "Mandó una ubicación",
+  sticker: "Mandó un sticker",
+  otro: "Mandó un mensaje que no es texto",
+};
+
+function nuevo(ahora: Date): EstadoChat {
+  return {
+    dueno: "bot",
+    motivo: null,
+    desde: ahora.getTime(),
+    dia: diaGuatemala(ahora),
+    respuestasHoy: 0,
+    precios: [],
+  };
+}
+
+/** Copia del estado con el conteo del día reiniciado si el día cambió. */
+function alDia(estado: EstadoChat, ahora: Date): EstadoChat {
+  const dia = diaGuatemala(ahora);
+  return dia === estado.dia
+    ? { ...estado, precios: [...estado.precios] }
+    : { ...estado, precios: [...estado.precios], dia, respuestasHoy: 0 };
+}
+
+export function pasarAByron(estado: EstadoChat, motivo: string, ahora: Date): EstadoChat {
+  return { ...alDia(estado, ahora), dueno: "byron", motivo, desde: ahora.getTime() };
+}
+
+export function contarRespuesta(estado: EstadoChat, ahora: Date): EstadoChat {
+  const e = alDia(estado, ahora);
+  return { ...e, respuestasHoy: e.respuestasHoy + 1 };
+}
+
+export function aplicarEvento(
+  estado: EstadoChat | null,
+  evento: EventoWhatsApp | { tipo: "devolver" },
+  ahora: Date,
+): { estado: EstadoChat; accion: Accion } {
+  const actual = alDia(estado ?? nuevo(ahora), ahora);
+
+  if (evento.tipo === "devolver") {
+    return {
+      estado: { ...actual, dueno: "bot", motivo: null, desde: ahora.getTime() },
+      accion: "nada",
+    };
+  }
+
+  // Con Byron, nada cambia: no hay retorno automático.
+  if (actual.dueno === "byron") return { estado: actual, accion: "nada" };
+
+  if (evento.tipo === "eco") {
+    return { estado: pasarAByron(actual, "Byron escribió en el chat", ahora), accion: "nada" };
+  }
+  if (evento.tipo === "no_texto") {
+    const motivo = MOTIVO_NO_TEXTO[evento.clase] ?? MOTIVO_NO_TEXTO.otro;
+    return { estado: pasarAByron(actual, motivo, ahora), accion: "nada" };
+  }
+
+  const pedido = esPedidoDelCarrito(evento.texto);
+  if (pedido) {
+    const motivo = pedido.ref ? `Pedido del carrito ${pedido.ref}` : "Pedido del carrito";
+    return { estado: pasarAByron(actual, motivo, ahora), accion: "traspasar" };
+  }
+  if (actual.respuestasHoy >= TOPE_DIARIO) {
+    return {
+      estado: pasarAByron(actual, `Llegó al tope de ${TOPE_DIARIO} respuestas del día`, ahora),
+      accion: "traspasar",
+    };
+  }
+  return { estado: actual, accion: "contestar" };
+}
