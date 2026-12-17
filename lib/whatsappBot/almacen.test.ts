@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { recortarHistorial, type EntradaHistorial } from "./almacen.ts";
-import { crearAlmacenMemoria } from "./almacen-memoria.ts";
+import { crearAlmacenMemoria, type CandadosMemoria } from "./almacen-memoria.ts";
 import type { EstadoChat } from "./dueno.ts";
 
 const DIA = 24 * 60 * 60 * 1000;
@@ -101,4 +101,25 @@ test("pausa y config", async () => {
   assert.equal(await a.leerConfig(), null);
   await a.guardarConfig({ modelo: "claude-haiku-5-5", esfuerzo: "medium" });
   assert.deepEqual(await a.leerConfig(), { modelo: "claude-haiku-5-5", esfuerzo: "medium" });
+});
+
+test("candado en memoria: vence con ms y el primer dueño no suelta el del segundo", async () => {
+  const compartidos: CandadosMemoria = new Map();
+  const turno1 = crearAlmacenMemoria(compartidos);
+  const turno2 = crearAlmacenMemoria(compartidos);
+  assert.equal(await turno1.tomarCandado("502", 20), true);
+  await new Promise((r) => setTimeout(r, 40));
+  // Ya venció: otro turno lo toma.
+  assert.equal(await turno2.tomarCandado("502", 5000), true);
+  // El primer turno termina tarde: no debe soltar el candado del segundo.
+  await turno1.soltarCandado("502");
+  assert.equal(await turno1.tomarCandado("502", 5000), false);
+  await turno2.soltarCandado("502");
+  assert.equal(await turno1.tomarCandado("502", 5000), true);
+});
+
+test("leerConfig con un valor inválido devuelve null", async () => {
+  const a = crearAlmacenMemoria();
+  await a.guardarConfig({ modelo: "no-existe", esfuerzo: "low" } as never);
+  assert.equal(await a.leerConfig(), null);
 });

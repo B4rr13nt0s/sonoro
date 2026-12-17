@@ -1,5 +1,7 @@
 // Almacén en memoria para pruebas: misma semántica que Upstash, sin
-// vencimientos salvo `marcarVisto` (que es un conjunto).
+// vencimientos salvo el del candado (`ms`). `marcarVisto` es un conjunto sin vida.
+
+import { randomUUID } from "node:crypto";
 
 import {
   recortarHistorial,
@@ -10,9 +12,17 @@ import {
 import { configValida, type ConfigBot } from "./config.ts";
 import type { EstadoChat } from "./dueno.ts";
 
-export function crearAlmacenMemoria(): Almacen {
+export type CandadosMemoria = Map<string, { token: string; vence: number }>;
+
+/**
+ * `candados` se puede compartir entre dos almacenes para simular dos turnos
+ * (dos instancias) que pelean por el mismo candado: cada instancia recuerda
+ * su propio token, como en Upstash.
+ */
+export function crearAlmacenMemoria(candados: CandadosMemoria = new Map()): Almacen {
   const vistos = new Set<string>();
-  const candados = new Set<string>();
+  // Token de este almacén por número: mismo contrato que el candado de Upstash.
+  const mios = new Map<string, string>();
   const chats = new Map<string, EstadoChat>();
   const historiales = new Map<string, EntradaHistorial[]>();
   const conByron = new Set<string>();
@@ -25,13 +35,19 @@ export function crearAlmacenMemoria(): Almacen {
       vistos.add(id);
       return true;
     },
-    async tomarCandado(numero) {
-      if (candados.has(numero)) return false;
-      candados.add(numero);
+    async tomarCandado(numero, ms) {
+      const actual = candados.get(numero);
+      if (actual && actual.vence > Date.now()) return false;
+      const token = randomUUID();
+      candados.set(numero, { token, vence: Date.now() + ms });
+      mios.set(numero, token);
       return true;
     },
     async soltarCandado(numero) {
-      candados.delete(numero);
+      const token = mios.get(numero);
+      mios.delete(numero);
+      // Solo suelta si el candado sigue siendo el que este turno tomó.
+      if (token && candados.get(numero)?.token === token) candados.delete(numero);
     },
     async leerChat(numero) {
       const c = chats.get(numero);

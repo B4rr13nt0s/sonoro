@@ -2,6 +2,8 @@
 // global y configuración. El resto del bot solo habla con `Almacen`; esta
 // versión guarda en Upstash Redis y `almacen-memoria.ts` sirve para pruebas.
 
+import { randomUUID } from "node:crypto";
+
 import { Redis } from "@upstash/redis";
 
 import { configValida, type ConfigBot } from "./config.ts";
@@ -100,52 +102,81 @@ export function crearAlmacenUpstash(): Almacen {
       "Falta la conexión a Upstash Redis: defina KV_REST_API_URL y KV_REST_API_TOKEN (o UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN).",
     );
   }
-  const redis = new Redis({ url, token });
+  // Sin deserialización automática: con ella, un miembro de set de solo dígitos
+  // ("50252955555") volvería como número y no como texto. Todo valor se
+  // serializa y se lee a mano, y la forma se valida al leer.
+  const redis = new Redis({ url, token, automaticDeserialization: false });
+
+  const leerJson = async (clave: string): Promise<unknown> => {
+    const crudo: unknown = await redis.get(clave);
+    if (typeof crudo !== "string") return null;
+    try {
+      return JSON.parse(crudo);
+    } catch {
+      return null;
+    }
+  };
+
+  // Este turno es dueño de su candado solo mientras el valor guardado sea su token.
+  const tokens = new Map<string, string>();
+  const SOLTAR =
+    'if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end';
 
   return {
     async marcarVisto(id) {
-      const r = await redis.set(kVisto(id), 1, { nx: true, ex: VIDA_VISTO_S });
+      const r = await redis.set(kVisto(id), "1", { nx: true, ex: VIDA_VISTO_S });
       return r === "OK";
     },
     async tomarCandado(numero, ms) {
-      const r = await redis.set(kCandado(numero), 1, { nx: true, px: ms });
-      return r === "OK";
+      const token = randomUUID();
+      const r = await redis.set(kCandado(numero), token, { nx: true, px: ms });
+      if (r !== "OK") return false;
+      tokens.set(numero, token);
+      return true;
     },
     async soltarCandado(numero) {
-      await redis.del(kCandado(numero));
+      const token = tokens.get(numero);
+      tokens.delete(numero);
+      if (!token) return;
+      // Compara y borra de una vez: si el candado venció y otro turno tomó uno
+      // nuevo, no se toca.
+      await redis.eval(SOLTAR, [kCandado(numero)], [token]);
     },
     async leerChat(numero) {
-      return estadoChatValido(await redis.get(kChat(numero)));
+      return estadoChatValido(await leerJson(kChat(numero)));
     },
     async guardarChat(numero, estado) {
-      await redis.set(kChat(numero), estado, { ex: VIDA_CHAT_S });
-      if (estado.dueno === "byron") await redis.sadd(K_BYRON, numero);
-      else await redis.srem(K_BYRON, numero);
+      // Una transacción: el estado y el índice de Byron no pueden quedar a medias.
+      const tx = redis.multi();
+      tx.set(kChat(numero), JSON.stringify(estado), { ex: VIDA_CHAT_S });
+      if (estado.dueno === "byron") tx.sadd(K_BYRON, numero);
+      else tx.srem(K_BYRON, numero);
+      await tx.exec();
     },
     async leerHistorial(numero) {
-      return historialValido(await redis.get(kHist(numero)));
+      return historialValido(await leerJson(kHist(numero)));
     },
     async guardarHistorial(numero, entradas) {
-      await redis.set(kHist(numero), recortarHistorial(entradas, Date.now()), { ex: VIDA_HIST_S });
+      const recortado = recortarHistorial(entradas, Date.now());
+      await redis.set(kHist(numero), JSON.stringify(recortado), { ex: VIDA_HIST_S });
     },
     async chatsConByron() {
-      const numeros = await redis.smembers(K_BYRON);
+      const numeros = (await redis.smembers(K_BYRON)).map(String);
       const salida: ChatConByron[] = [];
       for (const numero of numeros) {
-        const estado = estadoChatValido(await redis.get(kChat(numero)));
+        const estado = estadoChatValido(await leerJson(kChat(numero)));
         if (!estado || estado.dueno !== "byron") {
           // El chat venció o ya no es de Byron: se limpia el índice.
           await redis.srem(K_BYRON, numero);
           continue;
         }
-        const hist = historialValido(await redis.get(kHist(numero)));
+        const hist = historialValido(await leerJson(kHist(numero)));
         salida.push({ numero, estado, ultimo: hist.length ? hist[hist.length - 1] : null });
       }
       return salida;
     },
     async leerPausa() {
-      const v: unknown = await redis.get(K_PAUSA);
-      return v === true || v === "1" || v === 1;
+      return (await redis.get(K_PAUSA)) === "1";
     },
     async ponerPausa(valor) {
       // Sin vencimiento. Se guarda como "1"; apagada se borra la clave.
@@ -153,10 +184,10 @@ export function crearAlmacenUpstash(): Almacen {
       else await redis.del(K_PAUSA);
     },
     async leerConfig() {
-      return configValida(await redis.get(K_CONFIG));
+      return configValida(await leerJson(K_CONFIG));
     },
     async guardarConfig(config) {
-      await redis.set(K_CONFIG, config);
+      await redis.set(K_CONFIG, JSON.stringify(config));
     },
   };
 }
