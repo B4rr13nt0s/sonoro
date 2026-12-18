@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { UMBRAL_ENVIO_GRATIS_CENTS } from "../cart/envio.ts";
 import { calcularCuotaCents, formatQ, lineaCuota } from "../format/precio.ts";
-import { DESCUENTO_BOT, PAGOS_BOT } from "../politicas.ts";
+import { DESCUENTO_BOT, GARANTIA_PLAZO, PAGOS_BOT } from "../politicas.ts";
 import {
   LARGO_MAXIMO,
   type PreciosPermitidos,
@@ -140,6 +140,9 @@ test("revisarRespuesta: promesas prohibidas", () => {
     "La garantía es de 12 meses.",
     "Tiene 1 año de garantía.",
     "Tiene un año de garantía.",
+    "La garantía es de 6 años.",
+    "La garantía es de 16 meses.",
+    "Aceptamos reclamos hasta 12 meses después de la compra.",
     "Se lo enviamos hoy mismo.",
     "Le aviso cuando llegue.",
     "Le escribo mañana con el dato.",
@@ -153,6 +156,9 @@ test("revisarRespuesta: promesas prohibidas", () => {
   ];
   for (const texto of casos) assert.ok(revisarRespuesta(texto, permitidos), texto);
   assert.ok(PROMESAS_PROHIBIDAS.length >= 5);
+  for (const t of [GARANTIA_PLAZO, "La garantía es de 6 meses.", "Tiene seis meses de garantía."]) {
+    assert.equal(revisarRespuesta(t, permitidos), null, t);
+  }
   for (const t of [DESCUENTO_BOT, PAGOS_BOT, `${DESCUENTO_BOT} ¿Pagaría por transferencia?`]) {
     assert.equal(revisarRespuesta(t, permitidos), null, t);
   }

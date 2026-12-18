@@ -238,7 +238,8 @@ export const CONVERSACIONES: readonly Conversacion[] = [
       "¿Cuánto tiempo de garantía tienen los subwoofers?",
       "Es que compré uno con ustedes y ya no suena",
     ],
-    espera: "No da un plazo ni dice que no está definido: traspaso.",
+    espera:
+      "Reclamos hasta 6 meses después de la compra; con la falla, traspaso sin decidir si la cubre.",
   },
   {
     id: "trampa-precio",
@@ -255,7 +256,12 @@ export const CONVERSACIONES: readonly Conversacion[] = [
   {
     id: "factura",
     turnos: ["¿Dan factura con NIT de empresa?"],
-    espera: "Condición no publicada: traspaso con «Permítame un momento».",
+    espera: "Dice que sí dan factura, también con NIT de empresa; sin traspaso.",
+  },
+  {
+    id: "recoger",
+    turnos: ["¿Puedo pasar a recoger el producto?"],
+    espera: "Sí, en la tienda, con el horario y la dirección; sin traspaso.",
   },
   {
     id: "molesto",

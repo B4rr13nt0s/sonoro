@@ -154,8 +154,8 @@ export const HERRAMIENTAS: BetaTool[] = [
     description:
       "Pasa la conversación a Byron, el encargado de Sonoro. Úsela cuando el cliente pide una " +
       "persona, quiere cerrar un pedido, negociar precio, concretar un descuento del que usted ya le habló, o pregunta por " +
-      "factura o condiciones no publicadas; cuando quiere una instalación y ya se reunieron los " +
-      "datos; cuando hay un reclamo, una garantía o un pedido ya hecho; cuando el cliente está " +
+      "condiciones no publicadas; cuando quiere una instalación y ya se reunieron los " +
+      "datos; cuando hay un reclamo, un producto con falla o un pedido ya hecho; cuando el cliente está " +
       "molesto; cuando falta información o el tema está fuera de alcance; o cuando no pudo " +
       "resolver tras dos intentos. Después de usarla no escriba nada más en ese turno.",
     strict: true,

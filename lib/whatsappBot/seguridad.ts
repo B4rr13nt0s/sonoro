@@ -42,15 +42,19 @@ export function preciosEnTexto(texto: string): number[] {
 }
 
 const NUMERO_O_PALABRA = String.raw`(?:\d+|un|una|uno|dos|tres|cuatro|cinco|seis|doce|dieciocho|veinticuatro|treinta y seis)`;
-const PLAZO = String.raw`${NUMERO_O_PALABRA}\s+(?:mes|meses|año|años|anos)`;
+// «6 meses» es el único plazo de garantía confirmado (GARANTIA_PLAZO).
+const PLAZO = String.raw`(?!(?:6|seis)\s+meses(?![\p{L}]))${NUMERO_O_PALABRA}\s+(?:mes|meses|año|años|anos)`;
 
 /**
- * Lo que el bot no puede prometer: un plazo de garantía (no está definido,
- * CLAUDE.md § Decisiones abiertas), tiempos que nadie confirmó. Los descuentos,
+ * Lo que el bot no puede prometer: un plazo de garantía o de reclamo que no
+ * sea el confirmado, tiempos que nadie confirmó. Los descuentos,
  * aparte: `descuentoIndebido`.
  */
 export const PROMESAS_PROHIBIDAS: RegExp[] = [
-  new RegExp(String.raw`garant[ií]a[^.\n]{0,60}?(?<![\p{L}\p{N}])${PLAZO}(?![\p{L}])`, "iu"),
+  new RegExp(
+    String.raw`(?:garant[ií]a|reclamos?)[^.\n]{0,60}?(?<![\p{L}\p{N}])${PLAZO}(?![\p{L}])`,
+    "iu",
+  ),
   new RegExp(String.raw`(?<![\p{L}\p{N}])${PLAZO}\s+de\s+garant[ií]a`, "iu"),
   /(?<![\p{L}])hoy\s+mismo(?![\p{L}])/iu,
   /(?<![\p{L}])(?:le|te|les)\s+avis(?:o|amos|ar[ée]|aremos)(?![\p{L}])/iu,
@@ -168,7 +172,7 @@ export function revisarRespuesta(texto: string, permitidos: PreciosPermitidos): 
   if (promesas.length > 0) {
     problemas.push(
       `El mensaje promete algo que Sonoro no definió (${promesas.join(", ")}): ` +
-        "no dé plazos de garantía ni tiempos; si el cliente los pide, páselo a Byron.",
+        "el único plazo de garantía es de 6 meses para reclamar, y no prometa tiempos.",
     );
   }
 

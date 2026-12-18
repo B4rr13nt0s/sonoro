@@ -10,10 +10,14 @@ import {
   comoPedirBot,
   DESCUENTO_BOT,
   ENVIOS,
+  FACTURA_BOT,
   GARANTIA_ALCANCE,
   GARANTIA_ANULA,
+  GARANTIA_PLAZO,
+  GARANTIA_TERCEROS,
   INSTALACION_PROCESO,
   PAGOS_BOT,
+  RECOGER_BOT,
 } from "../politicas.ts";
 import { responderTurno, type ClienteClaude, type PreciosDelChat } from "./agente.ts";
 import type { EntradaHistorial } from "./almacen.ts";
@@ -492,6 +496,10 @@ test("instruccionesBot: determinista, de usted, con las políticas palabra por p
     DESCUENTO_BOT,
     GARANTIA_ALCANCE,
     GARANTIA_ANULA,
+    GARANTIA_PLAZO,
+    GARANTIA_TERCEROS,
+    RECOGER_BOT,
+    FACTURA_BOT,
     comoPedirBot(NEGOCIO.sitio),
   ]) {
     assert.ok(a.includes(t), t);
@@ -506,7 +514,6 @@ test("instruccionesBot: determinista, de usted, con las políticas palabra por p
   assert.match(a, /pasar_a_byron/);
   // El texto de tú del sitio no entra: el bot trata de usted.
   assert.equal(a.includes(COMO_PEDIR), false);
-  assert.ok(a.includes("https://sonoro.gt/carrito"));
 });
 
 test("instruccionesBot: pedir que se borren los datos pasa a su superior", () => {
@@ -610,9 +617,8 @@ test("instruccionesBot: la nota de la hora, el tope de sumas y «mi superior»",
   assert.match(a, /\[Sistema de Sonoro\]/);
 });
 
-test("comoPedirBot: de usted, con el carrito del sitio", () => {
+test("comoPedirBot: primero por el chat, y el sitio como otra opción", () => {
   const t = comoPedirBot("https://sonoro.gt/");
-  assert.ok(t.includes("https://sonoro.gt/carrito"));
-  assert.ok(t.includes("«Pedir por WhatsApp»"));
-  assert.doesNotMatch(t, /\b(agregas|revisas|presionas)\b/i);
+  assert.ok(t.indexOf("en esta misma conversación") < t.indexOf("nuestro sitio web"));
+  assert.ok(t.endsWith("https://sonoro.gt/"));
 });

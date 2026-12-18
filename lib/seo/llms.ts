@@ -77,7 +77,7 @@ export function buildLlmsTxt({
       "/legal/terminos",
       "cómo funciona un pedido, precios, envíos y garantías.",
     ),
-    enlace("Garantías", "/legal/garantias", "alcance y exclusiones de la garantía."),
+    enlace("Garantías", "/legal/garantias", "alcance, plazo y exclusiones de la garantía."),
     enlace("Aviso de privacidad", "/legal/privacidad", "qué información se recopila."),
     "",
     "## Optional",
