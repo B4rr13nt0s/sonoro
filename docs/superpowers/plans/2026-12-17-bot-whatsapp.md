@@ -335,6 +335,7 @@ Comportamiento de `procesarEvento`, en orden:
   - `respuestaVerificacion(url: URL, entorno: EntornoBot | null): Response` — `hub.mode === "subscribe"` y `hub.verify_token` igual → 200 con `hub.challenge` en texto; si no, 403
   - `export async function GET(req: Request)`; `export async function POST(req: Request)` — lee el cuerpo crudo, sin entorno o `habilitado` falso → 200 vacío; firma inválida → 401; si no, 200 inmediato y `after(() => Promise.all(eventos.map(e => procesarEvento(e, deps))))`, con `procesarEvento` de cada evento en `try/catch` y `console.error`
   - `export const maxDuration = 60`; la ruta es dinámica (no `force-static`)
+  - **Nota (construido distinto):** los eventos de un POST van EN ORDEN, uno tras otro (no `Promise.all`), cada uno con su almacén, y `maxDuration` es 300 = `CANDADO_MS`, con las llamadas a Claude acotadas al plazo de la invocación. Ver `lib/whatsappBot/ruta.ts` y CLAUDE.md § Bot de WhatsApp.
 
 - [ ] **Step 1: Pruebas que fallan** de `respuestaVerificacion`: token correcto → 200 con el desafío; token incorrecto o sin entorno → 403.
 - [ ] **Step 2: Correr** → FAIL.
