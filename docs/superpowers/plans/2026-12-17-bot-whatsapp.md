@@ -17,7 +17,7 @@
 - Precios solo con `formatQ` (`lib/format/precio.ts`), cuota con `lineaCuota`/`calcularCuotaCents`. Ningún formateo en línea.
 - Ningún archivo lee `data/catalog.json` directo: todo por `lib/catalog/`, `lib/busqueda/`, `lib/vehiculos/`.
 - Trato **de usted**. Frase de traspaso, palabra por palabra: «Lo traslado con mi superior para que continúe con usted por aquí. Le contestará en cuanto pueda.»
-- Modelos permitidos: `claude-sonnet-5-5` (por defecto) y `claude-haiku-5-5`. Esfuerzos: `low` (por defecto), `medium`, `high`. Sonnet con `betas: ["server-side-fallback-2026-07-01"]` y `fallbacks: "default"`; Haiku sin fallbacks. Sin parámetro `thinking` (adaptativo por defecto) y sin `temperature`. Seguir la skill `claude-api` (TypeScript) para la forma exacta del SDK.
+- Modelos permitidos: `claude-sonnet-5-5` (por defecto) y `claude-haiku-5-5`. Esfuerzos: `low` (por defecto), `medium`, `high`. Sin `fallbacks` en ningún modelo (decisión del 17 de diciembre: el respaldo de Sonnet 5.5 es Sonnet 5, que no acepta mensajes `system` a mitad de la conversación; un rechazo pasa el chat a Byron). Sin parámetro `thinking` (adaptativo por defecto) y sin `temperature`. Seguir la skill `claude-api` (TypeScript) para la forma exacta del SDK.
 - Tope: **50** respuestas del bot por número por día (día de `America/Guatemala`). Historial: últimos **30** mensajes y nada de más de **30 días**. Repetidos: 1 día.
 - El número de WhatsApp y todo secreto van en variables de entorno, nunca en código.
 - El bot nunca inicia una conversación: solo se envía un mensaje como respuesta a un mensaje del cliente recibido en ese mismo procesamiento.
@@ -260,13 +260,13 @@ test("la frase de traspaso no cambia", () => {
 
 Comportamiento de `responderTurno` (bucle manual, `client.beta.messages.create`):
 - `system`: `instruccionesBot(negocio)` con `cache_control: { type: "ephemeral" }`; `tools`: `HERRAMIENTAS` (orden fijo). El historial se convierte en mensajes `user` (cliente; lo escrito por Byron va como `user` con el prefijo `[Escrito por Byron desde la app]`) y `assistant` (bot), juntando consecutivos del mismo rol. La hora actual va en un mensaje `system` a mitad de la conversación, después del último `user`.
-- `output_config: { effort: config.esfuerzo }`, `max_tokens: 4000`; Sonnet con `betas: ["server-side-fallback-2026-07-01"]` y `fallbacks: "default"`; Haiku sin ellos.
+- `output_config: { effort: config.esfuerzo }`, `max_tokens: 4000`; sin `betas` de respaldo ni `fallbacks`.
 - Hasta 5 rondas de herramientas; todos los `tool_result` de una ronda en un solo mensaje. `pasar_a_byron` → devuelve `{ tipo: "traspaso", motivo }` sin más llamadas.
 - `stop_reason === "refusal"`, error del SDK o más de 5 rondas → `traspaso_silencioso` con motivo `"El bot no pudo responder"`.
 - Texto final → `revisarRespuesta(texto, permitidos)` con `permitidos` = `preciosPrevios` ∪ precios de las herramientas de este turno. Si falla: un solo reintento, que descarta la respuesta y repite la llamada con un mensaje `system` final con la corrección. Si vuelve a fallar → `traspaso_silencioso` con motivo `"Respuesta descartada por la revisión"`.
 
 - [ ] **Step 1: Pruebas con un cliente falso** (`agente.test.ts`; el falso devuelve respuestas guionadas y guarda las peticiones):
-  - texto directo → `{ tipo: "texto" }` y la petición lleva `model`, `output_config.effort` de la config; con Sonnet lleva `fallbacks: "default"`, con Haiku no.
+  - texto directo → `{ tipo: "texto" }` y la petición lleva `model`, `output_config.effort` de la config; ninguna lleva `fallbacks`.
   - `tool_use buscar_productos` y luego texto con un precio que esa herramienta devolvió → `texto` y `precios` lo incluye.
   - texto con un precio inventado y luego uno corregido → `texto`, dos peticiones, la segunda termina con un mensaje `system` que nombra el precio.
   - dos veces precio inventado → `traspaso_silencioso`.
