@@ -210,6 +210,8 @@ export interface Ejecucion {
   resultado: string;
   precios: number[];
   preciosProducto: number[];
+  /** Solo en los `{ error }`: el agente lo manda como `is_error` en el tool_result. */
+  esError?: true;
 }
 
 /** Lo que una herramienta arma: el objeto que verá el modelo y los centavos que muestra. */
@@ -248,7 +250,12 @@ class Salida {
 }
 
 function error(mensaje: string): Ejecucion {
-  return { resultado: JSON.stringify({ error: mensaje }), precios: [], preciosProducto: [] };
+  return {
+    resultado: JSON.stringify({ error: mensaje }),
+    precios: [],
+    preciosProducto: [],
+    esError: true,
+  };
 }
 
 const DISPONIBILIDAD: Record<Disponibilidad, string> = {

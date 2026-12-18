@@ -328,6 +328,9 @@ test("ver_producto: un código que no existe → error y sin precios", async () 
   const r = await correr("ver_producto", { sku: "NO-EXISTE" });
   assert.ok(r.json.error);
   assert.deepEqual(r.precios, []);
+  assert.equal(r.esError, true);
+  const bien = await correr("listar_marcas", { categoria: null });
+  assert.equal(bien.esError, undefined);
 });
 
 test("listar_marcas: exactamente las marcas con subwoofers activos, en ORDEN_MARCAS", async () => {

@@ -53,5 +53,15 @@ export const GARANTIA_ANULA =
 export const COMO_PEDIR =
   "Agregas productos al carrito, revisas el resumen en /carrito y presionas «Pedir por WhatsApp». Eso abre una conversación de WhatsApp con el pedido ya redactado — el pedido se confirma en esa conversación con Sonoro, no al presionar el botón.";
 
+/**
+ * `COMO_PEDIR` de usted, para el bot de WhatsApp, con el enlace completo del
+ * carrito y la segunda vía (seguir en el chat). Borrador: la redacción final
+ * la aprueba Byron. `sitio` es la URL base del sitio (`absoluteUrl("/")`).
+ */
+export function comoPedirBot(sitio: string): string {
+  const carrito = new URL("/carrito", sitio).toString();
+  return `Hay dos formas de hacer su pedido. Una: agregue los productos al carrito en ${sitio}, revise el resumen en ${carrito} y presione «Pedir por WhatsApp»; eso abre esta conversación con el pedido ya redactado, y el pedido se confirma aquí con Sonoro, no al presionar el botón. Otra: seguir por aquí, y cuando quiera cerrar el pedido lo traslado con mi superior.`;
+}
+
 /** CLAUDE.md regla 3. */
 export const SIN_PAGO_EN_LINEA = "No hay pago en línea.";
