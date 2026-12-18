@@ -471,6 +471,14 @@ test("instruccionesBot: determinista, de usted, con las políticas palabra por p
   assert.ok(a.includes("https://sonoro.gt/carrito"));
 });
 
+test("instruccionesBot: pedir que se borren los datos pasa a su superior", () => {
+  // /legal/privacidad dice que el borrado se pide en el mismo chat: tiene que
+  // estar en la lista de «Pasar a su superior», no en otra sección.
+  const a = instruccionesBot(NEGOCIO);
+  const lista = a.slice(a.indexOf("# Pasar a su superior"), a.indexOf("# Fuera de tema"));
+  assert.match(lista, /pide que se borren su número o sus mensajes/);
+});
+
 test("instruccionesBot sin datos del negocio: dice que no los tiene", () => {
   const sin = instruccionesBot({
     horario: null,

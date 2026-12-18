@@ -1,5 +1,7 @@
-// Almacén en memoria para pruebas: misma semántica que Upstash, sin
-// vencimientos salvo el del candado (`ms`). `marcarVisto` es un conjunto sin vida.
+// Almacén en memoria para pruebas: misma semántica que Upstash. Vencen el
+// candado (`ms`), el historial (por mensaje, al leer y al guardar) y el
+// resumen del chat (`vencimientoChat`), con el reloj `ahora` que se inyecta.
+// `marcarVisto` es un conjunto sin vida.
 //
 // Como en producción (una instancia del almacén por invocación, un solo Redis
 // detrás), varias instancias pueden compartir los candados y los datos
@@ -9,6 +11,7 @@ import { randomUUID } from "node:crypto";
 
 import {
   recortarHistorial,
+  vencimientoChat,
   type Almacen,
   type ChatConByron,
   type EntradaHistorial,
@@ -22,6 +25,8 @@ export type CandadosMemoria = Map<string, { token: string; vence: number }>;
 export interface DatosMemoria {
   vistos: Set<string>;
   chats: Map<string, EstadoChat>;
+  /** Cuándo vence el resumen de cada chat (ms desde la época). */
+  venceChat: Map<string, number>;
   historiales: Map<string, EntradaHistorial[]>;
   conByron: Set<string>;
   pausa: boolean;
@@ -32,6 +37,7 @@ export function crearDatosMemoria(): DatosMemoria {
   return {
     vistos: new Set(),
     chats: new Map(),
+    venceChat: new Map(),
     historiales: new Map(),
     conByron: new Set(),
     pausa: false,
@@ -47,8 +53,19 @@ export function crearDatosMemoria(): DatosMemoria {
 export function crearAlmacenMemoria(
   candados: CandadosMemoria = new Map(),
   datos: DatosMemoria = crearDatosMemoria(),
+  ahora: () => number = Date.now,
 ): Almacen {
-  const { vistos, chats, historiales, conByron } = datos;
+  const { vistos, chats, historiales, conByron, venceChat } = datos;
+  const historialVigente = (numero: string) =>
+    recortarHistorial(historiales.get(numero) ?? [], ahora());
+  const chatVigente = (numero: string): EstadoChat | undefined => {
+    const vence = venceChat.get(numero);
+    if (vence !== undefined && vence <= ahora()) {
+      chats.delete(numero);
+      venceChat.delete(numero);
+    }
+    return chats.get(numero);
+  };
   // Token de este almacén por número: mismo contrato que el candado de Upstash.
   const mios = new Map<string, string>();
 
@@ -73,29 +90,34 @@ export function crearAlmacenMemoria(
       if (token && candados.get(numero)?.token === token) candados.delete(numero);
     },
     async leerChat(numero) {
-      const c = chats.get(numero);
+      const c = chatVigente(numero);
       return c ? structuredClone(c) : null;
     },
     async guardarChat(numero, estado) {
       chats.set(numero, structuredClone(estado));
+      venceChat.set(numero, vencimientoChat(historialVigente(numero), ahora()));
       if (estado.dueno === "byron") conByron.add(numero);
       else conByron.delete(numero);
     },
     async leerHistorial(numero) {
-      return structuredClone(historiales.get(numero) ?? []);
+      return structuredClone(historialVigente(numero));
     },
     async guardarHistorial(numero, entradas) {
-      historiales.set(numero, recortarHistorial(structuredClone(entradas), Date.now()));
+      const recortado = recortarHistorial(structuredClone(entradas), ahora());
+      historiales.set(numero, recortado);
+      if (recortado.length > 0 && chats.has(numero)) {
+        venceChat.set(numero, vencimientoChat(recortado, ahora()));
+      }
     },
     async chatsConByron() {
       const salida: ChatConByron[] = [];
       for (const numero of [...conByron]) {
-        const estado = chats.get(numero);
+        const estado = chatVigente(numero);
         if (!estado || estado.dueno !== "byron") {
           conByron.delete(numero);
           continue;
         }
-        const hist = historiales.get(numero) ?? [];
+        const hist = historialVigente(numero);
         salida.push({
           numero,
           estado: structuredClone(estado),

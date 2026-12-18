@@ -33,9 +33,9 @@ export default function PrivacidadPage() {
           titulo: "Si nos escribes por WhatsApp",
           parrafos: [
             "Los mensajes que nos envías por WhatsApp los contesta primero un asistente virtual: un programa que responde con los datos del catálogo y con las condiciones publicadas en este sitio. Una persona de Sonoro revisa las conversaciones y puede continuar cualquiera de ellas.",
-            "Para contestarte, guardamos tu número de WhatsApp y los mensajes de la conversación —lo que escribes, lo que contesta el asistente y lo que te escribe Sonoro— por un máximo de 30 días. Junto a tu número guardamos también si la conversación la atiende el asistente o una persona; ese dato se borra a los 90 días de tu último mensaje.",
+            "Para contestarte, guardamos tu número de WhatsApp, los mensajes de la conversación —lo que escribes, lo que contesta el asistente y lo que te escribe Sonoro— y un resumen de ella: si la atiende el asistente o una persona y por qué, y los precios que te dio el asistente. Cada mensaje se borra a más tardar 30 días después de enviado, y tu número y el resumen, a más tardar 30 días después del último mensaje de la conversación.",
             "En esa conversación intervienen tres servicios: Meta, que opera WhatsApp; Anthropic, que procesa los mensajes para que el asistente redacte las respuestas; y Upstash, donde se guarda la conversación.",
-            "Si quieres que borremos tu número y tus mensajes, pídelo en la misma conversación de WhatsApp: una persona de Sonoro lo atenderá.",
+            "Si quieres que borremos antes lo que guardamos de tu conversación, pídelo en la misma conversación de WhatsApp: una persona de Sonoro lo atenderá. Esto no borra la conversación que guarda WhatsApp, como cualquier otra (ver «Con quién se comparte»).",
           ],
         },
         {
@@ -61,7 +61,7 @@ export default function PrivacidadPage() {
         {
           titulo: "Cuánto tiempo se conserva",
           parrafos: [
-            "El carrito se conserva en tu navegador hasta que envías el pedido por WhatsApp —en ese momento se vacía— o hasta que lo borres tú mismo. El registro interno de cotizaciones se conserva mientras sea útil para dar seguimiento a pedidos.",
+            "El carrito se conserva en tu navegador hasta que envías el pedido por WhatsApp —en ese momento se vacía— o hasta que lo borres tú mismo. El registro interno de cotizaciones se conserva mientras sea útil para dar seguimiento a pedidos. Lo que guardamos de las conversaciones por WhatsApp se borra a más tardar 30 días después del último mensaje, como se explica en «Si nos escribes por WhatsApp».",
           ],
         },
         {

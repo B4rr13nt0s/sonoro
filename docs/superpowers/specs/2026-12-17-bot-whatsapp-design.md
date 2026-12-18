@@ -113,7 +113,7 @@ Cada chat (por número de teléfono) tiene un dueño: `bot` o `byron`.
 | El bot llega al tope diario de respuestas para ese número | `byron` | la frase de traspaso |
 | Byron pulsa «Devolver al bot» en `/bot` | `bot` | nada: espera a que el cliente escriba |
 
-- Con el chat en `byron`, los mensajes del cliente se guardan en el historial (para que el bot tenga contexto si se lo devuelven) pero el bot no contesta. **No hay retorno automático**: el chat queda con Byron hasta que lo devuelva.
+- Con el chat en `byron`, los mensajes del cliente se guardan en el historial (para que el bot tenga contexto si se lo devuelven) pero el bot no contesta. **No hay retorno automático**: el chat queda con Byron hasta que lo devuelva. (Corregido en la construcción: a los 30 días sin mensajes el chat vence y el siguiente empieza con el bot; ver CLAUDE.md § Bot de WhatsApp.)
 - La frase de traspaso la escribe el código, no el modelo, para que salga siempre igual y Byron la reconozca en su app.
 - **Los mensajes que redacta el sitio los atiende el bot** —consulta de un producto (`buildProductInquiryMessage`), de disponibilidad (`buildAvailabilityInquiryMessage`), de vehículo (`buildVehicleInquiryMessage`), el «Hablar con Sonoro» del chat de la web (`buildChatHandoffMessage`) y cualquier otro—, **salvo el pedido del carrito** (`buildOrderMessage`), que va directo a Byron (decisión de Byron).
 - **Ecos:** con coexistencia, Meta avisa al webhook de los mensajes que Byron manda desde la app (campo `smb_message_echoes`). El texto de esos ecos también entra al historial. El constructor debe confirmar que los envíos hechos por la API no generan eco; si los generan, se distinguen por el `id` de los mensajes que mandó el bot.
@@ -216,7 +216,7 @@ Upstash Redis (Marketplace de Vercel), una base para el bot:
 
 | Clave | Qué | Vida |
 |---|---|---|
-| `wa:chat:<número>` | dueño (`bot`/`byron`), motivo, desde, conteo del día | 90 días sin actividad |
+| `wa:chat:<número>` | dueño (`bot`/`byron`), motivo, desde, conteo del día | ~~90 días sin actividad~~ 30 días desde el último mensaje (corregido en la construcción: CLAUDE.md § Bot de WhatsApp) |
 | `wa:hist:<número>` | últimos ~30 mensajes (autor, texto, hora) | 30 días |
 | `wa:visto:<id>` | mensaje ya procesado | 1 día |
 | `wa:candado:<número>` | candado del turno | segundos |
