@@ -29,7 +29,11 @@ export interface Almacen {
   tomarCandado(numero: string, ms: number): Promise<boolean>;
   soltarCandado(numero: string): Promise<void>;
   leerChat(numero: string): Promise<EstadoChat | null>;
-  guardarChat(numero: string, estado: EstadoChat): Promise<void>;
+  /**
+   * `ultimoMensaje`: el `ts` de un mensaje que no entró al historial (el eco
+   * sin texto). Sin mensajes, conserva el vencimiento y no crea la clave.
+   */
+  guardarChat(numero: string, estado: EstadoChat, ultimoMensaje?: number): Promise<void>;
   leerHistorial(numero: string): Promise<EntradaHistorial[]>;
   guardarHistorial(numero: string, entradas: EntradaHistorial[]): Promise<void>;
   chatsConByron(): Promise<ChatConByron[]>;
@@ -40,9 +44,9 @@ export interface Almacen {
 }
 
 const DIA_MS = 24 * 60 * 60 * 1000;
-// Lo que promete /legal/privacidad (diciembre de 2026): ningún mensaje se
-// guarda ni se lee con más de 30 días, y el resumen del chat (dueño, motivo,
-// precios ya dados) se borra 30 días después del último mensaje.
+// Lo que promete /legal/privacidad (diciembre de 2026): el número, los
+// mensajes y el resumen del chat (dueño, motivo, precios ya dados) se borran
+// 30 días después del último mensaje, y ningún mensaje se lee con más de 30.
 export const VIDA_HISTORIAL_MS = 30 * DIA_MS;
 export const VIDA_CHAT_MS = 30 * DIA_MS;
 export const MAX_HISTORIAL = 30;
@@ -55,26 +59,33 @@ export function recortarHistorial(entradas: EntradaHistorial[], ahora: number): 
 }
 
 /**
- * Cuándo vence la clave del historial: cuando su mensaje MÁS VIEJO cumple 30
- * días. Con una vida contada desde la escritura, un mensaje del día 0
- * reescrito el día 29 viviría hasta el día 59. Costo asumido: la conversación
- * entera se va ese día, también lo reciente, salvo que se escriba antes (y
- * entonces lo viejo ya salió). null: no hay nada que guardar. Puro.
+ * Cuándo vence la clave del historial: 30 días después de su ÚLTIMO mensaje,
+ * el mismo ancla que el resumen del chat (decisión de Byron, diciembre de
+ * 2026). Con el mensaje más viejo como ancla, un chat activo perdía el día 30
+ * también lo que se escribió el día 29. Lo de más de 30 días igual no se lee
+ * (`recortarHistorial`). null: no hay nada que guardar. Puro.
  */
 export function vencimientoHistorial(entradas: readonly EntradaHistorial[]): number | null {
   if (entradas.length === 0) return null;
-  return Math.min(...entradas.map((e) => e.ts)) + VIDA_HISTORIAL_MS;
+  return Math.max(...entradas.map((e) => e.ts)) + VIDA_HISTORIAL_MS;
 }
 
 /**
- * Cuándo vence el resumen del chat: 30 días después del último MENSAJE (no de
- * la última escritura: «Devolver al bot» no lo alarga). Sin mensajes
- * guardados, 30 días desde ahora. Al vencer, un chat que tenía Byron vuelve
- * solo al bot. Puro.
+ * Cuándo vence el resumen del chat: 30 días después del último MENSAJE —el
+ * más nuevo del historial o `ultimoMensaje`, un mensaje que no entra al
+ * historial (el eco de una foto de Byron)—, nunca de la última escritura.
+ * null: la escritura no trae ningún mensaje («Devolver al bot»), así que
+ * conserva el vencimiento que la clave ya tenía y, si no existe, no la crea.
+ * Al vencer, un chat que tenía Byron vuelve solo al bot. Puro.
  */
-export function vencimientoChat(historial: readonly EntradaHistorial[], ahora: number): number {
-  if (historial.length === 0) return ahora + VIDA_CHAT_MS;
-  return Math.max(...historial.map((e) => e.ts)) + VIDA_CHAT_MS;
+export function vencimientoChat(
+  historial: readonly EntradaHistorial[],
+  ultimoMensaje: number | null = null,
+): number | null {
+  const marcas = historial.map((e) => e.ts);
+  if (ultimoMensaje !== null) marcas.push(ultimoMensaje);
+  if (marcas.length === 0) return null;
+  return Math.max(...marcas) + VIDA_CHAT_MS;
 }
 
 function listaDeNumeros(x: unknown): number[] | null {
@@ -151,6 +162,15 @@ export function hayConexionUpstash(env: Record<string, string | undefined>): boo
   return Boolean(url && token);
 }
 
+function jsonOnull(crudo: unknown): unknown {
+  if (typeof crudo !== "string") return null;
+  try {
+    return JSON.parse(crudo);
+  } catch {
+    return null;
+  }
+}
+
 export function crearAlmacenUpstash(ahora: () => number = Date.now): Almacen {
   const { url, token } = conexionUpstash(process.env);
   if (!url || !token) {
@@ -169,13 +189,7 @@ export function crearAlmacenUpstash(ahora: () => number = Date.now): Almacen {
     recortarHistorial(historialValido(await leerJson(kHist(numero))), ahora());
 
   async function leerJson(clave: string): Promise<unknown> {
-    const crudo: unknown = await redis.get(clave);
-    if (typeof crudo !== "string") return null;
-    try {
-      return JSON.parse(crudo);
-    } catch {
-      return null;
-    }
+    return jsonOnull(await redis.get(clave));
   }
 
   // Este turno es dueño de su candado solo mientras el valor guardado sea su token.
@@ -206,25 +220,29 @@ export function crearAlmacenUpstash(ahora: () => number = Date.now): Almacen {
     async leerChat(numero) {
       return estadoChatValido(await leerJson(kChat(numero)));
     },
-    async guardarChat(numero, estado) {
-      const vence = vencimientoChat(await leerVigente(numero), ahora());
-      await redis.set(kChat(numero), JSON.stringify(estado), { pxat: vence });
+    async guardarChat(numero, estado, ultimoMensaje) {
+      const vence = vencimientoChat(await leerVigente(numero), ultimoMensaje ?? null);
+      const valor = JSON.stringify(estado);
+      // Sin mensaje no hay ancla nueva: `xx` no crea la clave y `keepTtl`
+      // conserva su vencimiento.
+      if (vence === null) await redis.set(kChat(numero), valor, { keepTtl: true, xx: true });
+      else await redis.set(kChat(numero), valor, { pxat: vence });
     },
     async leerHistorial(numero) {
       return leerVigente(numero);
     },
     async guardarHistorial(numero, entradas) {
-      const momento = ahora();
-      const recortado = recortarHistorial(entradas, momento);
+      const recortado = recortarHistorial(entradas, ahora());
       const vence = vencimientoHistorial(recortado);
       if (vence === null) {
         await redis.del(kHist(numero));
         return;
       }
-      // El resumen del chat sigue al último mensaje (si la clave no existe, no hace nada).
+      // Las dos claves, el mismo ancla: el último mensaje. Si el resumen no
+      // existe, PEXPIREAT no hace nada.
       const tx = redis.multi();
       tx.set(kHist(numero), JSON.stringify(recortado), { pxat: vence });
-      tx.pexpireat(kChat(numero), vencimientoChat(recortado, momento));
+      tx.pexpireat(kChat(numero), vence);
       await tx.exec();
     },
     async chatsConByron() {
@@ -238,10 +256,13 @@ export function crearAlmacenUpstash(ahora: () => number = Date.now): Almacen {
           count: 200,
         });
         cursor = String(siguiente);
-        for (const clave of claves) {
-          if (vistas.has(clave)) continue;
-          vistas.add(clave);
-          const estado = estadoChatValido(await leerJson(clave));
+        const nuevas = claves.filter((c) => !vistas.has(c));
+        if (nuevas.length === 0) continue;
+        for (const c of nuevas) vistas.add(c);
+        // Una página de SCAN, una sola lectura (MGET).
+        const valores = await redis.mget<(string | null)[]>(...nuevas);
+        for (const [i, clave] of nuevas.entries()) {
+          const estado = estadoChatValido(jsonOnull(valores[i]));
           if (!estado || estado.dueno !== "byron") continue;
           const numero = clave.slice(PREFIJO_CHAT.length);
           const hist = await leerVigente(numero);

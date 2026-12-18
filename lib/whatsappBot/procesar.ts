@@ -324,7 +324,9 @@ export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias)
   const escrito = await conEscritura(numero, deps, "evento", async () => {
     if (entrada) await agregarAlHistorial(almacen, numero, entrada);
     const r = aplicarEvento(await almacen.leerChat(numero), evento, deps.ahora());
-    await almacen.guardarChat(numero, r.estado);
+    // Todo evento es un mensaje y mueve el ancla de los 30 días, también el
+    // que no entra al historial (el eco de una foto de Byron).
+    await almacen.guardarChat(numero, r.estado, evento.ts);
     accion = r.accion;
   });
   if (!escrito) return;

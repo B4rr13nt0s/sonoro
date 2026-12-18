@@ -205,6 +205,16 @@ test("el eco de un mensaje que mandó el bot no pasa el chat a Byron", async () 
   assert.equal((await m.almacen.leerHistorial(NUM)).length, 2);
 });
 
+test("un eco sin texto en un chat nuevo: el chat queda con Byron aunque no haya historial", async () => {
+  const m = montar();
+  await procesarEvento(
+    { tipo: "eco", id: "e-foto", numero: NUM, texto: null, ts: AHORA.getTime() },
+    m.deps,
+  );
+  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "byron");
+  assert.deepEqual(await m.almacen.leerHistorial(NUM), []);
+});
+
 test("pedido del carrito: envía la frase de traspaso y no llama al turno", async () => {
   const m = montar();
   await procesarEvento(
@@ -267,7 +277,7 @@ test("cada clase que no es texto entra al historial con su etiqueta", async () =
 
 test("chat con Byron: guarda el mensaje y no llama al turno", async () => {
   const m = montar();
-  await m.almacen.guardarChat(NUM, estado({ dueno: "byron", motivo: "x" }));
+  await m.almacen.guardarChat(NUM, estado({ dueno: "byron", motivo: "x" }), Date.now());
   await procesarEvento(texto("m1", "hola"), m.deps);
   assert.equal(m.turnos.length, 0);
   assert.equal(m.enviados.length, 0);
@@ -296,7 +306,7 @@ test("número fuera de la lista de prueba: ni envío ni historial", async () => 
 
 test("la respuesta 51 del día: envía la frase de traspaso", async () => {
   const m = montar();
-  await m.almacen.guardarChat(NUM, estado({ respuestasHoy: TOPE_DIARIO }));
+  await m.almacen.guardarChat(NUM, estado({ respuestasHoy: TOPE_DIARIO }), Date.now());
   await procesarEvento(texto("m1", "hola"), m.deps);
   assert.equal(m.turnos.length, 0);
   assert.deepEqual(
@@ -308,7 +318,7 @@ test("la respuesta 51 del día: envía la frase de traspaso", async () => {
 
 test("el tope también se respeta entre vueltas del mismo candado", async () => {
   const m = montar();
-  await m.almacen.guardarChat(NUM, estado({ respuestasHoy: TOPE_DIARIO - 1 }));
+  await m.almacen.guardarChat(NUM, estado({ respuestasHoy: TOPE_DIARIO - 1 }), Date.now());
   let primera = true;
   m.alResponder(async () => {
     if (primera) {

@@ -217,7 +217,7 @@ Upstash Redis (Marketplace de Vercel), una base para el bot:
 | Clave | Qué | Vida |
 |---|---|---|
 | `wa:chat:<número>` | dueño (`bot`/`byron`), motivo, desde, conteo del día | ~~90 días sin actividad~~ 30 días desde el último mensaje (corregido en la construcción: CLAUDE.md § Bot de WhatsApp) |
-| `wa:hist:<número>` | últimos ~30 mensajes (autor, texto, hora) | 30 días |
+| `wa:hist:<número>` | últimos ~30 mensajes (autor, texto, hora) | 30 días desde el último mensaje; al leer se filtra lo de más de 30 días (CLAUDE.md § Bot de WhatsApp) |
 | `wa:visto:<id>` | mensaje ya procesado | 1 día |
 | `wa:candado:<número>` | candado del turno | segundos |
 | `wa:pausa` | interruptor global | sin vencimiento |

@@ -96,7 +96,11 @@ async function chatConByron() {
   const datos = crearDatosMemoria();
   const almacen = crearAlmacenMemoria(new Map(), datos);
   const base = aplicarEvento(null, { tipo: "devolver" }, AHORA).estado;
-  await almacen.guardarChat(NUMERO, pasarAByron(base, "Pidió hablar con una persona", AHORA));
+  await almacen.guardarChat(
+    NUMERO,
+    pasarAByron(base, "Pidió hablar con una persona", AHORA),
+    Date.now(),
+  );
   // El almacén en memoria recorta con el reloj real: horas recientes.
   const t = Date.now();
   await almacen.guardarHistorial(NUMERO, [
@@ -148,7 +152,7 @@ test("devolver espera el candado de escritura del chat y lo suelta", async () =>
   const otro = crearAlmacenMemoria(candados, datos);
   const almacen = crearAlmacenMemoria(candados, datos);
   const base = aplicarEvento(null, { tipo: "devolver" }, AHORA).estado;
-  await almacen.guardarChat(NUMERO, pasarAByron(base, "Mandó un audio", AHORA));
+  await almacen.guardarChat(NUMERO, pasarAByron(base, "Mandó un audio", AHORA), Date.now());
 
   // Otro procesamiento tiene el candado de escritura: se espera hasta que lo suelte.
   assert.ok(await otro.tomarCandado(`${NUMERO}:escritura`, ESCRITURA_MS));
@@ -168,7 +172,7 @@ test("sin candado de escritura, devolver se rinde y no escribe", async () => {
   const otro = crearAlmacenMemoria(candados, datos);
   const almacen = crearAlmacenMemoria(candados, datos);
   const base = aplicarEvento(null, { tipo: "devolver" }, AHORA).estado;
-  await almacen.guardarChat(NUMERO, pasarAByron(base, "Mandó un audio", AHORA));
+  await almacen.guardarChat(NUMERO, pasarAByron(base, "Mandó un audio", AHORA), Date.now());
   assert.ok(await otro.tomarCandado(`${NUMERO}:escritura`, 60_000));
 
   const original = console.error;

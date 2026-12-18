@@ -1,6 +1,7 @@
 // Almacén en memoria para pruebas: misma semántica que Upstash. Vencen el
-// candado (`ms`), el historial (por mensaje, al leer y al guardar) y el
-// resumen del chat (`vencimientoChat`), con el reloj `ahora` que se inyecta.
+// candado (`ms`) y, como con `pxat`, la clave ENTERA del historial
+// (`vencimientoHistorial`) y la del resumen (`vencimientoChat`), con el reloj
+// `ahora` que se inyecta; además el historial se filtra al leer, como allá.
 // `marcarVisto` es un conjunto sin vida.
 //
 // Como en producción (una instancia del almacén por invocación, un solo Redis
@@ -12,6 +13,7 @@ import { randomUUID } from "node:crypto";
 import {
   recortarHistorial,
   vencimientoChat,
+  vencimientoHistorial,
   type Almacen,
   type ChatConByron,
   type EntradaHistorial,
@@ -28,6 +30,8 @@ export interface DatosMemoria {
   /** Cuándo vence el resumen de cada chat (ms desde la época). */
   venceChat: Map<string, number>;
   historiales: Map<string, EntradaHistorial[]>;
+  /** Cuándo vence la clave del historial de cada chat. */
+  venceHist: Map<string, number>;
   conByron: Set<string>;
   pausa: boolean;
   config: ConfigBot | null;
@@ -39,6 +43,7 @@ export function crearDatosMemoria(): DatosMemoria {
     chats: new Map(),
     venceChat: new Map(),
     historiales: new Map(),
+    venceHist: new Map(),
     conByron: new Set(),
     pausa: false,
     config: null,
@@ -55,9 +60,15 @@ export function crearAlmacenMemoria(
   datos: DatosMemoria = crearDatosMemoria(),
   ahora: () => number = Date.now,
 ): Almacen {
-  const { vistos, chats, historiales, conByron, venceChat } = datos;
-  const historialVigente = (numero: string) =>
-    recortarHistorial(historiales.get(numero) ?? [], ahora());
+  const { vistos, chats, historiales, conByron, venceChat, venceHist } = datos;
+  const historialVigente = (numero: string) => {
+    const vence = venceHist.get(numero);
+    if (vence !== undefined && vence <= ahora()) {
+      historiales.delete(numero);
+      venceHist.delete(numero);
+    }
+    return recortarHistorial(historiales.get(numero) ?? [], ahora());
+  };
   const chatVigente = (numero: string): EstadoChat | undefined => {
     const vence = venceChat.get(numero);
     if (vence !== undefined && vence <= ahora()) {
@@ -93,9 +104,12 @@ export function crearAlmacenMemoria(
       const c = chatVigente(numero);
       return c ? structuredClone(c) : null;
     },
-    async guardarChat(numero, estado) {
+    async guardarChat(numero, estado, ultimoMensaje) {
+      const vence = vencimientoChat(historialVigente(numero), ultimoMensaje ?? null);
+      // Sin mensaje: como `keepTtl` + `xx`, no crea la clave ni mueve su vencimiento.
+      if (vence === null && !chatVigente(numero)) return;
       chats.set(numero, structuredClone(estado));
-      venceChat.set(numero, vencimientoChat(historialVigente(numero), ahora()));
+      if (vence !== null) venceChat.set(numero, vence);
       if (estado.dueno === "byron") conByron.add(numero);
       else conByron.delete(numero);
     },
@@ -104,10 +118,16 @@ export function crearAlmacenMemoria(
     },
     async guardarHistorial(numero, entradas) {
       const recortado = recortarHistorial(structuredClone(entradas), ahora());
-      historiales.set(numero, recortado);
-      if (recortado.length > 0 && chats.has(numero)) {
-        venceChat.set(numero, vencimientoChat(recortado, ahora()));
+      const vence = vencimientoHistorial(recortado);
+      if (vence === null) {
+        historiales.delete(numero);
+        venceHist.delete(numero);
+        return;
       }
+      historiales.set(numero, recortado);
+      venceHist.set(numero, vence);
+      // PEXPIREAT del resumen: el mismo ancla; sin clave no hace nada.
+      if (chatVigente(numero)) venceChat.set(numero, vence);
     },
     async chatsConByron() {
       const salida: ChatConByron[] = [];

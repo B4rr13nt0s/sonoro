@@ -12,6 +12,7 @@ import {
   type EntradaHistorial,
 } from "./almacen.ts";
 import { crearAlmacenMemoria, crearDatosMemoria, type CandadosMemoria } from "./almacen-memoria.ts";
+import { devolverChat } from "./panel.ts";
 import type { EstadoChat } from "./dueno.ts";
 
 const DIA = 24 * 60 * 60 * 1000;
@@ -72,7 +73,7 @@ test("guardarChat: byron entra a chatsConByron y bot lo saca", async () => {
   const a = crearAlmacenMemoria();
   await a.guardarHistorial("502", [entrada(Date.now(), "hola"), entrada(Date.now(), "último")]);
   await a.guardarChat("502", estado("byron"));
-  await a.guardarChat("503", estado("bot"));
+  await a.guardarChat("503", estado("bot"), Date.now());
   let lista = await a.chatsConByron();
   assert.equal(lista.length, 1);
   assert.equal(lista[0].numero, "502");
@@ -84,7 +85,8 @@ test("guardarChat: byron entra a chatsConByron y bot lo saca", async () => {
 
 test("chatsConByron: sin historial el último es null", async () => {
   const a = crearAlmacenMemoria();
-  await a.guardarChat("502", estado("byron"));
+  // Un eco sin texto (una foto de Byron): es un mensaje, pero no entra al historial.
+  await a.guardarChat("502", estado("byron"), Date.now());
   const lista = await a.chatsConByron();
   assert.equal(lista[0].ultimo, null);
 });
@@ -92,7 +94,7 @@ test("chatsConByron: sin historial el último es null", async () => {
 test("leerChat devuelve null si no existe y lo guardado si existe", async () => {
   const a = crearAlmacenMemoria();
   assert.equal(await a.leerChat("502"), null);
-  await a.guardarChat("502", estado("bot"));
+  await a.guardarChat("502", estado("bot"), Date.now());
   assert.deepEqual(await a.leerChat("502"), estado("bot"));
 });
 
@@ -191,40 +193,36 @@ test("hayConexionUpstash: hace falta la URL y el token, de Vercel o de Upstash",
   );
 });
 
-// Lo que promete /legal/privacidad: nada de la conversación queda más de 30
-// días después de su último mensaje, y ningún mensaje se guarda ni se lee con
-// más de 30 días.
+// Lo que promete /legal/privacidad: el número, los mensajes y el resumen se
+// guardan hasta 30 días después del ÚLTIMO mensaje; ningún mensaje se lee con
+// más de 30 días. Un solo ancla para las dos claves.
 
 test("las dos vidas son de 30 días", () => {
   assert.equal(VIDA_HISTORIAL_MS, 30 * DIA);
   assert.equal(VIDA_CHAT_MS, 30 * DIA);
 });
 
-test("vencimientoHistorial: la clave vence cuando su mensaje más viejo cumple 30 días", () => {
+test("vencimientoHistorial: la clave vence 30 días después del último mensaje", () => {
   const t0 = 1_000_000_000_000;
   assert.equal(vencimientoHistorial([]), null);
   assert.equal(
     vencimientoHistorial([entrada(t0, "día 0"), entrada(t0 + 29 * DIA, "día 29")]),
-    t0 + 30 * DIA,
+    t0 + 59 * DIA,
   );
-  // Reescrito el día 29, el mensaje del día 0 ya no vive hasta el día 59.
-  const reescrito = recortarHistorial(
-    [entrada(t0, "día 0"), entrada(t0 + 29 * DIA, "día 29")],
-    t0 + 29 * DIA,
-  );
-  assert.ok(vencimientoHistorial(reescrito)! <= t0 + 30 * DIA);
 });
 
-test("vencimientoChat: 30 días después del último mensaje, no de la última escritura", () => {
+test("vencimientoChat: 30 días después del último mensaje; sin mensajes, null", () => {
   const t0 = 1_000_000_000_000;
   const historial = [entrada(t0, "a"), entrada(t0 + 5 * DIA, "b")];
-  // «Devolver al bot» el día 20 no alarga la vida del resumen.
-  assert.equal(vencimientoChat(historial, t0 + 20 * DIA), t0 + 35 * DIA);
-  // Sin mensajes guardados: 30 días desde ahora.
-  assert.equal(vencimientoChat([], t0), t0 + 30 * DIA);
+  assert.equal(vencimientoChat(historial), t0 + 35 * DIA);
+  // Un mensaje que no entra al historial (eco sin texto) también es ancla.
+  assert.equal(vencimientoChat(historial, t0 + 7 * DIA), t0 + 37 * DIA);
+  assert.equal(vencimientoChat([], t0 + 2 * DIA), t0 + 32 * DIA);
+  // Sin ningún mensaje no hay ancla: la escritura conserva el vencimiento.
+  assert.equal(vencimientoChat([]), null);
 });
 
-test("almacén: no se lee un mensaje de más de 30 días, aunque siga guardado", async () => {
+test("almacén: un mensaje de más de 30 días no se lee, y la clave se va con el último", async () => {
   const t0 = 1_000_000_000_000;
   let ahora = t0;
   const datos = crearDatosMemoria();
@@ -232,13 +230,33 @@ test("almacén: no se lee un mensaje de más de 30 días, aunque siga guardado",
   await a.guardarHistorial("502", [entrada(t0, "día 0")]);
   ahora = t0 + 29 * DIA;
   await a.guardarHistorial("502", [...(await a.leerHistorial("502")), entrada(ahora, "día 29")]);
+  // El día 30 el del día 0 ya no se lee, y el del día 29 sigue: el contexto
+  // de un chat activo no se pierde.
   ahora = t0 + 30 * DIA + 1;
   assert.deepEqual(
     (await a.leerHistorial("502")).map((e) => e.texto),
     ["día 29"],
   );
-  ahora = t0 + 60 * DIA;
+  ahora = t0 + 59 * DIA - 1;
+  assert.deepEqual(
+    (await a.leerHistorial("502")).map((e) => e.texto),
+    ["día 29"],
+  );
+  // La clave entera vence, como `pxat` en Upstash.
+  ahora = t0 + 59 * DIA;
   assert.deepEqual(await a.leerHistorial("502"), []);
+  assert.equal(datos.historiales.has("502"), false);
+});
+
+test("almacén: guardar un historial vacío borra la clave", async () => {
+  const t0 = 1_000_000_000_000;
+  let ahora = t0;
+  const datos = crearDatosMemoria();
+  const a = crearAlmacenMemoria(new Map(), datos, () => ahora);
+  await a.guardarHistorial("502", [entrada(t0, "hola")]);
+  ahora = t0 + 31 * DIA;
+  await a.guardarHistorial("502", [entrada(t0, "hola")]);
+  assert.equal(datos.historiales.has("502"), false);
 });
 
 test("almacén: el resumen del chat vence 30 días después del último mensaje", async () => {
@@ -251,8 +269,41 @@ test("almacén: el resumen del chat vence 30 días después del último mensaje"
   await a.guardarChat("502", estado("bot")); // devolver al bot: no es un mensaje
   ahora = t0 + 30 * DIA - 1;
   assert.equal((await a.leerChat("502"))?.dueno, "bot");
-  ahora = t0 + 30 * DIA + 1;
+  ahora = t0 + 30 * DIA;
   assert.equal(await a.leerChat("502"), null);
+});
+
+test("almacén: una escritura que no es un mensaje no crea el resumen", async () => {
+  const t0 = 1_000_000_000_000;
+  const datos = crearDatosMemoria();
+  const a = crearAlmacenMemoria(new Map(), datos, () => t0);
+  await a.guardarChat("502", estado("bot"));
+  assert.equal(await a.leerChat("502"), null);
+  assert.equal(datos.chats.has("502"), false);
+});
+
+test("almacén: «Devolver» no alarga nada, ni el día 25 ni el 35 (revisión)", async () => {
+  const NUM = "50252955555";
+  for (const diaDevolver of [25, 35]) {
+    const t0 = 1_000_000_000_000;
+    let ahora = t0;
+    const datos = crearDatosMemoria();
+    const a = crearAlmacenMemoria(new Map(), datos, () => ahora);
+    await a.guardarHistorial(NUM, [entrada(t0, "día 0")]);
+    await a.guardarChat(NUM, estado("bot"));
+    ahora = t0 + 20 * DIA;
+    await a.guardarHistorial(NUM, [...(await a.leerHistorial(NUM)), entrada(ahora, "día 20")]);
+    await a.guardarChat(NUM, estado("byron"));
+    ahora = t0 + diaDevolver * DIA;
+    const r = await devolverChat(a, NUM, new Date(ahora), async () => {});
+    assert.equal(r, "devuelto", `día ${diaDevolver}`);
+    ahora = t0 + 50 * DIA - 1;
+    assert.equal((await a.leerChat(NUM))?.dueno, "bot", `día ${diaDevolver}`);
+    ahora = t0 + 50 * DIA;
+    assert.equal(await a.leerChat(NUM), null, `día ${diaDevolver}`);
+    assert.deepEqual(await a.leerHistorial(NUM), [], `día ${diaDevolver}`);
+    assert.equal(datos.chats.has(NUM) || datos.historiales.has(NUM), false);
+  }
 });
 
 test("almacén: un chat con Byron sin mensajes en 30 días vuelve solo al bot", async () => {
