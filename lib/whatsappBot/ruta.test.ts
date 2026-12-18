@@ -15,6 +15,7 @@ import {
   manejarPost,
   plazoLlamada,
   respuestaVerificacion,
+  venceClaude,
 } from "./ruta.ts";
 import type { EventoWhatsApp } from "./webhook.ts";
 
@@ -28,6 +29,10 @@ const ENTORNO: EntornoBot = {
   verifyToken: "verificar-123",
   numerosPrueba: null,
 };
+
+const INICIO = 1_700_000_000_000;
+
+const bytes = (s: string) => new Uint8Array(Buffer.from(s, "utf8"));
 
 function firmar(cuerpo: string, secreto = SECRETO): string {
   return "sha256=" + createHmac("sha256", secreto).update(cuerpo, "utf8").digest("hex");
@@ -64,6 +69,7 @@ function preparar(
   opciones: {
     entorno?: EntornoBot | null;
     procesar?: (e: EventoWhatsApp, d: Dependencias) => Promise<void>;
+    reloj?: () => number;
   } = {},
 ) {
   const programado: (() => Promise<void>)[] = [];
@@ -72,6 +78,8 @@ function preparar(
   const datos = crearDatosMemoria();
   const deps = {
     entorno: opciones.entorno === undefined ? ENTORNO : opciones.entorno,
+    inicio: INICIO,
+    reloj: opciones.reloj ?? (() => INICIO),
     programar: (trabajo: () => Promise<void>) => {
       programado.push(trabajo);
     },
@@ -140,7 +148,7 @@ test("POST: firma inválida → 401 y no se procesa nada", async () => {
   const p = preparar();
   const cuerpo = cuerpoCon(["a"]);
   for (const firma of [null, "sha256=" + "0".repeat(64), firmar(cuerpo, "otro-secreto")]) {
-    const r = await manejarPost(cuerpo, firma, p.deps);
+    const r = await manejarPost(bytes(cuerpo), firma, p.deps);
     assert.equal(r.status, 401);
   }
   await p.correr();
@@ -152,7 +160,7 @@ test("POST: sin entorno o con el bot apagado → 200 y no se procesa nada", asyn
   const cuerpo = cuerpoCon(["a"]);
   for (const entorno of [null, { ...ENTORNO, habilitado: false }]) {
     const p = preparar({ entorno });
-    const r = await manejarPost(cuerpo, firmar(cuerpo), p.deps);
+    const r = await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
     assert.equal(r.status, 200);
     await p.correr();
     assert.equal(p.programado.length, 0);
@@ -163,7 +171,7 @@ test("POST: sin entorno o con el bot apagado → 200 y no se procesa nada", asyn
 test("POST: firma válida → 200 antes de procesar; después, en orden y un almacén por evento", async () => {
   const p = preparar();
   const cuerpo = cuerpoCon(["a", "b", "c"]);
-  const r = await manejarPost(cuerpo, firmar(cuerpo), p.deps);
+  const r = await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
   assert.equal(r.status, 200);
   // Nada corrió todavía: el trabajo quedó programado para después de la respuesta.
   assert.equal(p.procesados.length, 0);
@@ -193,7 +201,7 @@ test("POST: los eventos de un POST van uno tras otro, nunca a la vez", async () 
     },
   });
   const cuerpo = cuerpoCon(["a", "b", "c"]);
-  await manejarPost(cuerpo, firmar(cuerpo), p.deps);
+  await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
   await p.correr();
   assert.equal(maximo, 1);
   assert.deepEqual(orden, ["a", "b", "c"]);
@@ -212,7 +220,7 @@ test("POST: un evento que lanza no detiene al siguiente, y el log no trae texto 
     },
   });
   const cuerpo = cuerpoCon(["a", "b"]);
-  const r = await manejarPost(cuerpo, firmar(cuerpo), p.deps);
+  const r = await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
   assert.equal(r.status, 200);
   await p.correr();
   assert.deepEqual(vistos, ["a", "b"]);
@@ -238,7 +246,7 @@ test("POST: si crear las dependencias lanza (falta Upstash), se registra y sigue
     },
   };
   const cuerpo = cuerpoCon(["a", "b"]);
-  await manejarPost(cuerpo, firmar(cuerpo), deps);
+  await manejarPost(bytes(cuerpo), firmar(cuerpo), deps);
   await p.correr();
   assert.deepEqual(
     p.procesados.map((x) => x.id),
@@ -250,7 +258,7 @@ test("POST: si crear las dependencias lanza (falta Upstash), se registra y sigue
 test("POST: firma válida pero JSON roto o sin mensajes → 200 y nada programado", async () => {
   for (const cuerpo of ["{no es json", JSON.stringify({ object: "whatsapp_business_account" })]) {
     const p = preparar();
-    const r = await manejarPost(cuerpo, firmar(cuerpo), p.deps);
+    const r = await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
     assert.equal(r.status, 200);
     assert.equal(p.programado.length, 0);
   }
@@ -261,7 +269,7 @@ test("POST: la firma se verifica sobre los bytes tal como llegaron", async () =>
   const cuerpo = cuerpoCon(["a"]);
   // Mismo JSON con otro espaciado: firma del original, cuerpo distinto → 401.
   const reformateado = JSON.stringify(JSON.parse(cuerpo), null, 2);
-  const r = await manejarPost(reformateado, firmar(cuerpo), p.deps);
+  const r = await manejarPost(bytes(reformateado), firmar(cuerpo), p.deps);
   assert.equal(r.status, 401);
 });
 
@@ -325,4 +333,51 @@ test("clienteConPlazo: pasa el plazo restante a cada llamada y falla sin llamar 
     name: "plazo_agotado",
   });
   assert.equal(llamadas.length, 2);
+});
+
+test("verificación: token de mismo largo pero distinto → 403", () => {
+  const url = new URL(
+    "https://sonoro.gt/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=verificar-124&hub.challenge=1",
+  );
+  assert.equal(respuestaVerificacion(url, ENTORNO).status, 403);
+});
+
+test("POST: pasado el plazo de Claude no se empiezan más eventos; el log dice solo cuántos", async (t) => {
+  const errores: string[] = [];
+  t.mock.method(console, "error", (...args: unknown[]) => {
+    errores.push(args.map(String).join(" "));
+  });
+  let ahora = INICIO;
+  const vistos: string[] = [];
+  const p = preparar({
+    reloj: () => ahora,
+    procesar: async (e) => {
+      vistos.push(e.id);
+      // El primero se come el tiempo: termina justo en el plazo.
+      if (e.id === "a") ahora = venceClaude(INICIO);
+    },
+  });
+  const cuerpo = cuerpoCon(["a", "b", "c"]);
+  await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
+  await p.correr();
+  assert.deepEqual(vistos, ["a"]);
+  assert.equal(errores.length, 1);
+  assert.match(errores[0], /\b2\b/);
+  assert.doesNotMatch(errores[0], /50252955555|ñandú|5555/);
+});
+
+test("POST: antes del plazo se procesan todos", async () => {
+  let ahora = INICIO;
+  const vistos: string[] = [];
+  const p = preparar({
+    reloj: () => ahora,
+    procesar: async (e) => {
+      vistos.push(e.id);
+      ahora += 10_000;
+    },
+  });
+  const cuerpo = cuerpoCon(["a", "b", "c"]);
+  await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
+  await p.correr();
+  assert.deepEqual(vistos, ["a", "b", "c"]);
 });

@@ -11,6 +11,8 @@
 // sin leer nada, ni siquiera Redis. La PAUSA de /bot sí vive en el almacén y la
 // mira procesarEvento por evento, porque ese evento igual tiene que guardarse.
 
+import { timingSafeEqual } from "node:crypto";
+
 import type { ClienteClaude } from "./agente.ts";
 import type { EntornoBot } from "./config.ts";
 import { numeroOculto } from "./meta.ts";
@@ -42,13 +44,22 @@ const MINIMO_LLAMADA_MS = 5_000;
 
 const VACIA = () => new Response(null, { status: 200 });
 
+/** Comparación en tiempo constante; largos distintos → false sin comparar. */
+function mismoSecreto(recibido: string, esperado: string): boolean {
+  const a = Buffer.from(recibido, "utf8");
+  const b = Buffer.from(esperado, "utf8");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 export function respuestaVerificacion(url: URL, entorno: EntornoBot | null): Response {
   const q = url.searchParams;
   const desafio = q.get("hub.challenge");
+  const token = q.get("hub.verify_token");
   if (
     entorno &&
     q.get("hub.mode") === "subscribe" &&
-    q.get("hub.verify_token") === entorno.verifyToken &&
+    token !== null &&
+    mismoSecreto(token, entorno.verifyToken) &&
     desafio !== null
   ) {
     return new Response(desafio, {
@@ -66,6 +77,9 @@ export interface DependenciasRuta {
   /** Dependencias NUEVAS para un evento: un almacén por evento. */
   crearDeps: (entorno: EntornoBot) => Dependencias;
   procesar?: (evento: EventoWhatsApp, deps: Dependencias) => Promise<void>;
+  /** Cuándo empezó la invocación (ms), para el plazo de Claude (`venceClaude`). */
+  inicio: number;
+  reloj?: () => number;
 }
 
 /** Nombre y mensaje del error para el log, sin números largos (claves de Redis llevan el teléfono). */
@@ -77,15 +91,29 @@ function errorParaLog(error: unknown): string {
   return conocido ? `${error.name}: ${error.message.slice(0, 120)}` : error.name;
 }
 
+/**
+ * Uno tras otro. Pasado el plazo de Claude no se empieza ningún evento más:
+ * la función moriría a media tarea (quizá a medio envío o con el candado
+ * tomado). Lo que queda se pierde para el bot —Meta ya recibió su 200— y
+ * Byron lo ve sin contestar en su app (spec § Recorrido de un mensaje).
+ */
 async function procesarEnOrden(
   eventos: EventoWhatsApp[],
   entorno: EntornoBot,
-  crearDeps: DependenciasRuta["crearDeps"],
+  d: DependenciasRuta,
   procesar: NonNullable<DependenciasRuta["procesar"]>,
 ): Promise<void> {
-  for (const evento of eventos) {
+  const reloj = d.reloj ?? Date.now;
+  const vence = venceClaude(d.inicio);
+  for (const [i, evento] of eventos.entries()) {
+    if (reloj() >= vence) {
+      console.error(
+        `[bot] sin tiempo en esta invocación: ${eventos.length - i} eventos sin procesar`,
+      );
+      return;
+    }
     try {
-      await procesar(evento, crearDeps(entorno));
+      await procesar(evento, d.crearDeps(entorno));
     } catch (error) {
       console.error(
         `[bot] falló el evento ${evento.tipo} del chat ${numeroOculto(evento.numero)}: ${errorParaLog(error)}`,
@@ -95,11 +123,12 @@ async function procesarEnOrden(
 }
 
 /**
- * `cuerpo` es el texto crudo de la petición y `firma` la cabecera
+ * `cuerpo` son los bytes crudos de la petición: la firma se calcula sobre
+ * ellos, no sobre un texto decodificado. `firma` es la cabecera
  * X-Hub-Signature-256. Nunca lanza.
  */
 export async function manejarPost(
-  cuerpo: string,
+  cuerpo: Uint8Array,
   firma: string | null,
   d: DependenciasRuta,
 ): Promise<Response> {
@@ -111,7 +140,7 @@ export async function manejarPost(
 
   let payload: unknown;
   try {
-    payload = JSON.parse(cuerpo);
+    payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(cuerpo));
   } catch {
     // Firmado por Meta pero ilegible: reintentarlo no lo arregla.
     console.error("[bot] webhook con firma válida y JSON ilegible");
@@ -120,7 +149,7 @@ export async function manejarPost(
   const eventos = leerEventos(payload);
   if (eventos.length > 0) {
     const procesar = d.procesar ?? procesarEvento;
-    d.programar(() => procesarEnOrden(eventos, entorno, d.crearDeps, procesar));
+    d.programar(() => procesarEnOrden(eventos, entorno, d, procesar));
   }
   return VACIA();
 }

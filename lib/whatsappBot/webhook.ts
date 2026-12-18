@@ -14,14 +14,23 @@ export type EventoWhatsApp =
   | { tipo: "no_texto"; id: string; numero: string; clase: ClaseNoTexto; ts: number }
   | { tipo: "eco"; id: string; numero: string; texto: string | null; ts: number };
 
-/** `firma` es la cabecera X-Hub-Signature-256 (`sha256=<hex>`). */
-export function verificarFirma(cuerpo: string, firma: string | null, appSecret: string): boolean {
+/**
+ * `firma` es la cabecera X-Hub-Signature-256 (`sha256=<hex>`). `cuerpo` son
+ * los bytes tal como llegaron (la ruta los pasa así); un texto se firma en UTF-8.
+ */
+export function verificarFirma(
+  cuerpo: string | Uint8Array,
+  firma: string | null,
+  appSecret: string,
+): boolean {
   if (typeof appSecret !== "string" || appSecret === "") return false;
   if (typeof firma !== "string" || !firma.startsWith("sha256=")) return false;
   const hex = firma.slice("sha256=".length);
   if (!/^[0-9a-fA-F]{64}$/.test(hex)) return false;
   try {
-    const esperado = createHmac("sha256", appSecret).update(cuerpo, "utf8").digest();
+    const esperado = createHmac("sha256", appSecret)
+      .update(typeof cuerpo === "string" ? Buffer.from(cuerpo, "utf8") : cuerpo)
+      .digest();
     const recibido = Buffer.from(hex, "hex");
     return recibido.length === esperado.length && timingSafeEqual(recibido, esperado);
   } catch {

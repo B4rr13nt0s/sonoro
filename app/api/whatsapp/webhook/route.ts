@@ -61,10 +61,11 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const inicio = Date.now();
-  // Una sola lectura del cuerpo: la firma se verifica sobre estos bytes.
-  const cuerpo = await req.text();
+  // Una sola lectura del cuerpo: la firma se verifica sobre estos bytes, tal cual.
+  const cuerpo = new Uint8Array(await req.arrayBuffer());
   return manejarPost(cuerpo, req.headers.get("x-hub-signature-256"), {
     entorno: leerEntornoBot(process.env),
+    inicio,
     programar: after,
     crearDeps: dependenciasReales(inicio),
   });
