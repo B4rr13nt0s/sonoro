@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import type { ResultadoTurno } from "./agente.ts";
 import { crearAlmacenMemoria, crearDatosMemoria, type CandadosMemoria } from "./almacen-memoria.ts";
 import type { EntornoBot } from "./config.ts";
-import { TOPE_DIARIO, diaGuatemala, type EstadoChat } from "./dueno.ts";
+import { MOTIVO_TOPE, TOPE_DIARIO, diaGuatemala, type EstadoChat } from "./dueno.ts";
 import { ESCRITURA_MS, ESPERA_RAFAGA_MS, procesarEvento, type Dependencias } from "./procesar.ts";
 import { PRIMERA_LINEA_PEDIDO } from "../whatsapp/message.ts";
 import { FRASE_TRASPASO } from "./textos.ts";
@@ -44,16 +44,16 @@ const respuestaTexto = (t = "Con gusto le ayudo."): ResultadoTurno => ({
 // Como en producción: cada invocación (cada `m.deps`) tiene su propia instancia
 // del almacén —con sus propios tokens de candado— y todas comparten los datos
 // y los candados, como un solo Redis.
-function montar(extra: Partial<Dependencias> = {}) {
+function montar(extra: Partial<Dependencias> = {}, reloj: () => number = Date.now) {
   const candados: CandadosMemoria = new Map();
   const datos = crearDatosMemoria();
-  const almacen = crearAlmacenMemoria(candados, datos);
+  const almacen = crearAlmacenMemoria(candados, datos, reloj);
   const enviados: { numero: string; texto: string }[] = [];
   const turnos: ParamTurno[] = [];
   let siguiente = 0;
   let responder: (p: ParamTurno) => Promise<ResultadoTurno> = async () => respuestaTexto();
   const nuevasDeps = (): Dependencias => ({
-    almacen: crearAlmacenMemoria(candados, datos),
+    almacen: crearAlmacenMemoria(candados, datos, reloj),
     entorno,
     enviar: async (numero, t) => {
       enviados.push({ numero, texto: t });
@@ -313,7 +313,9 @@ test("la respuesta 51 del día: envía la frase de traspaso", async () => {
     m.enviados.map((e) => e.texto),
     [FRASE_TRASPASO],
   );
-  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "byron");
+  const e = await m.almacen.leerChat(NUM);
+  assert.equal(e?.dueno, "byron");
+  assert.equal(e?.motivo, MOTIVO_TOPE);
 });
 
 test("el tope también se respeta entre vueltas del mismo candado", async () => {
@@ -537,4 +539,149 @@ test("MAX_VUELTAS agotado con mensajes pendientes: una línea al log con el cont
   } finally {
     log.mock.restore();
   }
+});
+
+const DIA = 24 * 60 * 60 * 1000;
+
+test("el eco del envío del bot que llega ANTES de que Meta responda no pasa el chat a Byron", async () => {
+  const m = montar({
+    enviar: async (numero, t) => {
+      // Meta manda el eco (otro webhook) antes de devolver el id del envío.
+      await procesarEvento(
+        { tipo: "eco", id: "wamid.eco1", numero, texto: t, ts: AHORA.getTime() },
+        m.deps,
+      );
+      m.enviados.push({ numero, texto: t });
+      return "wamid.eco1";
+    },
+  });
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  assert.deepEqual(
+    m.enviados.map((e) => e.texto),
+    ["Con gusto le ayudo."],
+  );
+  const e = await m.almacen.leerChat(NUM);
+  assert.equal(e?.dueno, "bot");
+  assert.equal(e?.respuestasHoy, 1);
+  assert.deepEqual(
+    (await m.almacen.leerHistorial(NUM)).map((h) => [h.autor, h.texto]),
+    [
+      ["cliente", "hola"],
+      ["bot", "Con gusto le ayudo."],
+    ],
+  );
+});
+
+test("el eco de la frase de traspaso no se guarda como mensaje de Byron ni cambia el motivo", async () => {
+  let n = 0;
+  const m = montar({
+    enviar: async (numero, t) => {
+      n += 1;
+      await procesarEvento(
+        { tipo: "eco", id: `wamid.eco${n}`, numero, texto: `  ${t}\n`, ts: AHORA.getTime() },
+        m.deps,
+      );
+      m.enviados.push({ numero, texto: t });
+      return `wamid.eco${n}`;
+    },
+  });
+  m.alResponder(async () => ({ tipo: "traspaso", motivo: "Quiere cerrar el pedido" }));
+  await procesarEvento(texto("m1", "lo quiero"), m.deps);
+  assert.deepEqual(
+    m.enviados.map((e) => e.texto),
+    [FRASE_TRASPASO],
+  );
+  const e = await m.almacen.leerChat(NUM);
+  assert.equal(e?.dueno, "byron");
+  assert.equal(e?.motivo, "Quiere cerrar el pedido");
+  assert.deepEqual(
+    (await m.almacen.leerHistorial(NUM)).map((h) => h.autor),
+    ["cliente", "bot"],
+  );
+});
+
+test("el eco de Byron con otro texto durante el envío sí le pasa el chat", async () => {
+  const m = montar({
+    enviar: async (numero, t) => {
+      await procesarEvento(
+        { tipo: "eco", id: "e-byron", numero, texto: "Yo le atiendo", ts: AHORA.getTime() },
+        m.deps,
+      );
+      m.enviados.push({ numero, texto: t });
+      return "wamid.bot1";
+    },
+  });
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  const e = await m.almacen.leerChat(NUM);
+  assert.equal(e?.dueno, "byron");
+  assert.equal(e?.motivo, "Byron escribió en el chat");
+  assert.ok((await m.almacen.leerHistorial(NUM)).some((h) => h.autor === "byron"));
+});
+
+test("cada envío del bot descuenta un solo eco: Byron repitiendo el mismo texto sí toma el chat", async () => {
+  const m = montar();
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  const eco = (id: string): EventoWhatsApp => ({
+    tipo: "eco",
+    id,
+    numero: NUM,
+    texto: "Con gusto le ayudo.",
+    ts: AHORA.getTime(),
+  });
+  await procesarEvento(eco("wamid.eco-a"), m.deps);
+  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "bot");
+  await procesarEvento(eco("wamid.eco-b"), m.deps);
+  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "byron");
+});
+
+test("un mensaje de hace más de 24 horas se guarda pero no se contesta", async () => {
+  const m = montar();
+  const viejo = AHORA.getTime() - DIA - 1;
+  await procesarEvento({ tipo: "texto", id: "m1", numero: NUM, texto: "hola", ts: viejo }, m.deps);
+  assert.equal(m.turnos.length, 0);
+  assert.equal(m.enviados.length, 0);
+  assert.deepEqual(
+    (await m.almacen.leerHistorial(NUM)).map((h) => [h.autor, h.texto]),
+    [["cliente", "hola"]],
+  );
+  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "bot");
+});
+
+test("un pedido del carrito de hace más de 24 horas pasa a Byron sin enviar la frase", async () => {
+  const m = montar();
+  await procesarEvento(
+    {
+      tipo: "texto",
+      id: "m1",
+      numero: NUM,
+      texto: `${PRIMERA_LINEA_PEDIDO}\n\n1x Algo — Q 10.00\nRef: SNR-A7K2M`,
+      ts: AHORA.getTime() - 2 * DIA,
+    },
+    m.deps,
+  );
+  assert.equal(m.enviados.length, 0);
+  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "byron");
+});
+
+test("un ts en el futuro no alarga la vida del chat ni del historial", async () => {
+  const t0 = AHORA.getTime();
+  let reloj = t0;
+  const m = montar({ ahora: () => new Date(reloj) }, () => reloj);
+  const futuro = t0 + 10 * DIA;
+  await procesarEvento({ tipo: "eco", id: "e-foto", numero: NUM, texto: null, ts: futuro }, m.deps);
+  reloj = t0 + 30 * DIA - 1;
+  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "byron");
+  reloj = t0 + 30 * DIA;
+  assert.equal(await m.almacen.leerChat(NUM), null);
+
+  reloj = t0;
+  const m2 = montar({ ahora: () => new Date(reloj) }, () => reloj);
+  await procesarEvento(
+    { tipo: "texto", id: "m1", numero: NUM, texto: "hola", ts: futuro },
+    m2.deps,
+  );
+  assert.equal(m2.enviados.length, 1);
+  reloj = t0 + 30 * DIA;
+  assert.equal(await m2.almacen.leerChat(NUM), null);
+  assert.deepEqual(await m2.almacen.leerHistorial(NUM), []);
 });

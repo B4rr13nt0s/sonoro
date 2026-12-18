@@ -5,6 +5,8 @@ import { esPedidoDelCarrito } from "./textos.ts";
 import type { EventoWhatsApp } from "./webhook.ts";
 
 export const TOPE_DIARIO = 50;
+/** El motivo con que un chat pasa a Byron al llegar al tope del día (aquí y en procesar.ts). */
+export const MOTIVO_TOPE = `Llegó al tope de ${TOPE_DIARIO} respuestas del día`;
 /** Tope de cada lista de precios guardada con el chat (se quedan los más nuevos). */
 export const MAX_PRECIOS = 200;
 
@@ -134,7 +136,7 @@ export function aplicarEvento(
   }
   if (actual.respuestasHoy >= TOPE_DIARIO) {
     return {
-      estado: pasarAByron(actual, `Llegó al tope de ${TOPE_DIARIO} respuestas del día`, ahora),
+      estado: pasarAByron(actual, MOTIVO_TOPE, ahora),
       accion: "traspasar",
     };
   }

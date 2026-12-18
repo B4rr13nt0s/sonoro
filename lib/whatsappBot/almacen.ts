@@ -36,6 +36,14 @@ export interface Almacen {
   guardarChat(numero: string, estado: EstadoChat, ultimoMensaje?: number): Promise<void>;
   leerHistorial(numero: string): Promise<EntradaHistorial[]>;
   guardarHistorial(numero: string, entradas: EntradaHistorial[]): Promise<void>;
+  /**
+   * Anota, ANTES de enviarlo, la huella de un texto que el bot va a mandar a
+   * ese número; vive `ms`. Es para reconocer su eco aunque llegue antes de que
+   * Meta devuelva el id del envío.
+   */
+  anotarEnvio(numero: string, huella: string, ms: number): Promise<void>;
+  /** true si había una huella igual anotada para ese número; la quita (una por eco). */
+  consumirEnvio(numero: string, huella: string): Promise<boolean>;
   chatsConByron(): Promise<ChatConByron[]>;
   leerPausa(): Promise<boolean>;
   ponerPausa(valor: boolean): Promise<void>;
@@ -142,6 +150,11 @@ const kChat = (n: string) => `${PREFIJO_CHAT}${n}`;
 const kHist = (n: string) => `wa:hist:${n}`;
 const kVisto = (id: string) => `wa:visto:${id}`;
 const kCandado = (n: string) => `wa:candado:${n}`;
+// Huellas (sha-256) de lo que el bot está enviando: vive unos minutos y no
+// lleva el texto.
+const kEnviando = (n: string) => `wa:enviando:${n}`;
+/** Huellas pendientes por número como máximo (un turno manda una o dos). */
+export const MAX_ENVIOS_PENDIENTES = 10;
 const K_PAUSA = "wa:pausa";
 const K_CONFIG = "wa:config";
 // Sin índice de chats con Byron (hasta diciembre de 2026 había un set,
@@ -244,6 +257,17 @@ export function crearAlmacenUpstash(ahora: () => number = Date.now): Almacen {
       tx.set(kHist(numero), JSON.stringify(recortado), { pxat: vence });
       tx.pexpireat(kChat(numero), vence);
       await tx.exec();
+    },
+    async anotarEnvio(numero, huella, ms) {
+      const tx = redis.multi();
+      tx.rpush(kEnviando(numero), huella);
+      tx.ltrim(kEnviando(numero), -MAX_ENVIOS_PENDIENTES, -1);
+      tx.pexpire(kEnviando(numero), ms);
+      await tx.exec();
+    },
+    async consumirEnvio(numero, huella) {
+      // LREM es atómico: dos ecos iguales a la vez consumen una huella cada uno.
+      return (await redis.lrem(kEnviando(numero), 1, huella)) > 0;
     },
     async chatsConByron() {
       const salida: ChatConByron[] = [];

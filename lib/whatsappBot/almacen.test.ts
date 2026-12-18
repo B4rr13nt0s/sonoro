@@ -317,3 +317,41 @@ test("almacén: un chat con Byron sin mensajes en 30 días vuelve solo al bot", 
   assert.deepEqual(await a.chatsConByron(), []);
   assert.equal(await a.leerChat("502"), null);
 });
+
+test("almacén: un chat sin historial (foto de Byron el día 0) devuelto el día 25 vence el día 30", async () => {
+  const NUM = "50252955555";
+  const t0 = 1_000_000_000_000;
+  let ahora = t0;
+  const datos = crearDatosMemoria();
+  const a = crearAlmacenMemoria(new Map(), datos, () => ahora);
+  // El eco sin texto no entra al historial: el ancla es solo `ultimoMensaje`.
+  await a.guardarChat(NUM, estado("byron"), t0);
+  assert.deepEqual(await a.leerHistorial(NUM), []);
+  ahora = t0 + 25 * DIA;
+  assert.equal(await devolverChat(a, NUM, new Date(ahora), async () => {}), "devuelto");
+  ahora = t0 + 30 * DIA - 1;
+  assert.equal((await a.leerChat(NUM))?.dueno, "bot");
+  ahora = t0 + 30 * DIA;
+  assert.equal(await a.leerChat(NUM), null);
+  assert.equal(datos.chats.has(NUM) || datos.historiales.has(NUM), false);
+});
+
+test("envíos pendientes: una huella anotada se consume una sola vez", async () => {
+  const a = crearAlmacenMemoria();
+  assert.equal(await a.consumirEnvio("502", "h1"), false);
+  await a.anotarEnvio("502", "h1", 120_000);
+  await a.anotarEnvio("502", "h2", 120_000);
+  assert.equal(await a.consumirEnvio("503", "h1"), false, "es de otro número");
+  assert.equal(await a.consumirEnvio("502", "h2"), true);
+  assert.equal(await a.consumirEnvio("502", "h1"), true);
+  assert.equal(await a.consumirEnvio("502", "h1"), false);
+});
+
+test("envíos pendientes: vencen con su vida", async () => {
+  const t0 = 1_000_000_000_000;
+  let ahora = t0;
+  const a = crearAlmacenMemoria(new Map(), crearDatosMemoria(), () => ahora);
+  await a.anotarEnvio("502", "h1", 120_000);
+  ahora = t0 + 120_000;
+  assert.equal(await a.consumirEnvio("502", "h1"), false);
+});

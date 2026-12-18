@@ -25,10 +25,13 @@
 // del cliente recibido en este mismo procesamiento (o en la ráfaga que este
 // procesamiento atiende con el candado).
 
+import { createHash } from "node:crypto";
+
 import type { ResultadoTurno, responderTurno } from "./agente.ts";
 import type { Almacen, EntradaHistorial } from "./almacen.ts";
 import { configInicial, enListaDePrueba, type EntornoBot } from "./config.ts";
 import {
+  MOTIVO_TOPE,
   TOPE_DIARIO,
   aplicarEvento,
   contarRespuesta,
@@ -65,7 +68,28 @@ export const ESCRITURA_MS = 5000;
 export const PASO_ESCRITURA_MS = 25;
 export const ESPERA_ESCRITURA_MAX_MS = 8000;
 
-const MOTIVO_TOPE = `Llegó al tope de ${TOPE_DIARIO} respuestas del día`;
+/**
+ * Vida de la huella de un envío del bot (`anotarEnvio`): de sobra para que
+ * llegue su eco, si Meta lo manda, y poco para que una huella vieja tape un
+ * mensaje de Byron con el mismo texto.
+ */
+export const VIDA_ENVIO_MS = 120_000;
+/**
+ * Un mensaje del cliente más viejo que esto se guarda pero no se contesta: los
+ * repetidos se recuerdan un día (`wa:visto`) y fuera de la ventana de 24 horas
+ * de Meta el envío fallaría igual.
+ */
+export const VIGENCIA_EVENTO_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Huella de un texto para reconocer el eco de un envío del bot: sha-256 del
+ * texto normalizado (NFC, espacios colapsados, sin orillas). Se guarda la
+ * huella y no el texto.
+ */
+export function huellaTexto(texto: string): string {
+  const normal = texto.normalize("NFC").replace(/\s+/g, " ").trim();
+  return createHash("sha256").update(normal).digest("hex");
+}
 
 const ETIQUETA_NO_TEXTO: Record<ClaseNoTexto, string> = {
   audio: "[audio]",
@@ -89,15 +113,16 @@ export interface Dependencias {
   ahora: () => Date;
 }
 
-function entradaDelEvento(evento: EventoWhatsApp): EntradaHistorial | null {
+/** `ts`: el del evento, ya acotado a `ahora` (procesarEvento). */
+function entradaDelEvento(evento: EventoWhatsApp, ts: number): EntradaHistorial | null {
   switch (evento.tipo) {
     case "texto":
-      return { autor: "cliente", texto: evento.texto, ts: evento.ts };
+      return { autor: "cliente", texto: evento.texto, ts };
     case "no_texto":
-      return { autor: "cliente", texto: ETIQUETA_NO_TEXTO[evento.clase], ts: evento.ts };
+      return { autor: "cliente", texto: ETIQUETA_NO_TEXTO[evento.clase], ts };
     case "eco":
       // Un eco sin texto (una foto que mandó Byron) cambia el dueño, pero no entra al historial.
-      return evento.texto === null ? null : { autor: "byron", texto: evento.texto, ts: evento.ts };
+      return evento.texto === null ? null : { autor: "byron", texto: evento.texto, ts };
   }
 }
 
@@ -166,15 +191,18 @@ function respuestasDeHoy(estado: EstadoChat, ahora: Date): number {
 }
 
 /**
- * Envía un texto y recuerda su id como visto: si Meta llegara a devolver como
- * eco (`smb_message_echoes`) lo que mandó el bot, ese eco se descarta como
- * repetido y no le pasa el chat a Byron. true si se envió.
+ * Envía un texto y lo recuerda dos veces, por si Meta devolviera como eco
+ * (`smb_message_echoes`) lo que mandó el bot y le pasara el chat a Byron:
+ * ANTES de enviar anota la huella del texto (el eco es otro webhook y puede
+ * llegar antes de que Meta responda este envío; `procesarEvento` lo reconoce
+ * por la huella), y después marca su id como visto. true si se envió.
  */
 async function enviarYRecordar(
   numero: string,
   texto: string,
   deps: Dependencias,
 ): Promise<boolean> {
+  await deps.almacen.anotarEnvio(numero, huellaTexto(texto), VIDA_ENVIO_MS);
   let id: string | null;
   try {
     id = await deps.enviar(numero, texto);
@@ -317,8 +345,23 @@ export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias)
   // 2. Meta reintenta lo que no recibió a tiempo: se procesa una sola vez.
   if (!(await almacen.marcarVisto(evento.id))) return;
 
+  // El eco de lo que envió el bot (anotado antes de enviar): ni cambia el
+  // dueño ni entra al historial como de Byron. Cada envío descuenta un eco.
+  if (
+    evento.tipo === "eco" &&
+    evento.texto !== null &&
+    (await almacen.consumirEnvio(numero, huellaTexto(evento.texto)))
+  ) {
+    return;
+  }
+
+  // Un `ts` en el futuro (reloj de Meta, o un payload raro) no puede llevar el
+  // vencimiento más allá de 30 días desde hoy.
+  const ahoraMs = deps.ahora().getTime();
+  const ts = Math.min(evento.ts, ahoraMs);
+
   // 3 y 4. Historial y dueño del chat, juntos con el candado de escritura.
-  const entrada = entradaDelEvento(evento);
+  const entrada = entradaDelEvento(evento, ts);
   // Se asigna dentro del callback: `as` evita que TS lo estreche a "nada".
   let accion = "nada" as Accion;
   const escrito = await conEscritura(numero, deps, "evento", async () => {
@@ -326,10 +369,13 @@ export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias)
     const r = aplicarEvento(await almacen.leerChat(numero), evento, deps.ahora());
     // Todo evento es un mensaje y mueve el ancla de los 30 días, también el
     // que no entra al historial (el eco de una foto de Byron).
-    await almacen.guardarChat(numero, r.estado, evento.ts);
+    await almacen.guardarChat(numero, r.estado, ts);
     accion = r.accion;
   });
   if (!escrito) return;
+  // Un mensaje de hace más de 24 horas queda guardado, sin respuesta: ni la
+  // frase de traspaso ni un turno con Claude.
+  if (ahoraMs - ts > VIGENCIA_EVENTO_MS) return;
   if (accion === "traspasar") {
     await enviarFraseTraspaso(numero, deps);
     return;
