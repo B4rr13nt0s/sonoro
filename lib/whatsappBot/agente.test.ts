@@ -8,11 +8,12 @@ import { formatQ } from "../format/precio.ts";
 import {
   COMO_PEDIR,
   comoPedirBot,
-  CUOTAS,
+  DESCUENTO_BOT,
   ENVIOS,
   GARANTIA_ALCANCE,
   GARANTIA_ANULA,
   INSTALACION_PROCESO,
+  PAGOS_BOT,
 } from "../politicas.ts";
 import { responderTurno, type ClienteClaude, type PreciosDelChat } from "./agente.ts";
 import type { EntradaHistorial } from "./almacen.ts";
@@ -331,13 +332,48 @@ test("un monto que escribió Byron no cuenta como permitido", async () => {
 test("pasar_a_byron → traspaso con su motivo, sin más llamadas", async () => {
   const { cliente, peticiones } = clienteFalso([
     herramienta(
-      { id: "p", name: "pasar_a_byron", input: { motivo: "Quiere cerrar el pedido" } },
+      { id: "p", name: "pasar_a_byron", input: { motivo: "Quiere cerrar", pidio_persona: false } },
       { id: "q", name: "listar_marcas", input: { categoria: null } },
     ),
   ]);
   const r = await turno(cliente);
-  assert.deepEqual(r, { tipo: "traspaso", motivo: "Quiere cerrar el pedido" });
+  assert.deepEqual(r, { tipo: "traspaso", motivo: "Quiere cerrar", pidioPersona: false });
   assert.equal(peticiones.length, 1);
+});
+
+test("pasar_a_byron con pidio_persona → lo dice el resultado", async () => {
+  const { cliente } = clienteFalso([
+    herramienta({
+      id: "p",
+      name: "pasar_a_byron",
+      input: { motivo: "Pide una persona", pidio_persona: true },
+    }),
+  ]);
+  assert.deepEqual(await turno(cliente), {
+    tipo: "traspaso",
+    motivo: "Pide una persona",
+    pidioPersona: true,
+  });
+});
+
+test("pasar_a_byron con mensaje del instalador → sale si pasa la revisión; otro texto, no", async () => {
+  const con = async (mensaje: string) => {
+    const { cliente } = clienteFalso([
+      herramienta({
+        id: "p",
+        name: "pasar_a_byron",
+        input: { motivo: "Confirmar", pidio_persona: false, mensaje },
+      }),
+    ]);
+    const r = await turno(cliente);
+    assert.ok(r.tipo === "traspaso");
+    return r.mensaje;
+  };
+  const bueno =
+    "Según nuestra documentación, el radio es compatible con su Civic, pero antes de confirmarle al 100% permítame consultarle a nuestro instalador.";
+  assert.equal(await con(bueno), bueno);
+  assert.equal(await con(`${bueno} Cuesta ${formatQ(123_456)}.`), undefined);
+  assert.equal(await con("Ya casi le contestan."), undefined);
 });
 
 test("pasar_a_byron sin motivo útil → motivo por defecto; uno largo se recorta", async () => {
@@ -347,6 +383,7 @@ test("pasar_a_byron sin motivo útil → motivo por defecto; uno largo se recort
   assert.deepEqual(await turno(sinMotivo.cliente), {
     tipo: "traspaso",
     motivo: "El bot pidió pasar a Byron",
+    pidioPersona: false,
   });
   const largo = clienteFalso([
     herramienta({ id: "p", name: "pasar_a_byron", input: { motivo: "x".repeat(500) } }),
@@ -451,7 +488,8 @@ test("instruccionesBot: determinista, de usted, con las políticas palabra por p
   for (const t of [
     INSTALACION_PROCESO,
     ENVIOS,
-    CUOTAS,
+    PAGOS_BOT,
+    DESCUENTO_BOT,
     GARANTIA_ALCANCE,
     GARANTIA_ANULA,
     comoPedirBot(NEGOCIO.sitio),
@@ -477,6 +515,21 @@ test("instruccionesBot: pedir que se borren los datos pasa a su superior", () =>
   const a = instruccionesBot(NEGOCIO);
   const lista = a.slice(a.indexOf("# Pasar a su superior"), a.indexOf("# Fuera de tema"));
   assert.match(lista, /pide que se borren su número o sus mensajes/);
+});
+
+test("instruccionesBot: el vehículo solo para instalar o si el cliente lo pide; la foto va al final", () => {
+  const a = instruccionesBot(NEGOCIO);
+  const seccion = (desde: string, hasta: string) => a.slice(a.indexOf(desde), a.indexOf(hasta));
+  const vehiculo = seccion("# Vehículo del cliente", "# Instalación");
+  assert.match(vehiculo, /no pregunte por él/);
+  assert.match(vehiculo, /pero no el año, pida el año/);
+  assert.match(vehiculo, /permítame consultarle a nuestro instalador/);
+  assert.match(vehiculo, /ninguno de nuestros equipos está pensado para usarse en moto/);
+  assert.match(seccion("# Instalación", "# Políticas"), /fotografía de la sección del vehículo/);
+  // Recomendar ya no pide el vehículo.
+  assert.doesNotMatch(seccion("# Recomendar", "# Vehículo del cliente"), /vehículo/);
+  // No se ofrece consultar ni trasladar: de eso se encarga el código.
+  assert.doesNotMatch(a, /ofrezca consultarlo/);
 });
 
 test("instruccionesBot sin datos del negocio: dice que no los tiene", () => {

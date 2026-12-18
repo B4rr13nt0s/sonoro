@@ -28,6 +28,8 @@ import { preciosEnTexto } from "./seguridad.ts";
 
 export const MAX_PRODUCTOS_BUSQUEDA = 10;
 export const MAX_PRODUCTOS_POR_GRUPO = 8;
+/** Cuántos de menor precio se agregan cuando la lista no cabe entera. */
+export const MAX_MAS_ECONOMICOS = 3;
 const MAX_TEXTO = 300;
 
 // ---------------------------------------------------------------------------
@@ -47,7 +49,8 @@ export const HERRAMIENTAS: BetaTool[] = [
       "canales y rangos («de 8 a 10 pulgadas», «más de 500 W»). Los demás campos filtran antes de " +
       "buscar; use null para no filtrar. Con `consulta` vacía y algún filtro, lista por relevancia. " +
       `Categorías: ${NOMBRES_CATEGORIAS}. Devuelve hasta ${MAX_PRODUCTOS_BUSQUEDA} productos con precio, ` +
-      "cuota, disponibilidad, specs destacadas y enlace, más el total. No ofrece lo agotado " +
+      "disponibilidad, specs destacadas y enlace, más el total; si hay más de los que caben, " +
+      "`masEconomicos` trae los de menor precio de TODOS los resultados. No ofrece lo agotado " +
       "(salvo que la consulta sea un código exacto). Si `modo` no es «exacta», los resultados son " +
       "aproximados y `correccion` o `cercania` dicen por qué: dígaselo al cliente. " +
       "Si viene `marcaNoManejada`, Sonoro no ofrece esa marca: dígaselo al cliente con claridad y " +
@@ -72,10 +75,10 @@ export const HERRAMIENTAS: BetaTool[] = [
           description: "Marca del producto (p. ej. «Memphis») o null.",
         },
         uso: {
-          type: ["string", "null"],
-          enum: ["carro", "marino", "motorsports", null],
+          // Con `enum` la API no acepta una lista de tipos: va en `anyOf`.
+          anyOf: [{ type: "string", enum: ["carro", "marino", "motorsports"] }, { type: "null" }],
           description:
-            "Para qué es el equipo: carro, marino (lanchas) o motorsports (UTV, motos), o null.",
+            "Para qué es el equipo: carro, marino (lanchas) o motorsports (UTV), o null.",
         },
         precio_max_q: {
           type: ["number", "null"],
@@ -133,7 +136,8 @@ export const HERRAMIENTAS: BetaTool[] = [
       "escribió el cliente: marca, modelo, año y, si la hay, versión («Toyota Corolla 2012», " +
       "«civic 2010», «mazda 3 2015»). Si falta un dato devuelve `falta` (modelo, año o versión) con " +
       "las `opciones`: pregúntele al cliente y vuelva a llamarla con el texto completo. Si el " +
-      "vehículo no está en la guía devuelve `noEstaEnLaGuia`. Solo cubre receptores y bocinas de " +
+      "vehículo no está en la guía devuelve `noEstaEnLaGuia`. Cada lista trae algunos productos; los " +
+      "códigos de los demás que también caben vienen en `tambienCaben`. Solo cubre receptores y bocinas de " +
       "carro.",
     strict: true,
     input_schema: {
@@ -149,10 +153,11 @@ export const HERRAMIENTAS: BetaTool[] = [
     name: "pasar_a_byron",
     description:
       "Pasa la conversación a Byron, el encargado de Sonoro. Úsela cuando el cliente pide una " +
-      "persona, quiere cerrar un pedido, cotizar o agendar una instalación, negociar precio o " +
-      "pregunta por descuentos, factura o condiciones no publicadas; cuando hay un reclamo, una " +
-      "garantía o un pedido ya hecho; cuando el cliente está molesto; o cuando no pudo resolver " +
-      "tras dos intentos. Después de usarla no escriba nada más en ese turno.",
+      "persona, quiere cerrar un pedido, negociar precio, concretar un descuento del que usted ya le habló, o pregunta por " +
+      "factura o condiciones no publicadas; cuando quiere una instalación y ya se reunieron los " +
+      "datos; cuando hay un reclamo, una garantía o un pedido ya hecho; cuando el cliente está " +
+      "molesto; cuando falta información o el tema está fuera de alcance; o cuando no pudo " +
+      "resolver tras dos intentos. Después de usarla no escriba nada más en ese turno.",
     strict: true,
     input_schema: {
       type: "object",
@@ -160,10 +165,25 @@ export const HERRAMIENTAS: BetaTool[] = [
       properties: {
         motivo: {
           type: "string",
-          description: "Motivo corto, para Byron (p. ej. «quiere cerrar el pedido»).",
+          description:
+            "Motivo corto, para Byron (p. ej. «quiere cerrar el pedido»). En una instalación, los " +
+            "datos reunidos: qué instalar, modelo y año.",
+        },
+        pidio_persona: {
+          type: "boolean",
+          description:
+            "true solo si el cliente pidió expresamente hablar con una persona; si no, false. " +
+            "Decide qué frase recibe el cliente.",
+        },
+        mensaje: {
+          type: ["string", "null"],
+          description:
+            "null, salvo al pasar el chat para que el instalador confirme si un producto le queda al " +
+            "vehículo: ahí, lo que recibe el cliente («Según nuestra documentación, … pero antes de " +
+            "confirmarle al 100% permítame consultarle a nuestro instalador.»).",
         },
       },
-      required: ["motivo"],
+      required: ["motivo", "pidio_persona", "mensaje"],
     },
   },
 ];
@@ -219,14 +239,25 @@ class Salida {
   readonly precios: number[] = [];
   readonly preciosProducto: number[] = [];
 
-  /** Precio, precio antes y cuota de un producto, con los centavos anotados. */
-  precio(p: { precioCents: number; sku: string }, precioAntesCents: number | undefined) {
+  /**
+   * Precio, precio antes y (solo `conCuota`) cuota de un producto, con los
+   * centavos anotados. La cuota va solo en ver_producto: en las listas el
+   * modelo la repetía en cada precio, y el cliente la quiere solo si pregunta.
+   */
+  precio(
+    p: { precioCents: number; sku: string },
+    precioAntesCents: number | undefined,
+    conCuota = false,
+  ) {
     this.preciosProducto.push(p.precioCents);
-    this.precios.push(p.precioCents, calcularCuotaCents(p.precioCents, 6));
-    const salida: { precio: string; precioAntes?: string; cuota: string } = {
+    this.precios.push(p.precioCents);
+    const salida: { precio: string; precioAntes?: string; cuota?: string } = {
       precio: formatQ(p.precioCents),
-      cuota: lineaCuota(p.precioCents),
     };
+    if (conCuota) {
+      this.precios.push(calcularCuotaCents(p.precioCents, 6));
+      salida.cuota = lineaCuota(p.precioCents);
+    }
     if (precioAntesCents !== undefined) {
       this.precios.push(precioAntesCents);
       salida.precioAntes = formatQ(precioAntesCents);
@@ -515,6 +546,16 @@ function buscarProductos(input: z.infer<typeof BuscarSchema>, ctx: ContextoBot):
     ...detalles,
     filtros,
     productos: lista.slice(0, MAX_PRODUCTOS_BUSQUEDA).map((p) => tarjeta(p, ctx, salida)),
+    // Sin esto el modelo llamaba «el más económico» al más barato de los que
+    // vio, con otros más baratos fuera de la lista.
+    ...(lista.length > MAX_PRODUCTOS_BUSQUEDA
+      ? {
+          masEconomicos: [...lista]
+            .sort((a, b) => a.precioCents - b.precioCents || compararRelevancia(a, b))
+            .slice(0, MAX_MAS_ECONOMICOS)
+            .map((p) => tarjeta(p, ctx, salida)),
+        }
+      : {}),
   });
 }
 
@@ -544,7 +585,7 @@ function verProducto(input: z.infer<typeof VerProductoSchema>, ctx: ContextoBot)
     marca: producto.marca,
     categoria: producto.categoria,
     descripcion: producto.descripcionCorta,
-    ...salida.precio(producto, producto.precioAntesCents),
+    ...salida.precio(producto, producto.precioAntesCents, true),
     disponibilidad: DISPONIBILIDAD[producto.disponibilidad],
     ficha: producto.specsFicha.map(specTexto),
     nota: "Datos publicados por el fabricante.",
@@ -603,6 +644,13 @@ function compatible(c: ProductoCompatible, ctx: ContextoBot, salida: Salida) {
       : {}),
   };
 }
+
+/**
+ * Los que no entraron en la lista: código y cómo entra. Sin ellos el modelo le decía al
+ * cliente que un producto que sí cabe «no aparece en la guía».
+ */
+const losDemas = (lista: readonly ProductoCompatible[]) =>
+  lista.slice(MAX_PRODUCTOS_POR_GRUPO).map((x) => ({ sku: x.producto.sku, estado: x.estado.tipo }));
 
 const ESTADOS =
   "cabe: entra directo · con_pieza: entra con la pieza indicada · con_accesorios: entra con " +
@@ -701,11 +749,20 @@ function compatibilidadVehiculo(
     receptores: c.receptores
       .slice(0, MAX_PRODUCTOS_POR_GRUPO)
       .map((x) => compatible(x, ctx, salida)),
+    tambienCaben: losDemas(c.receptores),
     bocinas: c.grupos.map((g) => ({
       ubicacion: g.ubicacion,
       medidas: g.medidas,
       total: g.bocinas.length,
       productos: g.bocinas.slice(0, MAX_PRODUCTOS_POR_GRUPO).map((x) => compatible(x, ctx, salida)),
+      tambienCaben: losDemas(g.bocinas),
+      // Con la lista vacía y nada más, el modelo decía que la guía no traía
+      // la medida.
+      ...(g.bocinas.length === 0
+        ? {
+            sinProductos: `Aquí van bocinas de ${g.medidas.join(" o ")}, y Sonoro no tiene de esa medida.`,
+          }
+        : {}),
     })),
   });
 }

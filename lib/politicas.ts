@@ -32,15 +32,18 @@ export const CUOTAS_CONDICIONES =
  * final de los resultados del selector de vehículos de /buscar. Texto del
  * negocio, palabra por palabra (noviembre de 2026).
  */
-export const INSTALACION =
-  "Incluye instalación básica. En caso de que se requiera una instalación más compleja, accesorios o componentes para llevar a cabo el trabajo, dicha instalación y artículos adicionales se cobran por aparte y tienen un costo añadido.";
+const INSTALACION_COMPLEJA =
+  "En caso de que se requiera una instalación más compleja, accesorios o componentes para llevar a cabo el trabajo, dicha instalación y artículos adicionales se cobran por aparte y tienen un costo añadido.";
+export const INSTALACION = `Incluye instalación básica. ${INSTALACION_COMPLEJA}`;
 
 /**
- * Cómo se instala: con cita, y adelanto si es compleja. Texto del negocio,
+ * Cómo se instala. Abre con la frase de Byron («En la compra de nuestros
+ * productos se incluye una instalación básica»): «la instalación incluye lo
+ * básico» dice otra cosa. Con cita, y adelanto si es compleja. Texto del negocio,
  * borrador pendiente de aprobación de Byron; solo lo usa el bot de WhatsApp.
  * No define qué es básica o compleja ni precios (CLAUDE.md § Decisiones abiertas).
  */
-export const INSTALACION_PROCESO = `${INSTALACION} Las instalaciones se realizan con cita: si usted adquiere un producto y desea que se lo instalemos, acordamos un día y una hora. Si la instalación es compleja, además del pago de los productos se da un adelanto del valor de la instalación cotizada. Sonoro solamente instala productos vendidos por Sonoro.`;
+export const INSTALACION_PROCESO = `En la compra de nuestros productos se incluye una instalación básica. ${INSTALACION_COMPLEJA} Las instalaciones se realizan con cita: si usted adquiere un producto y desea que se lo instalemos, acordamos un día y una hora. Si la instalación es compleja, además del pago de los productos se da un adelanto del valor de la instalación cotizada. Sonoro solamente instala productos vendidos por Sonoro.`;
 
 /** CLAUDE.md regla 4. */
 export const GARANTIA_ALCANCE = "La garantía de Sonoro cubre únicamente desperfectos de fábrica.";
@@ -60,8 +63,18 @@ export const COMO_PEDIR =
  */
 export function comoPedirBot(sitio: string): string {
   const carrito = new URL("/carrito", sitio).toString();
-  return `Hay dos formas de hacer su pedido. Una: agregue los productos al carrito en ${sitio}, revise el resumen en ${carrito} y presione «Pedir por WhatsApp»; eso abre esta conversación con el pedido ya redactado, y el pedido se confirma aquí con Sonoro, no al presionar el botón. Otra: seguir por aquí, y cuando quiera cerrar el pedido lo traslado con mi superior.`;
+  return `Hay dos formas de hacer su pedido. Una: agregue los productos al carrito en ${sitio}, revise el resumen en ${carrito} y presione «Pedir por WhatsApp»; eso abre esta conversación con el pedido ya redactado, y el pedido se confirma aquí con Sonoro, no al presionar el botón. Otra: seguir por aquí, díganos qué productos quiere y el pedido se confirma en esta misma conversación.`;
 }
+
+/**
+ * Métodos de pago y descuento, solo para el bot de WhatsApp (Byron, 18 de
+ * diciembre de 2026). El descuento es condicional y sin porcentaje ni monto:
+ * `revisarRespuesta` (lib/whatsappBot/seguridad.ts) no deja pasar otra cosa.
+ */
+export const PAGOS_BOT =
+  "Aceptamos pagos por transferencia o con tarjeta (NeoLink), y ofrecemos hasta 6 pagos precio contado por medio de NeoCuotas.";
+export const DESCUENTO_BOT =
+  "Si su método de pago es por transferencia, se le podría hacer un descuento.";
 
 /** CLAUDE.md regla 3. */
 export const SIN_PAGO_EN_LINEA = "No hay pago en línea.";

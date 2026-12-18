@@ -88,6 +88,19 @@ test("las herramientas son estrictas y piden todos sus campos", () => {
   }
 });
 
+// La API rechaza con 400 la petición ENTERA si un campo junta `enum` con una
+// lista de tipos (`type: ["string", "null"]`): el bot no contestaba nada. Lo
+// encontró bot:evaluar con Claude real; el cliente simulado no valida schemas.
+test("ningún campo de las herramientas junta enum con una lista de tipos", () => {
+  const revisar = (nodo: unknown, ruta: string): void => {
+    if (nodo === null || typeof nodo !== "object") return;
+    const { type, enum: valores } = nodo as { type?: unknown; enum?: unknown };
+    assert.ok(!(Array.isArray(valores) && Array.isArray(type)), ruta);
+    for (const [clave, hijo] of Object.entries(nodo)) revisar(hijo, `${ruta}.${clave}`);
+  };
+  for (const h of HERRAMIENTAS) revisar(h.input_schema, h.name);
+});
+
 test("buscar_productos: subwoofer de una marca → solo esa marca y solo subwoofers", async () => {
   const r = await busqueda({ consulta: "subwoofer", marca: "memphis" });
   const productos = r.json.productos as ProductoSalida[];
@@ -117,10 +130,11 @@ test("buscar_productos: una marca que Sonoro no maneja → alternativas sin esa 
     "Sonoro no maneja la marca «Kicker». Estos son productos de las marcas que sí maneja con lo demás que pidió.",
   );
   assert.equal((r.json.filtros as { marca?: string }).marca, undefined);
-  // Los precios cubren las alternativas mostradas.
+  // Los precios cubren las alternativas mostradas, con las más económicas.
+  const mostrados = [...productos, ...((r.json.masEconomicos ?? []) as ProductoSalida[])];
   assert.deepEqual(
     sinRepetir(r.preciosProducto),
-    sinRepetir(productos.map((p) => preciosEnTexto(p.precio)[0])),
+    sinRepetir(mostrados.map((p) => preciosEnTexto(p.precio)[0])),
   );
 });
 
@@ -365,11 +379,50 @@ test("compatibilidad_vehiculo: «corolla 2012» → grupos de bocinas", async ()
   assert.ok(r.precios.length > 0);
 });
 
+test("compatibilidad_vehiculo: lo que no entra en la lista va en tambienCaben", async () => {
+  const r = await correr("compatibilidad_vehiculo", { texto: "Honda Civic 2010" });
+  const mostrados = (r.json.receptores as { sku: string }[]).map((x) => x.sku);
+  const demas = r.json.tambienCaben as { sku: string; estado: string }[];
+  const resto = demas.map((x) => x.sku);
+  assert.ok(demas.every((x) => x.estado));
+  assert.ok(resto.length > 0);
+  assert.equal(mostrados.length + resto.length, r.json.totalReceptores);
+  assert.ok([...mostrados, ...resto].includes("MVH-S235BT"));
+  type Grupo = { total: number; productos: unknown[]; tambienCaben: unknown[] };
+  for (const g of r.json.bocinas as Grupo[]) {
+    assert.equal(g.productos.length + g.tambienCaben.length, g.total);
+  }
+});
+
+test("buscar_productos: con más resultados de los que caben, trae los más económicos", async () => {
+  const r = await busqueda({ consulta: "", categoria: "Subwoofers" });
+  const menor = Math.min(
+    ...activos
+      .filter((p) => perteneceACategoria(p, "Subwoofers") && p.disponibilidad !== "agotado")
+      .map((p) => p.precioCents),
+  );
+  const baratos = r.json.masEconomicos as ProductoSalida[];
+  assert.equal(baratos.length, 3);
+  assert.equal(porSku.get(baratos[0].sku)!.precioCents, menor);
+  // Si todo cabe en la lista, no hace falta.
+  const una = await busqueda({ consulta: "", categoria: "Subwoofers", marca: "Pioneer" });
+  assert.equal(una.json.masEconomicos, undefined);
+});
+
 test("compatibilidad_vehiculo: «mazda 3» → falta el año, con opciones", async () => {
   const r = await correr("compatibilidad_vehiculo", { texto: "mazda 3" });
   assert.equal(r.json.falta, "año");
   assert.ok((r.json.opciones as unknown[]).length > 0);
   assert.deepEqual(r.precios, []);
+});
+
+test("compatibilidad_vehiculo: una ubicación sin bocinas de su medida lo dice", async () => {
+  const r = await correr("compatibilidad_vehiculo", { texto: "Mazda 3 2012" });
+  const grupos = r.json.bocinas as { total: number; medidas: string[]; sinProductos?: string }[];
+  const vacios = grupos.filter((g) => g.total === 0);
+  assert.ok(vacios.length > 0);
+  for (const g of grupos) assert.equal(g.sinProductos !== undefined, g.total === 0);
+  assert.ok(vacios[0].sinProductos!.includes(vacios[0].medidas[0]));
 });
 
 test("compatibilidad_vehiculo: la versión escrita elige el vehículo", async () => {

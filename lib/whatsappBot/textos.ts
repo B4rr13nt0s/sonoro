@@ -2,7 +2,17 @@
 // y el reconocimiento del pedido que arma el carrito del sitio.
 import { PRIMERA_LINEA_PEDIDO } from "../whatsapp/message.ts";
 
-/** Frase de traspaso, palabra por palabra (decisión del negocio). */
+/**
+ * Lo que recibe el cliente cuando el chat pasa a Byron por cualquier razón que
+ * no sea haber pedido una persona: le da tiempo a Byron de contestar, sin
+ * anunciar un traslado (Byron, 18 de diciembre de 2026).
+ */
+export const FRASE_ESPERA = "Permítame un momento, por favor.";
+
+/**
+ * Frase de traspaso, palabra por palabra (decisión del negocio). Solo cuando el
+ * cliente pidió hablar con una persona.
+ */
 export const FRASE_TRASPASO =
   "Lo traslado con mi superior para que continúe con usted por aquí. Le contestará en cuanto pueda.";
 

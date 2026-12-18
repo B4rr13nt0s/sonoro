@@ -42,7 +42,7 @@ import {
   type EstadoChat,
 } from "./dueno.ts";
 import { numeroOculto } from "./meta.ts";
-import { FRASE_TRASPASO } from "./textos.ts";
+import { FRASE_ESPERA, FRASE_TRASPASO } from "./textos.ts";
 import type { ClaseNoTexto, EventoWhatsApp } from "./webhook.ts";
 
 /** Cuánto se espera, con el candado tomado, a que el cliente termine de escribir. */
@@ -218,12 +218,27 @@ async function enviarYRecordar(
   return true;
 }
 
-async function enviarFraseTraspaso(numero: string, deps: Dependencias): Promise<void> {
-  if (!(await enviarYRecordar(numero, FRASE_TRASPASO, deps))) return;
-  await conEscritura(numero, deps, "frase de traspaso", () =>
+/** ¿Lo último que escribió el bot le pide una foto al cliente? */
+function pidioFoto(historial: EntradaHistorial[]): boolean {
+  const ultimo = historial.findLast((h) => h.autor === "bot");
+  return ultimo !== undefined && /\bfoto(?:s|graf[ií]as?)?\b/iu.test(ultimo.texto);
+}
+
+/** La frase que recibe el cliente cuando un turno pasa el chat a Byron. */
+export function avisoDe(r: Extract<ResultadoTurno, { tipo: "traspaso" }>): string {
+  return r.pidioPersona ? FRASE_TRASPASO : (r.mensaje ?? FRASE_ESPERA);
+}
+
+/**
+ * Lo que recibe el cliente al pasar el chat a Byron: FRASE_TRASPASO solo si
+ * pidió una persona; en lo demás, FRASE_ESPERA o el mensaje del turno (`avisoDe`).
+ */
+async function enviarAviso(numero: string, frase: string, deps: Dependencias): Promise<void> {
+  if (!(await enviarYRecordar(numero, frase, deps))) return;
+  await conEscritura(numero, deps, "aviso de traspaso", () =>
     agregarAlHistorial(deps.almacen, numero, {
       autor: "bot",
-      texto: FRASE_TRASPASO,
+      texto: frase,
       ts: deps.ahora().getTime(),
     }),
   );
@@ -276,7 +291,9 @@ async function contestar(
     // El tope se revisa en cada vuelta: un mensaje que entró con 49
     // respuestas mientras se contestaba la 50 no recibe la 51.
     if (respuestasDeHoy(estado, ahora) >= TOPE_DIARIO) {
-      if (await guardarConByron(numero, MOTIVO_TOPE, deps)) await enviarFraseTraspaso(numero, deps);
+      if (await guardarConByron(numero, MOTIVO_TOPE, deps)) {
+        await enviarAviso(numero, FRASE_ESPERA, deps);
+      }
       return fin();
     }
 
@@ -290,7 +307,9 @@ async function contestar(
     if (!antesDeEnviar || antesDeEnviar.dueno !== "bot") return fin();
 
     if (r.tipo === "traspaso") {
-      if (await guardarConByron(numero, r.motivo, deps)) await enviarFraseTraspaso(numero, deps);
+      if (await guardarConByron(numero, r.motivo, deps)) {
+        await enviarAviso(numero, avisoDe(r), deps);
+      }
       return fin();
     }
     if (r.tipo === "traspaso_silencioso") {
@@ -366,7 +385,12 @@ export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias)
   let accion = "nada" as Accion;
   const escrito = await conEscritura(numero, deps, "evento", async () => {
     if (entrada) await agregarAlHistorial(almacen, numero, entrada);
-    const r = aplicarEvento(await almacen.leerChat(numero), evento, deps.ahora());
+    const r = aplicarEvento(
+      await almacen.leerChat(numero),
+      evento,
+      deps.ahora(),
+      pidioFoto(await almacen.leerHistorial(numero)),
+    );
     // Todo evento es un mensaje y mueve el ancla de los 30 días, también el
     // que no entra al historial (el eco de una foto de Byron).
     await almacen.guardarChat(numero, r.estado, ts);
@@ -374,10 +398,10 @@ export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias)
   });
   if (!escrito) return;
   // Un mensaje de hace más de 24 horas queda guardado, sin respuesta: ni la
-  // frase de traspaso ni un turno con Claude.
+  // frase de espera ni un turno con Claude.
   if (ahoraMs - ts > VIGENCIA_EVENTO_MS) return;
   if (accion === "traspasar") {
-    await enviarFraseTraspaso(numero, deps);
+    await enviarAviso(numero, FRASE_ESPERA, deps);
     return;
   }
   if (accion === "nada") return;

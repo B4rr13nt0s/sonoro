@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import { UMBRAL_ENVIO_GRATIS_CENTS } from "../cart/envio.ts";
 import { calcularCuotaCents, formatQ, lineaCuota } from "../format/precio.ts";
+import { DESCUENTO_BOT, PAGOS_BOT } from "../politicas.ts";
 import {
   LARGO_MAXIMO,
   type PreciosPermitidos,
@@ -143,9 +144,18 @@ test("revisarRespuesta: promesas prohibidas", () => {
     "Le aviso cuando llegue.",
     "Le escribo mañana con el dato.",
     "Le hacemos un descuento.",
+    "Por transferencia le hacemos un descuento.",
+    "Se le podría hacer un descuento.",
+    "Por transferencia se le podría hacer un descuento del 5%.",
+    "Por transferencia se le podría hacer un descuento de 100 quetzales.",
+    "Por transferencia se le podría hacer un descuento. Sería del cinco por ciento.",
+    "Aceptamos transferencia. Le podría hacer un descuento.",
   ];
   for (const texto of casos) assert.ok(revisarRespuesta(texto, permitidos), texto);
   assert.ok(PROMESAS_PROHIBIDAS.length >= 5);
+  for (const t of [DESCUENTO_BOT, PAGOS_BOT, `${DESCUENTO_BOT} ¿Pagaría por transferencia?`]) {
+    assert.equal(revisarRespuesta(t, permitidos), null, t);
+  }
   assert.equal(
     revisarRespuesta(
       "La garantía cubre desperfectos de fábrica. ¿Le ayudo con algo más?",

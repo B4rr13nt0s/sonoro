@@ -4,10 +4,16 @@ import assert from "node:assert/strict";
 import type { ResultadoTurno } from "./agente.ts";
 import { crearAlmacenMemoria, crearDatosMemoria, type CandadosMemoria } from "./almacen-memoria.ts";
 import type { EntornoBot } from "./config.ts";
-import { MOTIVO_TOPE, TOPE_DIARIO, diaGuatemala, type EstadoChat } from "./dueno.ts";
+import {
+  MOTIVO_FOTO_PEDIDA,
+  MOTIVO_TOPE,
+  TOPE_DIARIO,
+  diaGuatemala,
+  type EstadoChat,
+} from "./dueno.ts";
 import { ESCRITURA_MS, ESPERA_RAFAGA_MS, procesarEvento, type Dependencias } from "./procesar.ts";
 import { PRIMERA_LINEA_PEDIDO } from "../whatsapp/message.ts";
-import { FRASE_TRASPASO } from "./textos.ts";
+import { FRASE_ESPERA, FRASE_TRASPASO } from "./textos.ts";
 import type { EventoWhatsApp } from "./webhook.ts";
 
 const NUM = "50252955555";
@@ -215,7 +221,7 @@ test("un eco sin texto en un chat nuevo: el chat queda con Byron aunque no haya 
   assert.deepEqual(await m.almacen.leerHistorial(NUM), []);
 });
 
-test("pedido del carrito: envía la frase de traspaso y no llama al turno", async () => {
+test("pedido del carrito: envía la frase de espera y no llama al turno", async () => {
   const m = montar();
   await procesarEvento(
     texto("m1", `${PRIMERA_LINEA_PEDIDO}\n\n1x Algo — Q 10.00\nRef: SNR-A7K2M`),
@@ -224,13 +230,13 @@ test("pedido del carrito: envía la frase de traspaso y no llama al turno", asyn
   assert.equal(m.turnos.length, 0);
   assert.deepEqual(
     m.enviados.map((e) => e.texto),
-    [FRASE_TRASPASO],
+    [FRASE_ESPERA],
   );
   const e = await m.almacen.leerChat(NUM);
   assert.equal(e?.dueno, "byron");
   assert.equal(e?.motivo, "Pedido del carrito SNR-A7K2M");
   const hist = await m.almacen.leerHistorial(NUM);
-  assert.deepEqual(hist.at(-1), { autor: "bot", texto: FRASE_TRASPASO, ts: AHORA.getTime() });
+  assert.deepEqual(hist.at(-1), { autor: "bot", texto: FRASE_ESPERA, ts: AHORA.getTime() });
 });
 
 test("audio: no envía nada; el chat queda con Byron", async () => {
@@ -304,14 +310,14 @@ test("número fuera de la lista de prueba: ni envío ni historial", async () => 
   assert.equal(await m.almacen.marcarVisto("m1"), true);
 });
 
-test("la respuesta 51 del día: envía la frase de traspaso", async () => {
+test("la respuesta 51 del día: envía la frase de espera", async () => {
   const m = montar();
   await m.almacen.guardarChat(NUM, estado({ respuestasHoy: TOPE_DIARIO }), Date.now());
   await procesarEvento(texto("m1", "hola"), m.deps);
   assert.equal(m.turnos.length, 0);
   assert.deepEqual(
     m.enviados.map((e) => e.texto),
-    [FRASE_TRASPASO],
+    [FRASE_ESPERA],
   );
   const e = await m.almacen.leerChat(NUM);
   assert.equal(e?.dueno, "byron");
@@ -333,23 +339,75 @@ test("el tope también se respeta entre vueltas del mismo candado", async () => 
   assert.equal(m.turnos.length, 1);
   assert.deepEqual(
     m.enviados.map((e) => e.texto),
-    ["r", FRASE_TRASPASO],
+    ["r", FRASE_ESPERA],
   );
   assert.equal((await m.almacen.leerChat(NUM))?.dueno, "byron");
 });
 
-test("traspaso del turno: pasa a Byron y envía la frase", async () => {
+test("traspaso del turno: pasa a Byron y envía la frase de espera", async () => {
   const m = montar();
-  m.alResponder(async () => ({ tipo: "traspaso", motivo: "Quiere cerrar el pedido" }));
+  m.alResponder(async () => ({
+    tipo: "traspaso",
+    motivo: "Quiere cerrar el pedido",
+    pidioPersona: false,
+  }));
   await procesarEvento(texto("m1", "lo quiero"), m.deps);
   assert.deepEqual(
     m.enviados.map((e) => e.texto),
-    [FRASE_TRASPASO],
+    [FRASE_ESPERA],
   );
   const e = await m.almacen.leerChat(NUM);
   assert.equal(e?.dueno, "byron");
   assert.equal(e?.motivo, "Quiere cerrar el pedido");
-  assert.equal((await m.almacen.leerHistorial(NUM)).at(-1)?.texto, FRASE_TRASPASO);
+  assert.equal((await m.almacen.leerHistorial(NUM)).at(-1)?.texto, FRASE_ESPERA);
+});
+
+test("el cliente pidió una persona: la frase de traspaso", async () => {
+  const m = montar();
+  m.alResponder(async () => ({ tipo: "traspaso", motivo: "Pide persona", pidioPersona: true }));
+  await procesarEvento(texto("m1", "quiero hablar con alguien"), m.deps);
+  assert.deepEqual(
+    m.enviados.map((e) => e.texto),
+    [FRASE_TRASPASO],
+  );
+});
+
+test("traspaso con mensaje: el cliente recibe ese mensaje y no la frase fija", async () => {
+  const m = montar();
+  const mensaje = "Según nuestra documentación… permítame consultarle a nuestro instalador.";
+  m.alResponder(async () => ({
+    tipo: "traspaso",
+    motivo: "Confirmar",
+    pidioPersona: false,
+    mensaje,
+  }));
+  await procesarEvento(texto("m1", "¿le queda?"), m.deps);
+  assert.deepEqual(
+    m.enviados.map((e) => e.texto),
+    [mensaje],
+  );
+  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "byron");
+});
+
+test("la foto que pidió el bot: frase de espera una vez, sin turno; sin pedirla, silencio", async () => {
+  const foto = (id: string) =>
+    ({ tipo: "no_texto", id, numero: NUM, clase: "imagen", ts: AHORA.getTime() }) as const;
+  const m = montar();
+  m.alResponder(async () => respuestaTexto("¿Nos puede mandar una fotografía del tablero?"));
+  await procesarEvento(texto("m1", "Es un Corolla 2012"), m.deps);
+  await procesarEvento(foto("f1"), m.deps);
+  await procesarEvento(foto("f2"), m.deps);
+  assert.equal(m.turnos.length, 1);
+  assert.deepEqual(
+    m.enviados.map((e) => e.texto),
+    ["¿Nos puede mandar una fotografía del tablero?", FRASE_ESPERA],
+  );
+  assert.equal((await m.almacen.leerChat(NUM))?.motivo, MOTIVO_FOTO_PEDIDA);
+
+  const sin = montar();
+  await procesarEvento(foto("f3"), sin.deps);
+  assert.equal(sin.enviados.length, 0);
+  assert.equal((await sin.almacen.leerChat(NUM))?.motivo, "Mandó una foto");
 });
 
 test("traspaso_silencioso: nada enviado; chat con Byron; una línea al log sin el texto", async () => {
@@ -572,7 +630,7 @@ test("el eco del envío del bot que llega ANTES de que Meta responda no pasa el 
   );
 });
 
-test("el eco de la frase de traspaso no se guarda como mensaje de Byron ni cambia el motivo", async () => {
+test("el eco de la frase de espera no se guarda como mensaje de Byron ni cambia el motivo", async () => {
   let n = 0;
   const m = montar({
     enviar: async (numero, t) => {
@@ -585,11 +643,15 @@ test("el eco de la frase de traspaso no se guarda como mensaje de Byron ni cambi
       return `wamid.eco${n}`;
     },
   });
-  m.alResponder(async () => ({ tipo: "traspaso", motivo: "Quiere cerrar el pedido" }));
+  m.alResponder(async () => ({
+    tipo: "traspaso",
+    motivo: "Quiere cerrar el pedido",
+    pidioPersona: false,
+  }));
   await procesarEvento(texto("m1", "lo quiero"), m.deps);
   assert.deepEqual(
     m.enviados.map((e) => e.texto),
-    [FRASE_TRASPASO],
+    [FRASE_ESPERA],
   );
   const e = await m.almacen.leerChat(NUM);
   assert.equal(e?.dueno, "byron");

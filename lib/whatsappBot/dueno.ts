@@ -56,6 +56,8 @@ const MOTIVO_NO_TEXTO: Record<Extract<EventoWhatsApp, { tipo: "no_texto" }>["cla
   otro: "Mandó un mensaje que no es texto",
 };
 
+export const MOTIVO_FOTO_PEDIDA = "Instalación: mandó la foto que pidió el bot";
+
 function nuevo(ahora: Date): EstadoChat {
   return {
     dueno: "bot",
@@ -104,10 +106,16 @@ export function contarRespuesta(estado: EstadoChat, ahora: Date): EstadoChat {
   return { ...e, respuestasHoy: e.respuestasHoy + 1 };
 }
 
+/**
+ * `fotoPedida`: lo último que escribió el bot pide una foto (la de una
+ * instalación). El bot no ve las fotos: la que llega es para Byron, y solo en
+ * ese caso el cliente recibe la frase de espera.
+ */
 export function aplicarEvento(
   estado: EstadoChat | null,
   evento: EventoWhatsApp | { tipo: "devolver" },
   ahora: Date,
+  fotoPedida = false,
 ): { estado: EstadoChat; accion: Accion } {
   const actual = alDia(estado ?? nuevo(ahora), ahora);
 
@@ -125,6 +133,9 @@ export function aplicarEvento(
     return { estado: pasarAByron(actual, "Byron escribió en el chat", ahora), accion: "nada" };
   }
   if (evento.tipo === "no_texto") {
+    if (evento.clase === "imagen" && fotoPedida) {
+      return { estado: pasarAByron(actual, MOTIVO_FOTO_PEDIDA, ahora), accion: "traspasar" };
+    }
     const motivo = MOTIVO_NO_TEXTO[evento.clase];
     return { estado: pasarAByron(actual, motivo, ahora), accion: "nada" };
   }

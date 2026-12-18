@@ -24,7 +24,7 @@ import { cargarContextoBot } from "../../lib/whatsappBot/catalogo.ts";
 import { sumarPrecios, type PreciosDelChat } from "../../lib/whatsappBot/dueno.ts";
 import { datosNegocio } from "../../lib/whatsappBot/instrucciones.ts";
 import { PLAZO_LLAMADA_MS } from "../../lib/whatsappBot/ruta.ts";
-import { FRASE_TRASPASO } from "../../lib/whatsappBot/textos.ts";
+import { avisoDe } from "../../lib/whatsappBot/procesar.ts";
 import {
   AYUDA,
   conversacionesElegidas,
@@ -123,7 +123,7 @@ async function main(): Promise<number> {
       }
       if (r.tipo === "traspaso") {
         console.log(`  Resultado: traspaso, motivo «${r.motivo}» (${medida})`);
-        console.log(sangria(FRASE_TRASPASO));
+        console.log(sangria(avisoDe(r)));
       } else {
         const extra = [
           r.status !== undefined ? `status ${r.status}` : "",

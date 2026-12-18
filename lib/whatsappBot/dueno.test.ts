@@ -5,6 +5,7 @@ import type { CartItem } from "../cart/types.ts";
 import { buildOrderMessage } from "../whatsapp/message.ts";
 import {
   MAX_PRECIOS,
+  MOTIVO_FOTO_PEDIDA,
   TOPE_DIARIO,
   aplicarEvento,
   contarRespuesta,
@@ -75,6 +76,18 @@ test("bot + no_texto: pasa a byron sin decir nada", () => {
   assert.equal(a.accion, "nada");
   const i = aplicarEvento(estado(), noTexto("imagen"), AHORA);
   assert.equal(i.estado.motivo, "Mandó una foto");
+});
+
+test("bot + foto que pidió el bot: pasa a byron con aviso; un audio, sin él", () => {
+  const i = aplicarEvento(estado(), noTexto("imagen"), AHORA, true);
+  assert.equal(i.estado.dueno, "byron");
+  assert.equal(i.estado.motivo, MOTIVO_FOTO_PEDIDA);
+  assert.equal(i.accion, "traspasar");
+  const a = aplicarEvento(estado(), noTexto("audio"), AHORA, true);
+  assert.equal(a.estado.motivo, "Mandó un audio");
+  assert.equal(a.accion, "nada");
+  // Con Byron, la segunda foto no vuelve a avisar.
+  assert.equal(aplicarEvento(i.estado, noTexto("imagen"), AHORA, true).accion, "nada");
 });
 
 test("bot + eco: pasa a byron sin decir nada", () => {

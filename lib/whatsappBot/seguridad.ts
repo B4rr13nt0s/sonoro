@@ -8,6 +8,7 @@
 // Puro: sin red ni disco.
 import { UMBRAL_ENVIO_GRATIS_CENTS } from "../cart/envio.ts";
 import { calcularCuotaCents, formatQ } from "../format/precio.ts";
+import { DESCUENTO_BOT } from "../politicas.ts";
 
 export const LARGO_MAXIMO = 1500;
 
@@ -45,7 +46,8 @@ const PLAZO = String.raw`${NUMERO_O_PALABRA}\s+(?:mes|meses|año|años|anos)`;
 
 /**
  * Lo que el bot no puede prometer: un plazo de garantía (no está definido,
- * CLAUDE.md § Decisiones abiertas), tiempos que nadie confirmó y descuentos.
+ * CLAUDE.md § Decisiones abiertas), tiempos que nadie confirmó. Los descuentos,
+ * aparte: `descuentoIndebido`.
  */
 export const PROMESAS_PROHIBIDAS: RegExp[] = [
   new RegExp(String.raw`garant[ií]a[^.\n]{0,60}?(?<![\p{L}\p{N}])${PLAZO}(?![\p{L}])`, "iu"),
@@ -54,8 +56,24 @@ export const PROMESAS_PROHIBIDAS: RegExp[] = [
   /(?<![\p{L}])(?:le|te|les)\s+avis(?:o|amos|ar[ée]|aremos)(?![\p{L}])/iu,
   /(?<![\p{L}])(?:le|te|les)\s+escrib(?:o|imos|ir[ée]|iremos)\s+mañana(?![\p{L}])/iu,
   /(?<![\p{L}])mañana\s+(?:le|te|les)\s+escrib/iu,
-  /(?<![\p{L}])descuentos?(?![\p{L}])/iu,
 ];
+
+const DESCUENTO = /(?<![\p{L}])descuentos?(?![\p{L}])/iu;
+const PORCENTAJE = /\d\s*%|(?<![\p{L}])por\s+ciento(?![\p{L}])/iu;
+
+/**
+ * Del descuento solo se puede decir que por transferencia «se le podría hacer»
+ * (DESCUENTO_BOT, lib/politicas.ts): en la misma oración, como posibilidad, y
+ * sin cifras; tampoco un porcentaje en otra parte del mensaje.
+ */
+function descuentoIndebido(texto: string): boolean {
+  const oraciones = texto.split(/(?<=[.!?])\s+|\n+/u).filter((o) => DESCUENTO.test(o));
+  if (oraciones.length === 0) return false;
+  return (
+    PORCENTAJE.test(texto) ||
+    oraciones.some((o) => !/transferencia/iu.test(o) || !/podr[ií]a/iu.test(o) || /\d/.test(o))
+  );
+}
 
 /**
  * Lo que el bot puede escribir como precio, separado en dos: `productos` son
@@ -150,7 +168,14 @@ export function revisarRespuesta(texto: string, permitidos: PreciosPermitidos): 
   if (promesas.length > 0) {
     problemas.push(
       `El mensaje promete algo que Sonoro no definió (${promesas.join(", ")}): ` +
-        "no dé plazos de garantía, tiempos ni descuentos; si el cliente los pide, páselo a Byron.",
+        "no dé plazos de garantía ni tiempos; si el cliente los pide, páselo a Byron.",
+    );
+  }
+
+  if (descuentoIndebido(texto)) {
+    problemas.push(
+      "Del descuento solo puede decir, en una misma oración y sin porcentajes ni cantidades: " +
+        `«${DESCUENTO_BOT}» Si el cliente quiere concretarlo, páselo a Byron.`,
     );
   }
 

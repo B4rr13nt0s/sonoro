@@ -10,7 +10,7 @@ import {
   buildProductInquiryMessage,
   buildVehicleInquiryMessage,
 } from "../whatsapp/message.ts";
-import { FRASE_TRASPASO, esPedidoDelCarrito, horarioLegible } from "./textos.ts";
+import { FRASE_ESPERA, FRASE_TRASPASO, esPedidoDelCarrito, horarioLegible } from "./textos.ts";
 
 const item: CartItem = {
   sku: "SQ12-D2",
@@ -61,8 +61,17 @@ test("la frase de traspaso no cambia", () => {
   );
 });
 
-test("INSTALACION_PROCESO parte de INSTALACION", () => {
-  assert.ok(INSTALACION_PROCESO.startsWith(`${INSTALACION} `));
+test("la frase de espera no anuncia un traslado", () => {
+  assert.equal(FRASE_ESPERA, "Permítame un momento, por favor.");
+});
+
+test("INSTALACION_PROCESO: la frase de Byron y la misma condición que INSTALACION", () => {
+  assert.ok(
+    INSTALACION_PROCESO.startsWith(
+      "En la compra de nuestros productos se incluye una instalación básica. En caso de que",
+    ),
+  );
+  assert.ok(INSTALACION_PROCESO.includes(INSTALACION.replace("Incluye instalación básica. ", "")));
   assert.ok(
     INSTALACION_PROCESO.endsWith("Sonoro solamente instala productos vendidos por Sonoro."),
   );

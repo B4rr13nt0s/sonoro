@@ -54,7 +54,10 @@ export type CausaSilencio =
 
 export type ResultadoTurno =
   | { tipo: "texto"; texto: string; precios: PreciosDelChat }
-  | { tipo: "traspaso"; motivo: string }
+  /** `pidioPersona`: el cliente pidió hablar con alguien; decide la frase que recibe. */
+  // `mensaje`: lo que recibe el cliente en lugar de la frase fija (compatibilidad
+  // por confirmar con el instalador); ya pasó la revisión.
+  | { tipo: "traspaso"; motivo: string; pidioPersona: boolean; mensaje?: string }
   | {
       tipo: "traspaso_silencioso";
       motivo: string;
@@ -140,6 +143,23 @@ function motivoValido(input: unknown): string {
       : undefined;
   if (typeof motivo !== "string" || !motivo.trim()) return MOTIVO_TRASPASO_DEFECTO;
   return motivo.trim().slice(0, MAX_MOTIVO);
+}
+
+function pidioPersona(input: unknown): boolean {
+  return (
+    typeof input === "object" &&
+    input !== null &&
+    (input as { pidio_persona?: unknown }).pidio_persona === true
+  );
+}
+
+/** Solo vale si de verdad remite al instalador: para lo demás está la frase fija. */
+function mensajeTraspaso(input: unknown): string | null {
+  const mensaje =
+    typeof input === "object" && input !== null
+      ? (input as { mensaje?: unknown }).mensaje
+      : undefined;
+  return typeof mensaje === "string" && /instalador/iu.test(mensaje) ? mensaje.trim() : null;
 }
 
 function textoDe(content: BetaContentBlock[]): string {
@@ -232,7 +252,20 @@ export async function responderTurno(e: {
         const usos = respuesta.content.filter((b): b is BetaToolUseBlock => b.type === "tool_use");
         // pasar_a_byron gana a cualquier otra herramienta de la misma respuesta.
         const traspaso = usos.find((u) => u.name === "pasar_a_byron");
-        if (traspaso) return { tipo: "traspaso", motivo: motivoValido(traspaso.input) };
+        if (traspaso) {
+          const mensaje = mensajeTraspaso(traspaso.input);
+          // Sin reintento: si no pasa la revisión, sale la frase fija.
+          const sirve =
+            mensaje !== null &&
+            revisarRespuesta(mensaje, { productos, otros: new Set([...otros, ...delCliente]) }) ===
+              null;
+          return {
+            tipo: "traspaso",
+            motivo: motivoValido(traspaso.input),
+            pidioPersona: pidioPersona(traspaso.input),
+            ...(sirve ? { mensaje } : {}),
+          };
+        }
         if (usos.length === 0) return callar("stop_inesperado");
 
         rondas += 1;
