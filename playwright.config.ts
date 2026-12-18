@@ -71,8 +71,9 @@ export default defineConfig({
   ],
   // Dos servidores del MISMO build: el de las pruebas y, en el 3101, uno sin
   // BOT_PASSWORD, para comprobar que sin la variable /bot no existe
-  // (e2e/bot.spec.ts). Playwright los levanta en orden: el segundo arranca
-  // cuando el primero ya compiló.
+  // (e2e/bot.spec.ts). Playwright levanta las entradas de `webServer` en orden,
+  // esperando a que cada una responda (runner/index.js: un `await` por tarea),
+  // así que el segundo arranca cuando el primero ya compiló.
   webServer: [
     {
       command: `npm run build && npm run start -- -p ${PORT}`,
@@ -106,7 +107,10 @@ export default defineConfig({
       command: `npm run start -- -p ${PORT_SIN_BOT}`,
       url: `http://localhost:${PORT_SIN_BOT}`,
       timeout: 120_000,
-      reuseExistingServer: !process.env.CI,
+      // Nunca uno que ya estuviera corriendo: un proceso suelto en el 3101 (de
+      // otro build, o con BOT_PASSWORD) haría pasar o fallar la prueba del 404
+      // por razones ajenas. Si el puerto está ocupado, Playwright falla y avisa.
+      reuseExistingServer: false,
       env: {
         SITE_URL: `http://localhost:${PORT_SIN_BOT}`,
         NEXT_PUBLIC_WHATSAPP_NUMBER: "50200000000",

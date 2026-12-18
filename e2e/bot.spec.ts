@@ -74,6 +74,8 @@ test("con la contraseña, sin almacén configurado lo dice y apaga los controles
   await expect(page.getByRole("radio", { name: "Sonnet 5.5" })).toBeDisabled();
   await expect(page.getByRole("radio", { name: "Bajo" })).toBeDisabled();
   await expect(page.getByRole("button", { name: /Pausar el bot/ })).toBeDisabled();
+  // El chat de la web no tiene qué hacer aquí: no se dibuja, como en /carrito.
+  await expect(page.getByRole("button", { name: "Preguntar" })).toHaveCount(0);
   expect(await page.locator("main").innerText()).not.toMatch(TELEFONO);
 });
 

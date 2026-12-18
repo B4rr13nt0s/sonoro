@@ -5,9 +5,11 @@ import { crearAlmacenMemoria, crearDatosMemoria } from "./almacen-memoria.ts";
 import type { EntradaHistorial } from "./almacen.ts";
 import { aplicarEvento, pasarAByron } from "./dueno.ts";
 import {
+  avisoDelPanel,
   buscarNumeroDeChat,
   configDelFormulario,
   desdeLegible,
+  filasDelPanel,
   devolverChat,
   idDeChat,
   numeroEnmascarado,
@@ -177,4 +179,68 @@ test("sin candado de escritura, devolver se rinde y no escribe", async () => {
     console.error = original;
   }
   assert.equal((await almacen.leerChat(NUMERO))?.dueno, "byron");
+});
+
+// ── Filas de la lista ────────────────────────────────────────────────────────
+
+test("las filas de la lista no llevan el número completo en ningún campo", () => {
+  const t = AHORA.getTime();
+  const filas = filasDelPanel(
+    [
+      {
+        numero: NUMERO,
+        estado: {
+          ...aplicarEvento(null, { tipo: "devolver" }, AHORA).estado,
+          dueno: "byron",
+          motivo: "Mandó un audio",
+          desde: t,
+        },
+        ultimo: { autor: "cliente", texto: "llámame al 52951234", ts: t },
+      },
+      {
+        numero: "50298769876",
+        estado: {
+          ...aplicarEvento(null, { tipo: "devolver" }, AHORA).estado,
+          dueno: "byron",
+          motivo: null,
+          desde: t - 1000,
+        },
+        ultimo: null,
+      },
+    ],
+    SECRETO,
+    AHORA,
+  );
+  assert.deepEqual(filas[0], {
+    id: idDeChat(NUMERO, SECRETO),
+    numero: "+502 •••• 1234",
+    desde: "hoy 10:42",
+    motivo: "Mandó un audio",
+    ultimo: "llámame al •••••••",
+  });
+  assert.equal(filas[1].motivo, null);
+  assert.equal(filas[1].ultimo, null);
+  assert.doesNotMatch(JSON.stringify(filas), /\d{8,}/);
+});
+
+test("las filas van del chat más reciente al más viejo", () => {
+  const base = aplicarEvento(null, { tipo: "devolver" }, AHORA).estado;
+  const chat = (numero: string, desde: number) => ({
+    numero,
+    estado: { ...base, dueno: "byron" as const, desde },
+    ultimo: null,
+  });
+  const filas = filasDelPanel([chat("50211111111", 1), chat("50222222222", 3)], SECRETO, AHORA);
+  assert.deepEqual(
+    filas.map((f) => f.numero),
+    ["+502 •••• 2222", "+502 •••• 1111"],
+  );
+});
+
+test("los avisos del panel salen de una lista fija: nada de la URL se muestra tal cual", () => {
+  assert.match(avisoDelPanel("no-devuelto")!, /No se pudo devolver/);
+  assert.match(avisoDelPanel("almacen")!, /almacén/);
+  for (const otro of [undefined, "", "constructor", "__proto__", "<script>", ["almacen"]]) {
+    assert.equal(avisoDelPanel(otro), null);
+  }
 });
