@@ -55,9 +55,15 @@ export const MAX_VUELTAS = 3;
 export const CANDADO_MS = 300_000;
 /** Vida del candado de escritura: unas pocas operaciones de Redis. */
 export const ESCRITURA_MS = 5000;
-/** Cada cuánto se reintenta tomar el candado de escritura, y hasta cuándo. */
+/**
+ * Cada cuánto se reintenta tomar el candado de escritura, y hasta cuándo. La
+ * espera es MAYOR que ESCRITURA_MS a propósito: si quien lo tenía se cayó sin
+ * soltarlo, vence antes de rendirse. Rendirse solo pasa con disputa continua,
+ * que en un solo chat no ocurre (el evento ya está marcado como visto y Meta
+ * no lo reintenta: se perdería).
+ */
 export const PASO_ESCRITURA_MS = 25;
-export const ESPERA_ESCRITURA_MAX_MS = 3000;
+export const ESPERA_ESCRITURA_MAX_MS = 8000;
 
 const MOTIVO_TOPE = `Llegó al tope de ${TOPE_DIARIO} respuestas del día`;
 

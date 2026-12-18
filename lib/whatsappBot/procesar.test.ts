@@ -5,7 +5,7 @@ import type { ResultadoTurno } from "./agente.ts";
 import { crearAlmacenMemoria, crearDatosMemoria, type CandadosMemoria } from "./almacen-memoria.ts";
 import type { EntornoBot } from "./config.ts";
 import { TOPE_DIARIO, diaGuatemala, type EstadoChat } from "./dueno.ts";
-import { ESPERA_RAFAGA_MS, procesarEvento, type Dependencias } from "./procesar.ts";
+import { ESCRITURA_MS, ESPERA_RAFAGA_MS, procesarEvento, type Dependencias } from "./procesar.ts";
 import { PRIMERA_LINEA_PEDIDO } from "../whatsapp/message.ts";
 import { FRASE_TRASPASO } from "./textos.ts";
 import type { EventoWhatsApp } from "./webhook.ts";
@@ -479,10 +479,15 @@ test("un eco que llega durante el envío: lo de después del envío no devuelve 
   );
 });
 
-test("sin el candado de escritura en ~3 s: se abandona el evento sin escribir y queda una línea al log", async () => {
+test("sin el candado de escritura en ~8 s (más que su vida): se abandona el evento sin escribir y queda una línea al log", async () => {
   const log = mock.method(console, "error", () => {});
   try {
-    const m = montar({ esperar: async () => {} });
+    let esperado = 0;
+    const m = montar({
+      esperar: async (ms) => {
+        esperado += ms;
+      },
+    });
     // Otra invocación tiene el candado de escritura y no lo suelta.
     const otra = m.deps.almacen;
     assert.equal(await otra.tomarCandado(`${NUM}:escritura`, 60_000), true);
@@ -490,6 +495,10 @@ test("sin el candado de escritura en ~3 s: se abandona el evento sin escribir y 
     assert.deepEqual(await m.almacen.leerHistorial(NUM), []);
     assert.equal(await m.almacen.leerChat(NUM), null);
     assert.equal(m.turnos.length, 0);
+    // Esperó más que la vida del candado: uno que quedó tomado por una
+    // invocación caída habría vencido antes de rendirse.
+    assert.ok(esperado >= 8000, `esperó ${esperado} ms`);
+    assert.ok(esperado > ESCRITURA_MS);
     const lineas = log.mock.calls.map((c) => c.arguments.join(" "));
     assert.equal(lineas.length, 1);
     assert.ok(lineas[0].includes("5555"));
