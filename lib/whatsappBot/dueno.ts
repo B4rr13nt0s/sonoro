@@ -5,6 +5,19 @@ import { esPedidoDelCarrito } from "./textos.ts";
 import type { EventoWhatsApp } from "./webhook.ts";
 
 export const TOPE_DIARIO = 50;
+/** Tope de cada lista de precios guardada con el chat (se quedan los más nuevos). */
+export const MAX_PRECIOS = 200;
+
+/**
+ * Los precios que el bot puede escribir, en arreglos (se guardan en JSON con
+ * el chat): `productos` son precios de producto (los únicos que se suman),
+ * `otros` cuotas, precios antes y topes. Vive aquí y no en agente.ts para que
+ * almacen.ts lo valide sin importar el agente.
+ */
+export interface PreciosDelChat {
+  productos: number[];
+  otros: number[];
+}
 
 export interface EstadoChat {
   dueno: "bot" | "byron";
@@ -14,7 +27,7 @@ export interface EstadoChat {
   /** Día de Guatemala (YYYY-MM-DD) al que se refiere `respuestasHoy`. */
   dia: string;
   respuestasHoy: number;
-  precios: number[];
+  precios: PreciosDelChat;
 }
 
 export type Accion = "contestar" | "traspasar" | "nada";
@@ -48,16 +61,36 @@ function nuevo(ahora: Date): EstadoChat {
     desde: ahora.getTime(),
     dia: diaGuatemala(ahora),
     respuestasHoy: 0,
-    precios: [],
+    precios: { productos: [], otros: [] },
+  };
+}
+
+function copiaPrecios(p: PreciosDelChat): PreciosDelChat {
+  return { productos: [...p.productos], otros: [...p.otros] };
+}
+
+/** Une dos listas sin repetidos; un precio repetido cuenta como nuevo. Máximo MAX_PRECIOS. */
+function unir(previos: number[], nuevos: number[]): number[] {
+  const nuevosSet = new Set(nuevos);
+  const unidos = [...previos.filter((p) => !nuevosSet.has(p)), ...new Set(nuevos)];
+  return unidos.slice(-MAX_PRECIOS);
+}
+
+/** Suma a los precios del chat los de un turno, con los más nuevos al final. Puro. */
+export function sumarPrecios(previos: PreciosDelChat, nuevos: PreciosDelChat): PreciosDelChat {
+  return {
+    productos: unir(previos.productos, nuevos.productos),
+    otros: unir(previos.otros, nuevos.otros),
   };
 }
 
 /** Copia del estado con el conteo del día reiniciado si el día cambió. */
 function alDia(estado: EstadoChat, ahora: Date): EstadoChat {
   const dia = diaGuatemala(ahora);
+  const precios = copiaPrecios(estado.precios);
   return dia === estado.dia
-    ? { ...estado, precios: [...estado.precios] }
-    : { ...estado, precios: [...estado.precios], dia, respuestasHoy: 0 };
+    ? { ...estado, precios }
+    : { ...estado, precios, dia, respuestasHoy: 0 };
 }
 
 export function pasarAByron(estado: EstadoChat, motivo: string, ahora: Date): EstadoChat {

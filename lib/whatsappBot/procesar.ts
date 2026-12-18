@@ -1,0 +1,274 @@
+// Orquestación de un evento del webhook, de punta a punta (spec § Recorrido de
+// un mensaje, § Quién tiene el chat): repetidos, historial, dueño del chat,
+// pausa, candado por chat, espera de ráfaga, turno con Claude, relectura del
+// dueño antes de enviar y traspasos. Todo lo de afuera llega en `Dependencias`,
+// así las pruebas no tocan Meta, Claude ni Redis.
+//
+// Para Task 9: un `Almacen` por evento, y el MISMO en toda la llamada. El
+// token del candado vive en la instancia del almacén (almacen.ts), así que
+// tomarlo con uno y soltarlo con otro no lo suelta: queda tomado hasta que vence.
+//
+// El bot nunca inicia una conversación: solo envía en respuesta a un mensaje
+// del cliente recibido en este mismo procesamiento (o en la ráfaga que este
+// procesamiento atiende con el candado).
+
+import type { ResultadoTurno, responderTurno } from "./agente.ts";
+import type { Almacen, EntradaHistorial } from "./almacen.ts";
+import { configInicial, enListaDePrueba, type EntornoBot } from "./config.ts";
+import {
+  TOPE_DIARIO,
+  aplicarEvento,
+  contarRespuesta,
+  diaGuatemala,
+  pasarAByron,
+  sumarPrecios,
+  type EstadoChat,
+} from "./dueno.ts";
+import { numeroOculto } from "./meta.ts";
+import { FRASE_TRASPASO } from "./textos.ts";
+import type { ClaseNoTexto, EventoWhatsApp } from "./webhook.ts";
+
+/** Cuánto se espera, con el candado tomado, a que el cliente termine de escribir. */
+export const ESPERA_RAFAGA_MS = 3000;
+/** Turnos de Claude como máximo por procesamiento (mensajes que llegan mientras se contesta). */
+export const MAX_VUELTAS = 3;
+/**
+ * Vida del candado. Cubre la espera y tres turnos con herramientas; si el
+ * proceso muere con el candado tomado, el chat queda sin bot hasta que vence.
+ * Debe ser al menos el `maxDuration` de la ruta (Task 9): si vence antes de
+ * terminar, otro evento podría contestar en paralelo.
+ */
+export const CANDADO_MS = 300_000;
+
+const MOTIVO_TOPE = `Llegó al tope de ${TOPE_DIARIO} respuestas del día`;
+
+const ETIQUETA_NO_TEXTO: Record<ClaseNoTexto, string> = {
+  audio: "[audio]",
+  imagen: "[foto]",
+  video: "[video]",
+  documento: "[documento]",
+  sticker: "[sticker]",
+  ubicacion: "[ubicación]",
+  otro: "[otro]",
+};
+
+export interface Dependencias {
+  almacen: Almacen;
+  entorno: EntornoBot;
+  /** Envía un texto; devuelve el id del mensaje de Meta (o null). Lanza si falla. */
+  enviar: (numero: string, texto: string) => Promise<string | null>;
+  turno: (
+    e: Omit<Parameters<typeof responderTurno>[0], "cliente" | "ctx" | "negocio">,
+  ) => Promise<ResultadoTurno>;
+  esperar: (ms: number) => Promise<void>;
+  ahora: () => Date;
+}
+
+function entradaDelEvento(evento: EventoWhatsApp): EntradaHistorial | null {
+  switch (evento.tipo) {
+    case "texto":
+      return { autor: "cliente", texto: evento.texto, ts: evento.ts };
+    case "no_texto":
+      return { autor: "cliente", texto: ETIQUETA_NO_TEXTO[evento.clase], ts: evento.ts };
+    case "eco":
+      // Un eco sin texto (una foto que mandó Byron) cambia el dueño, pero no entra al historial.
+      return evento.texto === null ? null : { autor: "byron", texto: evento.texto, ts: evento.ts };
+  }
+}
+
+// Leer y escribir el historial no es atómico: entre la lectura y la escritura
+// otro evento del mismo chat podría agregar algo y se perdería. Por eso se
+// relee justo antes de cada escritura, para que la ventana sea mínima.
+async function agregarAlHistorial(
+  almacen: Almacen,
+  numero: string,
+  entrada: EntradaHistorial,
+): Promise<void> {
+  const historial = await almacen.leerHistorial(numero);
+  await almacen.guardarHistorial(numero, [...historial, entrada]);
+}
+
+const pendientes = (historial: EntradaHistorial[]) =>
+  historial.filter((h) => h.autor === "cliente" && !h.respondida);
+
+const clave = (h: EntradaHistorial) => `${h.ts}\u0000${h.texto}`;
+
+function respuestasDeHoy(estado: EstadoChat, ahora: Date): number {
+  return estado.dia === diaGuatemala(ahora) ? estado.respuestasHoy : 0;
+}
+
+/**
+ * Envía un texto y recuerda su id como visto: si Meta llegara a devolver como
+ * eco (`smb_message_echoes`) lo que mandó el bot, ese eco se descarta como
+ * repetido y no le pasa el chat a Byron. true si se envió.
+ */
+async function enviarYRecordar(
+  numero: string,
+  texto: string,
+  deps: Dependencias,
+): Promise<boolean> {
+  let id: string | null;
+  try {
+    id = await deps.enviar(numero, texto);
+  } catch (error) {
+    const detalle =
+      error instanceof Error ? `${error.name}: ${error.message}` : "error desconocido";
+    console.error(
+      `[bot] no se pudo enviar al chat ${numeroOculto(numero)}: ${detalle.slice(0, 200)}`,
+    );
+    return false;
+  }
+  if (id) await deps.almacen.marcarVisto(id);
+  return true;
+}
+
+async function enviarFraseTraspaso(numero: string, deps: Dependencias): Promise<void> {
+  if (await enviarYRecordar(numero, FRASE_TRASPASO, deps)) {
+    await agregarAlHistorial(deps.almacen, numero, {
+      autor: "bot",
+      texto: FRASE_TRASPASO,
+      ts: deps.ahora().getTime(),
+    });
+  }
+}
+
+/** Pasa el chat a Byron sobre el estado más reciente (no sobre uno leído antes del turno). */
+async function guardarConByron(numero: string, motivo: string, deps: Dependencias): Promise<void> {
+  const ahora = deps.ahora();
+  const actual = await deps.almacen.leerChat(numero);
+  const base = actual ?? aplicarEvento(null, { tipo: "devolver" }, ahora).estado;
+  await deps.almacen.guardarChat(numero, pasarAByron(base, motivo, ahora));
+}
+
+/**
+ * Las vueltas con el candado tomado. `listo`: salió porque no quedaba nada
+ * sin contestar (puede valer la pena mirar otra vez al soltar el candado);
+ * si no, salió por otra razón (dueño, pausa, tope, traspaso, error, vueltas).
+ */
+async function contestar(
+  numero: string,
+  deps: Dependencias,
+  maxVueltas: number,
+): Promise<{ listo: boolean; vueltas: number }> {
+  const { almacen } = deps;
+  let vueltas = 0;
+  const fin = () => ({ listo: false, vueltas });
+
+  for (;;) {
+    const historial = await almacen.leerHistorial(numero);
+    const estado = await almacen.leerChat(numero);
+    if (!estado || estado.dueno !== "bot") return fin();
+    const sinContestar = pendientes(historial);
+    if (sinContestar.length === 0) return { listo: true, vueltas };
+    if (vueltas >= maxVueltas) return fin();
+    if (await almacen.leerPausa()) return fin();
+
+    const ahora = deps.ahora();
+    // El tope se revisa en cada vuelta: un mensaje que entró con 49
+    // respuestas mientras se contestaba la 50 no recibe la 51.
+    if (respuestasDeHoy(estado, ahora) >= TOPE_DIARIO) {
+      await guardarConByron(numero, MOTIVO_TOPE, deps);
+      await enviarFraseTraspaso(numero, deps);
+      return fin();
+    }
+
+    vueltas += 1;
+    const config = (await almacen.leerConfig()) ?? configInicial(process.env);
+    const r = await deps.turno({ historial, config, preciosPrevios: estado.precios, ahora });
+
+    // Byron pudo escribir desde la app mientras Claude generaba: se relee el
+    // dueño y, si cambió, lo generado se descarta.
+    const antesDeEnviar = await almacen.leerChat(numero);
+    if (!antesDeEnviar || antesDeEnviar.dueno !== "bot") return fin();
+
+    if (r.tipo === "traspaso") {
+      await guardarConByron(numero, r.motivo, deps);
+      await enviarFraseTraspaso(numero, deps);
+      return fin();
+    }
+    if (r.tipo === "traspaso_silencioso") {
+      // Sin el texto del cliente ni el número completo.
+      console.error(
+        `[bot] chat ${numeroOculto(numero)} pasó a Byron sin aviso causa=${r.causa} ` +
+          `status=${r.status ?? "-"}`,
+      );
+      await guardarConByron(numero, r.motivo, deps);
+      return fin();
+    }
+
+    if (!(await enviarYRecordar(numero, r.texto, deps))) return fin();
+
+    const momento = deps.ahora();
+    // Solo se marcan los mensajes que vio este turno; lo que llegó mientras
+    // tanto queda para la vuelta siguiente.
+    const vistos = new Set(sinContestar.map(clave));
+    const actual = await almacen.leerHistorial(numero);
+    await almacen.guardarHistorial(numero, [
+      ...actual.map((h) =>
+        h.autor === "cliente" && !h.respondida && vistos.has(clave(h))
+          ? { ...h, respondida: true }
+          : h,
+      ),
+      { autor: "bot", texto: r.texto, ts: momento.getTime() },
+    ]);
+
+    // Sobre el estado más reciente: si un eco lo pasó a Byron durante el
+    // envío, no se pisa.
+    const fresco = (await almacen.leerChat(numero)) ?? antesDeEnviar;
+    const contado = contarRespuesta(fresco, momento);
+    await almacen.guardarChat(numero, {
+      ...contado,
+      precios: sumarPrecios(contado.precios, r.precios),
+    });
+  }
+}
+
+/**
+ * Procesa un evento del webhook. Lanza solo si falla el almacén (Task 9 lo
+ * registra); un error al enviar se registra aquí y no se reintenta.
+ */
+export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias): Promise<void> {
+  const { almacen } = deps;
+  const numero = evento.numero;
+
+  // 1. Fuera de la lista de prueba: ni se guarda ni se marca como visto.
+  if (!enListaDePrueba(numero, deps.entorno.numerosPrueba)) return;
+  // 2. Meta reintenta lo que no recibió a tiempo: se procesa una sola vez.
+  if (!(await almacen.marcarVisto(evento.id))) return;
+
+  // 3. Historial.
+  const entrada = entradaDelEvento(evento);
+  if (entrada) await agregarAlHistorial(almacen, numero, entrada);
+
+  // 4. Dueño del chat.
+  const { estado, accion } = aplicarEvento(await almacen.leerChat(numero), evento, deps.ahora());
+  await almacen.guardarChat(numero, estado);
+  if (accion === "traspasar") {
+    await enviarFraseTraspaso(numero, deps);
+    return;
+  }
+  if (accion === "nada") return;
+
+  // 5. Pausa global: el chat queda sin respuesta del bot.
+  if (await almacen.leerPausa()) return;
+
+  // 6. Candado. Si otro procesamiento lo tiene, él contesta lo nuevo.
+  let restantes = MAX_VUELTAS;
+  let primera = true;
+  while (restantes > 0) {
+    if (!(await almacen.tomarCandado(numero, CANDADO_MS))) return;
+    let r: { listo: boolean; vueltas: number };
+    try {
+      if (primera) await deps.esperar(ESPERA_RAFAGA_MS);
+      primera = false;
+      r = await contestar(numero, deps, restantes);
+    } finally {
+      await almacen.soltarCandado(numero);
+    }
+    if (!r.listo) return;
+    restantes -= r.vueltas;
+    // Un mensaje que llegó entre la última revisión y el soltar encontró el
+    // candado tomado y se fue confiando en este procesamiento: se mira otra vez.
+    if (pendientes(await almacen.leerHistorial(numero)).length === 0) return;
+  }
+}

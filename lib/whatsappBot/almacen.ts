@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { Redis } from "@upstash/redis";
 
 import { configValida, type ConfigBot } from "./config.ts";
-import type { EstadoChat } from "./dueno.ts";
+import type { EstadoChat, PreciosDelChat } from "./dueno.ts";
 
 export interface EntradaHistorial {
   autor: "cliente" | "bot" | "byron";
@@ -52,6 +52,21 @@ export function recortarHistorial(entradas: EntradaHistorial[], ahora: number): 
   return vigentes.slice(-MAX_HISTORIAL);
 }
 
+function listaDeNumeros(x: unknown): number[] | null {
+  return Array.isArray(x) && x.every((p) => typeof p === "number" && Number.isFinite(p))
+    ? [...x]
+    : null;
+}
+
+// Un estado guardado con la forma vieja (`precios: number[]`) no pasa: se lee como null.
+function preciosValidos(x: unknown): PreciosDelChat | null {
+  if (typeof x !== "object" || x === null || Array.isArray(x)) return null;
+  const r = x as Record<string, unknown>;
+  const productos = listaDeNumeros(r.productos);
+  const otros = listaDeNumeros(r.otros);
+  return productos && otros ? { productos, otros } : null;
+}
+
 /** Forma mínima de un EstadoChat leído de un almacén que no controlamos. */
 export function estadoChatValido(valor: unknown): EstadoChat | null {
   if (typeof valor !== "object" || valor === null) return null;
@@ -60,14 +75,15 @@ export function estadoChatValido(valor: unknown): EstadoChat | null {
   if (v.motivo !== null && typeof v.motivo !== "string") return null;
   if (typeof v.desde !== "number" || typeof v.dia !== "string") return null;
   if (typeof v.respuestasHoy !== "number") return null;
-  if (!Array.isArray(v.precios) || !v.precios.every((p) => typeof p === "number")) return null;
+  const precios = preciosValidos(v.precios);
+  if (!precios) return null;
   return {
     dueno: v.dueno,
     motivo: v.motivo,
     desde: v.desde,
     dia: v.dia,
     respuestasHoy: v.respuestasHoy,
-    precios: v.precios,
+    precios,
   };
 }
 

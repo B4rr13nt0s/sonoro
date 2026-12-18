@@ -25,6 +25,7 @@ import type {
 import type { EntradaHistorial } from "./almacen.ts";
 import type { ContextoBot } from "./catalogo.ts";
 import type { ConfigBot } from "./config.ts";
+import type { PreciosDelChat } from "./dueno.ts";
 import { ejecutarHerramienta, HERRAMIENTAS } from "./herramientas.ts";
 import {
   ETIQUETA_SISTEMA,
@@ -36,16 +37,8 @@ import { preciosEnTexto, revisarRespuesta } from "./seguridad.ts";
 
 export type ClienteClaude = Pick<Anthropic, "beta">;
 
-/**
- * Los precios que el bot puede escribir, en arreglos (se guardan en JSON con
- * el chat): `productos` son precios de producto (los únicos que se suman),
- * `otros` cuotas, precios antes y topes. Se convierten al `PreciosPermitidos`
- * de seguridad.ts para revisar.
- */
-export interface PreciosDelChat {
-  productos: number[];
-  otros: number[];
-}
+// El tipo vive en dueno.ts (se guarda con el chat); se reexporta por comodidad.
+export type { PreciosDelChat };
 
 /** Por qué el bot calló. Interno (log, /bot): nunca se le muestra al cliente. */
 export type CausaSilencio =

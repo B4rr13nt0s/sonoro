@@ -4,11 +4,13 @@ import assert from "node:assert/strict";
 import type { CartItem } from "../cart/types.ts";
 import { buildOrderMessage } from "../whatsapp/message.ts";
 import {
+  MAX_PRECIOS,
   TOPE_DIARIO,
   aplicarEvento,
   contarRespuesta,
   diaGuatemala,
   pasarAByron,
+  sumarPrecios,
   type EstadoChat,
 } from "./dueno.ts";
 import type { EventoWhatsApp } from "./webhook.ts";
@@ -44,7 +46,7 @@ function estado(parcial: Partial<EstadoChat> = {}): EstadoChat {
     desde: 0,
     dia: HOY,
     respuestasHoy: 0,
-    precios: [],
+    precios: { productos: [], otros: [] },
     ...parcial,
   };
 }
@@ -138,10 +140,12 @@ test("pasarAByron y contarRespuesta", () => {
 });
 
 test("no muta el estado de entrada", () => {
-  const e = estado({ respuestasHoy: 2, precios: [100] });
+  const e = estado({ respuestasHoy: 2, precios: { productos: [100], otros: [5] } });
   const copia = structuredClone(e);
   Object.freeze(e);
   Object.freeze(e.precios);
+  Object.freeze(e.precios.productos);
+  Object.freeze(e.precios.otros);
   aplicarEvento(e, texto("hola"), AHORA);
   aplicarEvento(e, eco, AHORA);
   aplicarEvento(e, { tipo: "devolver" }, AHORA);
@@ -179,4 +183,16 @@ test("chat de byron con día viejo: reinicia el conteo y sigue con byron", () =>
     assert.equal(r.estado.dia, HOY);
     assert.equal(r.accion, "nada");
   }
+});
+
+test("sumarPrecios: une sin repetir, lo repetido pasa al final y cada lista se corta en MAX_PRECIOS", () => {
+  assert.deepEqual(
+    sumarPrecios({ productos: [1, 2, 3], otros: [9] }, { productos: [2, 4], otros: [] }),
+    { productos: [1, 3, 2, 4], otros: [9] },
+  );
+  const muchos = Array.from({ length: MAX_PRECIOS }, (_, i) => i);
+  const r = sumarPrecios({ productos: muchos, otros: [] }, { productos: [5000, 5001], otros: [] });
+  assert.equal(r.productos.length, MAX_PRECIOS);
+  assert.deepEqual(r.productos.slice(0, 1), [2]);
+  assert.deepEqual(r.productos.slice(-2), [5000, 5001]);
 });

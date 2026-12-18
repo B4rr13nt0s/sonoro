@@ -1,0 +1,406 @@
+import test, { mock } from "node:test";
+import assert from "node:assert/strict";
+
+import type { ResultadoTurno } from "./agente.ts";
+import { crearAlmacenMemoria } from "./almacen-memoria.ts";
+import type { EntornoBot } from "./config.ts";
+import { TOPE_DIARIO, diaGuatemala, type EstadoChat } from "./dueno.ts";
+import { procesarEvento, type Dependencias } from "./procesar.ts";
+import { PRIMERA_LINEA_PEDIDO } from "../whatsapp/message.ts";
+import { FRASE_TRASPASO } from "./textos.ts";
+import type { EventoWhatsApp } from "./webhook.ts";
+
+const NUM = "50252955555";
+// La hora real: el almacén recorta el historial contra Date.now() (30 días).
+const AHORA = new Date();
+const HOY = diaGuatemala(AHORA);
+
+const entorno: EntornoBot = {
+  habilitado: true,
+  accessToken: "t",
+  phoneNumberId: "1",
+  appSecret: "s",
+  verifyToken: "v",
+  numerosPrueba: null,
+};
+
+const texto = (id: string, t: string, numero = NUM): EventoWhatsApp => ({
+  tipo: "texto",
+  id,
+  numero,
+  texto: t,
+  ts: AHORA.getTime(),
+});
+
+type ParamTurno = Parameters<Dependencias["turno"]>[0];
+
+const sinPrecios = { productos: [], otros: [] };
+const respuestaTexto = (t = "Con gusto le ayudo."): ResultadoTurno => ({
+  tipo: "texto",
+  texto: t,
+  precios: sinPrecios,
+});
+
+function montar(extra: Partial<Dependencias> = {}) {
+  const almacen = crearAlmacenMemoria();
+  const enviados: { numero: string; texto: string }[] = [];
+  const turnos: ParamTurno[] = [];
+  let siguiente = 0;
+  let responder: (p: ParamTurno) => Promise<ResultadoTurno> = async () => respuestaTexto();
+  const deps: Dependencias = {
+    almacen,
+    entorno,
+    enviar: async (numero, t) => {
+      enviados.push({ numero, texto: t });
+      siguiente += 1;
+      return `wamid.bot${siguiente}`;
+    },
+    turno: async (p) => {
+      turnos.push(structuredClone(p));
+      return responder(p);
+    },
+    esperar: async () => {},
+    ahora: () => AHORA,
+    ...extra,
+  };
+  return {
+    almacen,
+    deps,
+    enviados,
+    turnos,
+    alResponder(f: (p: ParamTurno) => Promise<ResultadoTurno>) {
+      responder = f;
+    },
+  };
+}
+
+function estado(parcial: Partial<EstadoChat> = {}): EstadoChat {
+  return {
+    dueno: "bot",
+    motivo: null,
+    desde: 0,
+    dia: HOY,
+    respuestasHoy: 0,
+    precios: { productos: [], otros: [] },
+    ...parcial,
+  };
+}
+
+const tic = () => new Promise<void>((r) => setImmediate(r));
+
+test("texto nuevo: un envío con el texto del turno; historial con cliente y bot", async () => {
+  const m = montar();
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  assert.deepEqual(m.enviados, [{ numero: NUM, texto: "Con gusto le ayudo." }]);
+  assert.equal(m.turnos.length, 1);
+  const hist = await m.almacen.leerHistorial(NUM);
+  assert.deepEqual(
+    hist.map((h) => [h.autor, h.texto]),
+    [
+      ["cliente", "hola"],
+      ["bot", "Con gusto le ayudo."],
+    ],
+  );
+  assert.equal(hist[0].respondida, true);
+  const e = await m.almacen.leerChat(NUM);
+  assert.equal(e?.respuestasHoy, 1);
+  assert.equal(e?.dueno, "bot");
+});
+
+test("el mismo evento dos veces: un solo envío", async () => {
+  const m = montar();
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  assert.equal(m.enviados.length, 1);
+  assert.equal(m.turnos.length, 1);
+  assert.equal((await m.almacen.leerHistorial(NUM)).filter((h) => h.autor === "cliente").length, 1);
+});
+
+test("tres textos seguidos con el candado tomado: un solo turno con los tres y un solo envío", async () => {
+  // Solo la primera espera queda pendiente; si otro evento esperara, seguiría solo.
+  let soltar: (() => void) | undefined;
+  const m = montar({
+    esperar: () =>
+      soltar
+        ? Promise.resolve()
+        : new Promise<void>((r) => {
+            soltar = r;
+          }),
+  });
+  const primero = procesarEvento(texto("m1", "hola"), m.deps);
+  for (let i = 0; !soltar && i < 50; i++) await tic();
+  assert.ok(soltar, "el primer evento espera la ráfaga con el candado tomado");
+  // El segundo y el tercero entran mientras el primero espera la ráfaga.
+  await procesarEvento(texto("m2", "busco un subwoofer"), m.deps);
+  await procesarEvento(texto("m3", "de 12 pulgadas"), m.deps);
+  assert.equal(m.turnos.length, 0);
+  soltar();
+  await primero;
+  assert.equal(m.turnos.length, 1);
+  assert.deepEqual(
+    m.turnos[0].historial.filter((h) => h.autor === "cliente").map((h) => h.texto),
+    ["hola", "busco un subwoofer", "de 12 pulgadas"],
+  );
+  assert.equal(m.enviados.length, 1);
+  const hist = await m.almacen.leerHistorial(NUM);
+  assert.ok(hist.filter((h) => h.autor === "cliente").every((h) => h.respondida));
+});
+
+test("un mensaje que llega durante el turno se contesta en la vuelta siguiente", async () => {
+  const m = montar();
+  let primera = true;
+  m.alResponder(async () => {
+    if (primera) {
+      primera = false;
+      await procesarEvento(texto("m2", "¿y de 10?"), m.deps);
+    }
+    return respuestaTexto(`r${m.turnos.length}`);
+  });
+  await procesarEvento(texto("m1", "subwoofer de 12"), m.deps);
+  assert.equal(m.turnos.length, 2);
+  assert.deepEqual(
+    m.enviados.map((e) => e.texto),
+    ["r1", "r2"],
+  );
+  assert.ok(m.turnos[1].historial.some((h) => h.autor === "cliente" && h.texto === "¿y de 10?"));
+});
+
+test("un eco que llega mientras el turno corre: no se envía nada", async () => {
+  const m = montar();
+  m.alResponder(async () => {
+    await procesarEvento(
+      { tipo: "eco", id: "e1", numero: NUM, texto: "Yo le atiendo", ts: AHORA.getTime() },
+      m.deps,
+    );
+    return respuestaTexto();
+  });
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  assert.equal(m.enviados.length, 0);
+  const e = await m.almacen.leerChat(NUM);
+  assert.equal(e?.dueno, "byron");
+  const hist = await m.almacen.leerHistorial(NUM);
+  assert.deepEqual(
+    hist.map((h) => h.autor),
+    ["cliente", "byron"],
+  );
+});
+
+test("el eco de un mensaje que mandó el bot no pasa el chat a Byron", async () => {
+  const m = montar();
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  await procesarEvento(
+    { tipo: "eco", id: "wamid.bot1", numero: NUM, texto: "Con gusto le ayudo.", ts: 1 },
+    m.deps,
+  );
+  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "bot");
+  assert.equal((await m.almacen.leerHistorial(NUM)).length, 2);
+});
+
+test("pedido del carrito: envía la frase de traspaso y no llama al turno", async () => {
+  const m = montar();
+  await procesarEvento(
+    texto("m1", `${PRIMERA_LINEA_PEDIDO}\n\n1x Algo — Q 10.00\nRef: SNR-A7K2M`),
+    m.deps,
+  );
+  assert.equal(m.turnos.length, 0);
+  assert.deepEqual(
+    m.enviados.map((e) => e.texto),
+    [FRASE_TRASPASO],
+  );
+  const e = await m.almacen.leerChat(NUM);
+  assert.equal(e?.dueno, "byron");
+  assert.equal(e?.motivo, "Pedido del carrito SNR-A7K2M");
+  const hist = await m.almacen.leerHistorial(NUM);
+  assert.deepEqual(hist.at(-1), { autor: "bot", texto: FRASE_TRASPASO, ts: AHORA.getTime() });
+});
+
+test("audio: no envía nada; el chat queda con Byron", async () => {
+  const m = montar();
+  await procesarEvento(
+    { tipo: "no_texto", id: "m1", numero: NUM, clase: "audio", ts: AHORA.getTime() },
+    m.deps,
+  );
+  assert.equal(m.enviados.length, 0);
+  assert.equal(m.turnos.length, 0);
+  const e = await m.almacen.leerChat(NUM);
+  assert.equal(e?.dueno, "byron");
+  assert.equal(e?.motivo, "Mandó un audio");
+  assert.deepEqual(
+    (await m.almacen.leerHistorial(NUM)).map((h) => [h.autor, h.texto]),
+    [["cliente", "[audio]"]],
+  );
+});
+
+test("cada clase que no es texto entra al historial con su etiqueta", async () => {
+  const etiquetas = {
+    imagen: "[foto]",
+    video: "[video]",
+    documento: "[documento]",
+    sticker: "[sticker]",
+    ubicacion: "[ubicación]",
+    otro: "[otro]",
+  } as const;
+  for (const [clase, etiqueta] of Object.entries(etiquetas)) {
+    const m = montar();
+    await procesarEvento(
+      {
+        tipo: "no_texto",
+        id: clase,
+        numero: NUM,
+        clase: clase as keyof typeof etiquetas,
+        ts: AHORA.getTime(),
+      },
+      m.deps,
+    );
+    assert.equal((await m.almacen.leerHistorial(NUM))[0].texto, etiqueta);
+  }
+});
+
+test("chat con Byron: guarda el mensaje y no llama al turno", async () => {
+  const m = montar();
+  await m.almacen.guardarChat(NUM, estado({ dueno: "byron", motivo: "x" }));
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  assert.equal(m.turnos.length, 0);
+  assert.equal(m.enviados.length, 0);
+  assert.equal((await m.almacen.leerHistorial(NUM)).length, 1);
+});
+
+test("pausa activa: no llama al turno", async () => {
+  const m = montar();
+  await m.almacen.ponerPausa(true);
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  assert.equal(m.turnos.length, 0);
+  assert.equal(m.enviados.length, 0);
+  assert.equal((await m.almacen.leerHistorial(NUM)).length, 1);
+});
+
+test("número fuera de la lista de prueba: ni envío ni historial", async () => {
+  const m = montar({ entorno: { ...entorno, numerosPrueba: ["50211112222"] } });
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  assert.equal(m.enviados.length, 0);
+  assert.equal(m.turnos.length, 0);
+  assert.deepEqual(await m.almacen.leerHistorial(NUM), []);
+  assert.equal(await m.almacen.leerChat(NUM), null);
+  // Tampoco lo marca como visto: si entra a la lista, se procesa.
+  assert.equal(await m.almacen.marcarVisto("m1"), true);
+});
+
+test("la respuesta 51 del día: envía la frase de traspaso", async () => {
+  const m = montar();
+  await m.almacen.guardarChat(NUM, estado({ respuestasHoy: TOPE_DIARIO }));
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  assert.equal(m.turnos.length, 0);
+  assert.deepEqual(
+    m.enviados.map((e) => e.texto),
+    [FRASE_TRASPASO],
+  );
+  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "byron");
+});
+
+test("el tope también se respeta entre vueltas del mismo candado", async () => {
+  const m = montar();
+  await m.almacen.guardarChat(NUM, estado({ respuestasHoy: TOPE_DIARIO - 1 }));
+  let primera = true;
+  m.alResponder(async () => {
+    if (primera) {
+      primera = false;
+      await procesarEvento(texto("m2", "otra"), m.deps);
+    }
+    return respuestaTexto("r");
+  });
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  assert.equal(m.turnos.length, 1);
+  assert.deepEqual(
+    m.enviados.map((e) => e.texto),
+    ["r", FRASE_TRASPASO],
+  );
+  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "byron");
+});
+
+test("traspaso del turno: pasa a Byron y envía la frase", async () => {
+  const m = montar();
+  m.alResponder(async () => ({ tipo: "traspaso", motivo: "Quiere cerrar el pedido" }));
+  await procesarEvento(texto("m1", "lo quiero"), m.deps);
+  assert.deepEqual(
+    m.enviados.map((e) => e.texto),
+    [FRASE_TRASPASO],
+  );
+  const e = await m.almacen.leerChat(NUM);
+  assert.equal(e?.dueno, "byron");
+  assert.equal(e?.motivo, "Quiere cerrar el pedido");
+  assert.equal((await m.almacen.leerHistorial(NUM)).at(-1)?.texto, FRASE_TRASPASO);
+});
+
+test("traspaso_silencioso: nada enviado; chat con Byron; una línea al log sin el texto", async () => {
+  const m = montar();
+  const log = mock.method(console, "error", () => {});
+  try {
+    m.alResponder(async () => ({
+      tipo: "traspaso_silencioso",
+      motivo: "El bot no pudo responder",
+      causa: "error_api",
+      status: 529,
+    }));
+    await procesarEvento(texto("m1", "mensaje privado del cliente"), m.deps);
+    assert.equal(m.enviados.length, 0);
+    const e = await m.almacen.leerChat(NUM);
+    assert.equal(e?.dueno, "byron");
+    assert.equal(e?.motivo, "El bot no pudo responder");
+    const lineas = log.mock.calls.map((c) => c.arguments.join(" "));
+    assert.ok(lineas.some((l) => l.includes("error_api")));
+    assert.ok(lineas.every((l) => !l.includes("mensaje privado") && !l.includes(NUM)));
+  } finally {
+    log.mock.restore();
+  }
+});
+
+test("el turno siguiente recibe en preciosPrevios los precios del anterior", async () => {
+  const m = montar();
+  m.alResponder(async (p) =>
+    p.historial.length === 1
+      ? {
+          tipo: "texto",
+          texto: "Cuesta Q 2,450.00",
+          precios: { productos: [245000], otros: [40834] },
+        }
+      : respuestaTexto(),
+  );
+  await procesarEvento(texto("m1", "precio del SQ12"), m.deps);
+  await procesarEvento(texto("m2", "gracias"), m.deps);
+  assert.deepEqual(m.turnos[0].preciosPrevios, { productos: [], otros: [] });
+  assert.deepEqual(m.turnos[1].preciosPrevios, { productos: [245000], otros: [40834] });
+});
+
+test("la config del turno sale del almacén, o del entorno si no hay", async () => {
+  const m = montar();
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  assert.equal(m.turnos[0].config.modelo, "claude-sonnet-5-5");
+  await m.almacen.guardarConfig({ modelo: "claude-haiku-5-5", esfuerzo: "medium" });
+  await procesarEvento(texto("m2", "otra"), m.deps);
+  assert.deepEqual(m.turnos[1].config, { modelo: "claude-haiku-5-5", esfuerzo: "medium" });
+});
+
+test("error al enviar: se registra, no reintenta y suelta el candado", async () => {
+  const log = mock.method(console, "error", () => {});
+  try {
+    let fallar = true;
+    const enviados: string[] = [];
+    const m = montar({
+      enviar: async (_n, t) => {
+        if (fallar) throw new Error("Meta respondió 500");
+        enviados.push(t);
+        return "wamid.x";
+      },
+    });
+    await procesarEvento(texto("m1", "hola"), m.deps);
+    assert.equal(m.turnos.length, 1);
+    assert.ok(log.mock.calls.length >= 1);
+    assert.ok(log.mock.calls.every((c) => !c.arguments.join(" ").includes(NUM)));
+    fallar = false;
+    await procesarEvento(texto("m2", "¿sigue ahí?"), m.deps);
+    assert.equal(m.turnos.length, 2, "el candado quedó libre");
+    assert.equal(enviados.length, 1);
+  } finally {
+    log.mock.restore();
+  }
+});

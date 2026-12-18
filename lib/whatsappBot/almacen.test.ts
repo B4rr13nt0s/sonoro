@@ -1,14 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { recortarHistorial, type EntradaHistorial } from "./almacen.ts";
+import { estadoChatValido, recortarHistorial, type EntradaHistorial } from "./almacen.ts";
 import { crearAlmacenMemoria, type CandadosMemoria } from "./almacen-memoria.ts";
 import type { EstadoChat } from "./dueno.ts";
 
 const DIA = 24 * 60 * 60 * 1000;
 
 function estado(dueno: "bot" | "byron"): EstadoChat {
-  return { dueno, motivo: null, desde: 1, dia: "2026-12-17", respuestasHoy: 0, precios: [] };
+  return {
+    dueno,
+    motivo: null,
+    desde: 1,
+    dia: "2026-12-17",
+    respuestasHoy: 0,
+    precios: { productos: [], otros: [] },
+  };
 }
 
 function entrada(ts: number, texto = "x"): EntradaHistorial {
@@ -122,4 +129,16 @@ test("leerConfig con un valor inválido devuelve null", async () => {
   const a = crearAlmacenMemoria();
   await a.guardarConfig({ modelo: "no-existe", esfuerzo: "low" } as never);
   assert.equal(await a.leerConfig(), null);
+});
+
+test("estadoChatValido: precios con la forma nueva pasan; la vieja (number[]) se lee como null", () => {
+  const bueno = { ...estado("bot"), precios: { productos: [245000], otros: [40834] } };
+  assert.deepEqual(estadoChatValido(bueno), bueno);
+  assert.equal(estadoChatValido({ ...estado("bot"), precios: [245000] }), null);
+  assert.equal(
+    estadoChatValido({ ...estado("bot"), precios: { productos: ["x"], otros: [] } }),
+    null,
+  );
+  assert.equal(estadoChatValido({ ...estado("bot"), precios: { productos: [] } }), null);
+  assert.equal(estadoChatValido({ ...estado("bot"), precios: null }), null);
 });
