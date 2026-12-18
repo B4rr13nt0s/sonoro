@@ -2,10 +2,10 @@ import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 
 import type { ResultadoTurno } from "./agente.ts";
-import { crearAlmacenMemoria } from "./almacen-memoria.ts";
+import { crearAlmacenMemoria, crearDatosMemoria, type CandadosMemoria } from "./almacen-memoria.ts";
 import type { EntornoBot } from "./config.ts";
 import { TOPE_DIARIO, diaGuatemala, type EstadoChat } from "./dueno.ts";
-import { procesarEvento, type Dependencias } from "./procesar.ts";
+import { ESPERA_RAFAGA_MS, procesarEvento, type Dependencias } from "./procesar.ts";
 import { PRIMERA_LINEA_PEDIDO } from "../whatsapp/message.ts";
 import { FRASE_TRASPASO } from "./textos.ts";
 import type { EventoWhatsApp } from "./webhook.ts";
@@ -41,14 +41,19 @@ const respuestaTexto = (t = "Con gusto le ayudo."): ResultadoTurno => ({
   precios: sinPrecios,
 });
 
+// Como en producción: cada invocación (cada `m.deps`) tiene su propia instancia
+// del almacén —con sus propios tokens de candado— y todas comparten los datos
+// y los candados, como un solo Redis.
 function montar(extra: Partial<Dependencias> = {}) {
-  const almacen = crearAlmacenMemoria();
+  const candados: CandadosMemoria = new Map();
+  const datos = crearDatosMemoria();
+  const almacen = crearAlmacenMemoria(candados, datos);
   const enviados: { numero: string; texto: string }[] = [];
   const turnos: ParamTurno[] = [];
   let siguiente = 0;
   let responder: (p: ParamTurno) => Promise<ResultadoTurno> = async () => respuestaTexto();
-  const deps: Dependencias = {
-    almacen,
+  const nuevasDeps = (): Dependencias => ({
+    almacen: crearAlmacenMemoria(candados, datos),
     entorno,
     enviar: async (numero, t) => {
       enviados.push({ numero, texto: t });
@@ -59,13 +64,17 @@ function montar(extra: Partial<Dependencias> = {}) {
       turnos.push(structuredClone(p));
       return responder(p);
     },
-    esperar: async () => {},
+    // Una vuelta del bucle de eventos: lo que está en curso avanza primero.
+    esperar: () => new Promise<void>((r) => setImmediate(r)),
     ahora: () => AHORA,
     ...extra,
-  };
+  });
   return {
     almacen,
-    deps,
+    /** Dependencias de una invocación nueva (un almacén nuevo sobre los mismos datos). */
+    get deps() {
+      return nuevasDeps();
+    },
     enviados,
     turnos,
     alResponder(f: (p: ParamTurno) => Promise<ResultadoTurno>) {
@@ -120,9 +129,9 @@ test("tres textos seguidos con el candado tomado: un solo turno con los tres y u
   // Solo la primera espera queda pendiente; si otro evento esperara, seguiría solo.
   let soltar: (() => void) | undefined;
   const m = montar({
-    esperar: () =>
-      soltar
-        ? Promise.resolve()
+    esperar: (ms) =>
+      soltar || ms !== ESPERA_RAFAGA_MS
+        ? new Promise<void>((r) => setImmediate(r))
         : new Promise<void>((r) => {
             soltar = r;
           }),
@@ -400,6 +409,112 @@ test("error al enviar: se registra, no reintenta y suelta el candado", async () 
     await procesarEvento(texto("m2", "¿sigue ahí?"), m.deps);
     assert.equal(m.turnos.length, 2, "el candado quedó libre");
     assert.equal(enviados.length, 1);
+  } finally {
+    log.mock.restore();
+  }
+});
+
+test("tres textos a la vez (Promise.all): el historial guarda los tres, un turno los ve y un envío", async () => {
+  const m = montar();
+  await Promise.all([
+    procesarEvento(texto("m1", "hola"), m.deps),
+    procesarEvento(texto("m2", "busco un subwoofer"), m.deps),
+    procesarEvento(texto("m3", "de 12 pulgadas"), m.deps),
+  ]);
+  const clientes = (await m.almacen.leerHistorial(NUM)).filter((h) => h.autor === "cliente");
+  assert.deepEqual(clientes.map((h) => h.texto).sort(), [
+    "busco un subwoofer",
+    "de 12 pulgadas",
+    "hola",
+  ]);
+  assert.ok(clientes.every((h) => h.respondida));
+  assert.equal(m.turnos.length, 1);
+  assert.equal(m.turnos[0].historial.filter((h) => h.autor === "cliente").length, 3);
+  assert.equal(m.enviados.length, 1);
+});
+
+test("un texto y el eco de Byron a la vez: el historial guarda los dos, el chat es de Byron y no se envía nada", async () => {
+  for (const orden of ["texto primero", "eco primero"]) {
+    const m = montar();
+    const eventos = [
+      procesarEvento.bind(null, texto("m1", "hola")),
+      procesarEvento.bind(null, {
+        tipo: "eco",
+        id: "e1",
+        numero: NUM,
+        texto: "Yo le atiendo",
+        ts: AHORA.getTime(),
+      }),
+    ];
+    if (orden === "eco primero") eventos.reverse();
+    await Promise.all(eventos.map((f) => f(m.deps)));
+    const hist = await m.almacen.leerHistorial(NUM);
+    assert.deepEqual(hist.map((h) => h.autor).sort(), ["byron", "cliente"], orden);
+    assert.equal((await m.almacen.leerChat(NUM))?.dueno, "byron", orden);
+    assert.equal(m.enviados.length, 0, orden);
+  }
+});
+
+test("un eco que llega durante el envío: lo de después del envío no devuelve el chat al bot", async () => {
+  const m = montar({
+    enviar: async (numero) => {
+      await procesarEvento(
+        { tipo: "eco", id: "e1", numero, texto: "Yo sigo", ts: AHORA.getTime() },
+        m.deps,
+      );
+      return "wamid.bot1";
+    },
+  });
+  await procesarEvento(texto("m1", "hola"), m.deps);
+  const e = await m.almacen.leerChat(NUM);
+  assert.equal(e?.dueno, "byron");
+  const hist = await m.almacen.leerHistorial(NUM);
+  assert.deepEqual(
+    hist.map((h) => [h.autor, h.texto]),
+    [
+      ["cliente", "hola"],
+      ["byron", "Yo sigo"],
+      ["bot", "Con gusto le ayudo."],
+    ],
+  );
+});
+
+test("sin el candado de escritura en ~3 s: se abandona el evento sin escribir y queda una línea al log", async () => {
+  const log = mock.method(console, "error", () => {});
+  try {
+    const m = montar({ esperar: async () => {} });
+    // Otra invocación tiene el candado de escritura y no lo suelta.
+    const otra = m.deps.almacen;
+    assert.equal(await otra.tomarCandado(`${NUM}:escritura`, 60_000), true);
+    await procesarEvento(texto("m1", "mensaje privado"), m.deps);
+    assert.deepEqual(await m.almacen.leerHistorial(NUM), []);
+    assert.equal(await m.almacen.leerChat(NUM), null);
+    assert.equal(m.turnos.length, 0);
+    const lineas = log.mock.calls.map((c) => c.arguments.join(" "));
+    assert.equal(lineas.length, 1);
+    assert.ok(lineas[0].includes("5555"));
+    assert.ok(!lineas[0].includes(NUM) && !lineas[0].includes("mensaje privado"));
+  } finally {
+    log.mock.restore();
+  }
+});
+
+test("MAX_VUELTAS agotado con mensajes pendientes: una línea al log con el conteo", async () => {
+  const log = mock.method(console, "error", () => {});
+  try {
+    const m = montar();
+    let n = 0;
+    m.alResponder(async () => {
+      n += 1;
+      await procesarEvento(texto(`extra${n}`, `mensaje ${n}`), m.deps);
+      return respuestaTexto(`r${n}`);
+    });
+    await procesarEvento(texto("m1", "hola"), m.deps);
+    assert.equal(m.turnos.length, 3);
+    const lineas = log.mock.calls.map((c) => c.arguments.join(" "));
+    assert.equal(lineas.length, 1);
+    assert.match(lineas[0], /pendientes=1/);
+    assert.ok(!lineas[0].includes(NUM) && !lineas[0].includes("mensaje"));
   } finally {
     log.mock.restore();
   }

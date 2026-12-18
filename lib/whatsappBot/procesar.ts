@@ -7,6 +7,19 @@
 // Para Task 9: un `Almacen` por evento, y el MISMO en toda la llamada. El
 // token del candado vive en la instancia del almacén (almacen.ts), así que
 // tomarlo con uno y soltarlo con otro no lo suelta: queda tomado hasta que vence.
+// Los mensajes de un mismo POST se procesan EN ORDEN, uno tras otro (en
+// paralelo, el segundo encontraría el candado tomado por el primero y no
+// cambiaría nada, pero el orden del historial dependería del azar). Y el
+// cliente de Anthropic lleva un tiempo límite tal que la espera de ráfaga más
+// MAX_VUELTAS turnos quepan en el `maxDuration` de la ruta, que a su vez no
+// pasa de CANDADO_MS.
+//
+// Dos candados por chat, con claves distintas: el de CONTESTAR (`numero`,
+// largo, uno solo contesta a la vez) y el de ESCRITURA (`numero:escritura`,
+// corto). Cada lectura-modificación-escritura de Redis (historial y estado)
+// se hace con el de escritura tomado y relee adentro: sin él, dos eventos a la
+// vez se pisaban (se perdían mensajes, o un texto del cliente devolvía al bot
+// un chat que el eco de Byron acababa de pasarle). Nunca se escribe sin él.
 //
 // El bot nunca inicia una conversación: solo envía en respuesta a un mensaje
 // del cliente recibido en este mismo procesamiento (o en la ráfaga que este
@@ -22,6 +35,7 @@ import {
   diaGuatemala,
   pasarAByron,
   sumarPrecios,
+  type Accion,
   type EstadoChat,
 } from "./dueno.ts";
 import { numeroOculto } from "./meta.ts";
@@ -39,6 +53,11 @@ export const MAX_VUELTAS = 3;
  * terminar, otro evento podría contestar en paralelo.
  */
 export const CANDADO_MS = 300_000;
+/** Vida del candado de escritura: unas pocas operaciones de Redis. */
+export const ESCRITURA_MS = 5000;
+/** Cada cuánto se reintenta tomar el candado de escritura, y hasta cuándo. */
+export const PASO_ESCRITURA_MS = 25;
+export const ESPERA_ESCRITURA_MAX_MS = 3000;
 
 const MOTIVO_TOPE = `Llegó al tope de ${TOPE_DIARIO} respuestas del día`;
 
@@ -76,9 +95,38 @@ function entradaDelEvento(evento: EventoWhatsApp): EntradaHistorial | null {
   }
 }
 
-// Leer y escribir el historial no es atómico: entre la lectura y la escritura
-// otro evento del mismo chat podría agregar algo y se perdería. Por eso se
-// relee justo antes de cada escritura, para que la ventana sea mínima.
+/**
+ * Corre `f` con el candado de escritura del chat. Lo intenta cada
+ * PASO_ESCRITURA_MS hasta ESPERA_ESCRITURA_MAX_MS; si no lo consigue, deja una
+ * línea al log y devuelve false sin correr `f` (no se escribe sin candado).
+ * Dentro de `f` se relee todo: nada leído afuera sirve para escribir.
+ */
+async function conEscritura(
+  numero: string,
+  deps: Dependencias,
+  que: string,
+  f: () => Promise<void>,
+): Promise<boolean> {
+  const clave = `${numero}:escritura`;
+  for (let esperado = 0; !(await deps.almacen.tomarCandado(clave, ESCRITURA_MS));) {
+    if (esperado >= ESPERA_ESCRITURA_MAX_MS) {
+      console.error(
+        `[bot] chat ${numeroOculto(numero)}: sin candado de escritura (${que}); se abandona`,
+      );
+      return false;
+    }
+    await deps.esperar(PASO_ESCRITURA_MS);
+    esperado += PASO_ESCRITURA_MS;
+  }
+  try {
+    await f();
+  } finally {
+    await deps.almacen.soltarCandado(clave);
+  }
+  return true;
+}
+
+/** Con el candado de escritura tomado. */
 async function agregarAlHistorial(
   almacen: Almacen,
   numero: string,
@@ -123,21 +171,28 @@ async function enviarYRecordar(
 }
 
 async function enviarFraseTraspaso(numero: string, deps: Dependencias): Promise<void> {
-  if (await enviarYRecordar(numero, FRASE_TRASPASO, deps)) {
-    await agregarAlHistorial(deps.almacen, numero, {
+  if (!(await enviarYRecordar(numero, FRASE_TRASPASO, deps))) return;
+  await conEscritura(numero, deps, "frase de traspaso", () =>
+    agregarAlHistorial(deps.almacen, numero, {
       autor: "bot",
       texto: FRASE_TRASPASO,
       ts: deps.ahora().getTime(),
-    });
-  }
+    }),
+  );
 }
 
-/** Pasa el chat a Byron sobre el estado más reciente (no sobre uno leído antes del turno). */
-async function guardarConByron(numero: string, motivo: string, deps: Dependencias): Promise<void> {
-  const ahora = deps.ahora();
-  const actual = await deps.almacen.leerChat(numero);
-  const base = actual ?? aplicarEvento(null, { tipo: "devolver" }, ahora).estado;
-  await deps.almacen.guardarChat(numero, pasarAByron(base, motivo, ahora));
+/** Pasa el chat a Byron sobre el estado releído con el candado de escritura. */
+async function guardarConByron(
+  numero: string,
+  motivo: string,
+  deps: Dependencias,
+): Promise<boolean> {
+  return conEscritura(numero, deps, "pasar a Byron", async () => {
+    const ahora = deps.ahora();
+    const actual = await deps.almacen.leerChat(numero);
+    const base = actual ?? aplicarEvento(null, { tipo: "devolver" }, ahora).estado;
+    await deps.almacen.guardarChat(numero, pasarAByron(base, motivo, ahora));
+  });
 }
 
 /**
@@ -160,15 +215,20 @@ async function contestar(
     if (!estado || estado.dueno !== "bot") return fin();
     const sinContestar = pendientes(historial);
     if (sinContestar.length === 0) return { listo: true, vueltas };
-    if (vueltas >= maxVueltas) return fin();
+    if (vueltas >= maxVueltas) {
+      // Solo el conteo: nada del texto ni el número completo.
+      console.error(
+        `[bot] chat ${numeroOculto(numero)}: se acabaron las vueltas con pendientes=${sinContestar.length}`,
+      );
+      return fin();
+    }
     if (await almacen.leerPausa()) return fin();
 
     const ahora = deps.ahora();
     // El tope se revisa en cada vuelta: un mensaje que entró con 49
     // respuestas mientras se contestaba la 50 no recibe la 51.
     if (respuestasDeHoy(estado, ahora) >= TOPE_DIARIO) {
-      await guardarConByron(numero, MOTIVO_TOPE, deps);
-      await enviarFraseTraspaso(numero, deps);
+      if (await guardarConByron(numero, MOTIVO_TOPE, deps)) await enviarFraseTraspaso(numero, deps);
       return fin();
     }
 
@@ -182,8 +242,7 @@ async function contestar(
     if (!antesDeEnviar || antesDeEnviar.dueno !== "bot") return fin();
 
     if (r.tipo === "traspaso") {
-      await guardarConByron(numero, r.motivo, deps);
-      await enviarFraseTraspaso(numero, deps);
+      if (await guardarConByron(numero, r.motivo, deps)) await enviarFraseTraspaso(numero, deps);
       return fin();
     }
     if (r.tipo === "traspaso_silencioso") {
@@ -198,28 +257,30 @@ async function contestar(
 
     if (!(await enviarYRecordar(numero, r.texto, deps))) return fin();
 
-    const momento = deps.ahora();
-    // Solo se marcan los mensajes que vio este turno; lo que llegó mientras
-    // tanto queda para la vuelta siguiente.
-    const vistos = new Set(sinContestar.map(clave));
-    const actual = await almacen.leerHistorial(numero);
-    await almacen.guardarHistorial(numero, [
-      ...actual.map((h) =>
-        h.autor === "cliente" && !h.respondida && vistos.has(clave(h))
-          ? { ...h, respondida: true }
-          : h,
-      ),
-      { autor: "bot", texto: r.texto, ts: momento.getTime() },
-    ]);
-
-    // Sobre el estado más reciente: si un eco lo pasó a Byron durante el
-    // envío, no se pisa.
-    const fresco = (await almacen.leerChat(numero)) ?? antesDeEnviar;
-    const contado = contarRespuesta(fresco, momento);
-    await almacen.guardarChat(numero, {
-      ...contado,
-      precios: sumarPrecios(contado.precios, r.precios),
+    // Lo de después del envío, todo junto con el candado de escritura y
+    // releyendo: si un eco pasó el chat a Byron durante el envío, no se pisa.
+    const guardado = await conEscritura(numero, deps, "después de enviar", async () => {
+      const momento = deps.ahora();
+      // Solo se marcan los mensajes que vio este turno; lo que llegó mientras
+      // tanto queda para la vuelta siguiente.
+      const vistos = new Set(sinContestar.map(clave));
+      const actual = await almacen.leerHistorial(numero);
+      await almacen.guardarHistorial(numero, [
+        ...actual.map((h) =>
+          h.autor === "cliente" && !h.respondida && vistos.has(clave(h))
+            ? { ...h, respondida: true }
+            : h,
+        ),
+        { autor: "bot", texto: r.texto, ts: momento.getTime() },
+      ]);
+      const fresco = (await almacen.leerChat(numero)) ?? antesDeEnviar;
+      const contado = contarRespuesta(fresco, momento);
+      await almacen.guardarChat(numero, {
+        ...contado,
+        precios: sumarPrecios(contado.precios, r.precios),
+      });
     });
+    if (!guardado) return fin();
   }
 }
 
@@ -236,13 +297,17 @@ export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias)
   // 2. Meta reintenta lo que no recibió a tiempo: se procesa una sola vez.
   if (!(await almacen.marcarVisto(evento.id))) return;
 
-  // 3. Historial.
+  // 3 y 4. Historial y dueño del chat, juntos con el candado de escritura.
   const entrada = entradaDelEvento(evento);
-  if (entrada) await agregarAlHistorial(almacen, numero, entrada);
-
-  // 4. Dueño del chat.
-  const { estado, accion } = aplicarEvento(await almacen.leerChat(numero), evento, deps.ahora());
-  await almacen.guardarChat(numero, estado);
+  // Se asigna dentro del callback: `as` evita que TS lo estreche a "nada".
+  let accion = "nada" as Accion;
+  const escrito = await conEscritura(numero, deps, "evento", async () => {
+    if (entrada) await agregarAlHistorial(almacen, numero, entrada);
+    const r = aplicarEvento(await almacen.leerChat(numero), evento, deps.ahora());
+    await almacen.guardarChat(numero, r.estado);
+    accion = r.accion;
+  });
+  if (!escrito) return;
   if (accion === "traspasar") {
     await enviarFraseTraspaso(numero, deps);
     return;

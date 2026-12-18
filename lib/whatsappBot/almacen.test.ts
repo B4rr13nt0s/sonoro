@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { estadoChatValido, recortarHistorial, type EntradaHistorial } from "./almacen.ts";
-import { crearAlmacenMemoria, type CandadosMemoria } from "./almacen-memoria.ts";
+import { crearAlmacenMemoria, crearDatosMemoria, type CandadosMemoria } from "./almacen-memoria.ts";
 import type { EstadoChat } from "./dueno.ts";
 
 const DIA = 24 * 60 * 60 * 1000;
@@ -141,4 +141,33 @@ test("estadoChatValido: precios con la forma nueva pasan; la vieja (number[]) se
   );
   assert.equal(estadoChatValido({ ...estado("bot"), precios: { productos: [] } }), null);
   assert.equal(estadoChatValido({ ...estado("bot"), precios: null }), null);
+});
+
+test("candado en memoria: dos claves del mismo número son independientes", async () => {
+  const compartidos: CandadosMemoria = new Map();
+  const a = crearAlmacenMemoria(compartidos);
+  const b = crearAlmacenMemoria(compartidos);
+  assert.equal(await a.tomarCandado("502", 5000), true);
+  assert.equal(await b.tomarCandado("502:escritura", 5000), true);
+  assert.equal(await a.tomarCandado("502:escritura", 5000), false);
+  await b.soltarCandado("502:escritura");
+  assert.equal(await a.tomarCandado("502:escritura", 5000), true);
+  // Soltar una clave no suelta la otra.
+  await a.soltarCandado("502:escritura");
+  assert.equal(await b.tomarCandado("502", 5000), false);
+});
+
+test("almacenes en memoria con datos compartidos ven lo mismo, como un solo Redis", async () => {
+  const datos = crearDatosMemoria();
+  const a = crearAlmacenMemoria(new Map(), datos);
+  const b = crearAlmacenMemoria(new Map(), datos);
+  await a.guardarHistorial("502", [{ autor: "cliente", texto: "hola", ts: Date.now() }]);
+  await a.guardarChat("502", estado("byron"));
+  await a.ponerPausa(true);
+  assert.equal(await a.marcarVisto("m1"), true);
+  assert.equal((await b.leerHistorial("502")).length, 1);
+  assert.equal((await b.leerChat("502"))?.dueno, "byron");
+  assert.equal(await b.leerPausa(), true);
+  assert.equal(await b.marcarVisto("m1"), false);
+  assert.equal((await b.chatsConByron()).length, 1);
 });
