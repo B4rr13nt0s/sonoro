@@ -98,7 +98,8 @@ export function filasDelPanel(
       id: idDeChat(c.numero, secreto),
       numero: numeroEnmascarado(c.numero),
       desde: desdeLegible(c.estado.desde, ahora),
-      motivo: c.estado.motivo,
+      // El motivo puede venir del modelo y repetir un teléfono que escribió el cliente.
+      motivo: c.estado.motivo === null ? null : enmascarar(c.estado.motivo),
       ultimo: ultimoMensajeLegible(c.ultimo),
     }));
 }

@@ -17,7 +17,7 @@ import {
   type ModeloBot,
 } from "@/lib/whatsappBot/config.ts";
 
-const ESTADO_INICIAL: EstadoConfig = { error: null, guardado: false };
+const ESTADO_INICIAL: EstadoConfig = { error: null };
 
 const LEYENDA = "text-texto-terciario mb-3 font-mono text-[11px] tracking-[0.14em] uppercase";
 const RADIO = "accent-negro h-5 w-5 cursor-pointer disabled:cursor-default";
@@ -83,10 +83,6 @@ export function FormularioConfig({
       {estado.error ? (
         <p role="alert" className="text-[14px]">
           {estado.error}
-        </p>
-      ) : estado.guardado && !cambio ? (
-        <p role="status" className="text-[14px]">
-          Guardado.
         </p>
       ) : null}
       <div className="flex sm:max-w-[240px]">

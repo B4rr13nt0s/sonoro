@@ -5,7 +5,6 @@
 // Una acción de servidor es un POST que cualquiera puede mandar: TODAS
 // comprueban la sesión de /bot antes de leer o escribir nada, y lo que llega
 // del formulario se valida aquí, no en la página.
-import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import {
@@ -29,7 +28,7 @@ import {
   type ResultadoDevolver,
 } from "@/lib/whatsappBot/panel.ts";
 
-export type EstadoConfig = { error: string | null; guardado: boolean };
+export type EstadoConfig = { error: string | null };
 
 async function haySesion(): Promise<boolean> {
   return (await estadoDelAcceso(ACCESO_BOT)) === "abierta";
@@ -106,14 +105,14 @@ export async function cambiarPausa(pausado: boolean): Promise<void> {
 
 /** Modelo y esfuerzo para las próximas respuestas. Lo que no está en la lista no se guarda. */
 export async function cambiarConfig(datos: FormData): Promise<EstadoConfig> {
-  if (!(await haySesion())) return { error: "La sesión venció: vuelve a entrar.", guardado: false };
+  if (!(await haySesion())) return { error: "La sesión venció: vuelve a entrar." };
   const config = datos instanceof FormData ? configDelFormulario(datos) : null;
   if (config === null) {
-    return { error: "Ese modelo o ese esfuerzo no está permitido: no se guardó.", guardado: false };
+    return { error: "Ese modelo o ese esfuerzo no está permitido: no se guardó." };
   }
   const almacen = almacenDelBot();
   if (almacen === null) {
-    return { error: "El almacén del bot no está configurado: no se guardó.", guardado: false };
+    return { error: "El almacén del bot no está configurado: no se guardó." };
   }
   try {
     await almacen.guardarConfig(config);
@@ -121,9 +120,8 @@ export async function cambiarConfig(datos: FormData): Promise<EstadoConfig> {
     registrarFallo("guardar el modelo y el esfuerzo", error);
     return {
       error: "No se pudo hablar con el almacén del bot: no se guardó. Intenta de nuevo.",
-      guardado: false,
     };
   }
-  refresh();
-  return { error: null, guardado: true };
+  // Como la pausa y «Devolver»: de vuelta a /bot limpia, sin un ?aviso= viejo.
+  volver(null);
 }

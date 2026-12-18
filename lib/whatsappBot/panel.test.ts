@@ -244,3 +244,20 @@ test("los avisos del panel salen de una lista fija: nada de la URL se muestra ta
     assert.equal(avisoDelPanel(otro), null);
   }
 });
+
+test("el motivo de una fila también oculta un teléfono escrito", () => {
+  const t = AHORA.getTime();
+  const base = aplicarEvento(null, { tipo: "devolver" }, AHORA).estado;
+  const [fila] = filasDelPanel(
+    [
+      {
+        numero: NUMERO,
+        estado: { ...base, dueno: "byron", motivo: "Pide que lo llamen al 5295 1234", desde: t },
+        ultimo: null,
+      },
+    ],
+    SECRETO,
+    AHORA,
+  );
+  assert.equal(fila.motivo, "Pide que lo llamen al •••••••");
+});
