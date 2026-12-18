@@ -106,30 +106,44 @@ function entradaDelEvento(evento: EventoWhatsApp): EntradaHistorial | null {
  * PASO_ESCRITURA_MS hasta ESPERA_ESCRITURA_MAX_MS; si no lo consigue, deja una
  * línea al log y devuelve false sin correr `f` (no se escribe sin candado).
  * Dentro de `f` se relee todo: nada leído afuera sirve para escribir.
+ *
+ * Exportada porque TODO el que escribe el estado o el historial de un chat la
+ * usa, no solo el webhook: «Devolver al bot» de /bot (panel.ts) también. Con
+ * el mismo `almacen` para tomar y soltar (el token vive en la instancia).
  */
-async function conEscritura(
+export async function conCandadoDeEscritura(
+  almacen: Almacen,
   numero: string,
-  deps: Dependencias,
+  esperar: (ms: number) => Promise<void>,
   que: string,
   f: () => Promise<void>,
 ): Promise<boolean> {
   const clave = `${numero}:escritura`;
-  for (let esperado = 0; !(await deps.almacen.tomarCandado(clave, ESCRITURA_MS));) {
+  for (let esperado = 0; !(await almacen.tomarCandado(clave, ESCRITURA_MS));) {
     if (esperado >= ESPERA_ESCRITURA_MAX_MS) {
       console.error(
         `[bot] chat ${numeroOculto(numero)}: sin candado de escritura (${que}); se abandona`,
       );
       return false;
     }
-    await deps.esperar(PASO_ESCRITURA_MS);
+    await esperar(PASO_ESCRITURA_MS);
     esperado += PASO_ESCRITURA_MS;
   }
   try {
     await f();
   } finally {
-    await deps.almacen.soltarCandado(clave);
+    await almacen.soltarCandado(clave);
   }
   return true;
+}
+
+function conEscritura(
+  numero: string,
+  deps: Dependencias,
+  que: string,
+  f: () => Promise<void>,
+): Promise<boolean> {
+  return conCandadoDeEscritura(deps.almacen, numero, deps.esperar, que, f);
 }
 
 /** Con el candado de escritura tomado. */

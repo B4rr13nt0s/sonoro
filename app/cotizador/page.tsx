@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { Cotizador } from "@/components/cotizador/Cotizador";
-import { FormularioEntrada } from "@/components/cotizador/FormularioEntrada";
+import { FormularioEntrada } from "@/components/privado/FormularioEntrada";
 import { tarjetasBuscables } from "@/lib/catalog/buscables.ts";
 import { listAllProducts } from "@/lib/catalog/index.ts";
 import { estadoDelAcceso } from "@/lib/cotizador/acceso.ts";
 import { metadataPagina } from "@/lib/seo/metadata.ts";
 
-import { salir } from "./acciones.ts";
+import { entrar, salir } from "./acciones.ts";
 
 // Herramienta interna (docs/superpowers/specs/2026-11-16-cotizador-design.md):
 // sin enlace en el sitio, noindex y fuera de robots.txt.
@@ -38,7 +38,7 @@ export default async function CotizadorPage() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-16 sm:px-12">
         <h1 className={TITULO}>Cotizador</h1>
-        <FormularioEntrada />
+        <FormularioEntrada accion={entrar} />
       </div>
     );
   }

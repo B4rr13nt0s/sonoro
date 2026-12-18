@@ -6,7 +6,8 @@
 //
 // Lógica pura, con el reloj inyectado (`ahoraS`, segundos), para probarla con
 // node --test. Quien lee la cookie y la variable de entorno es
-// lib/cotizador/acceso.ts: este archivo no toca ninguna de las dos.
+// lib/accesoPrivado.ts (que sirve al cotizador y a /bot): este archivo no toca
+// ninguna de las dos.
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 export const COOKIE_COTIZADOR = "cotizador";
@@ -48,14 +49,22 @@ export function contrasenaCorrecta(intento: string, contrasena: string): boolean
   return timingSafeEqual(sha256(intento), sha256(contrasena));
 }
 
-function firma(contrasena: string, expira: string): string {
-  return createHmac("sha256", contrasena).update(`cotizador-v1.${expira}`).digest("hex");
+// `dominio` separa las sesiones de cada herramienta privada (lib/accesoPrivado.ts):
+// con la misma contraseña, la cookie de una no abre la otra. Para el cotizador
+// es "cotizador", así que su firma es la de siempre y las cookies vigentes siguen
+// valiendo.
+function firma(contrasena: string, expira: string, dominio: string): string {
+  return createHmac("sha256", contrasena).update(`${dominio}-v1.${expira}`).digest("hex");
 }
 
 /** `"<expira>.<hex>"`: el valor de la cookie. */
-export function firmarSesion(contrasena: string, ahoraS: number): string {
+export function firmarSesion(
+  contrasena: string,
+  ahoraS: number,
+  dominio: string = COOKIE_COTIZADOR,
+): string {
   const expira = String(ahoraS + DURACION_SESION_S);
-  return `${expira}.${firma(contrasena, expira)}`;
+  return `${expira}.${firma(contrasena, expira, dominio)}`;
 }
 
 /**
@@ -66,6 +75,7 @@ export function sesionValida(
   valor: string | undefined,
   contrasena: string | null,
   ahoraS: number,
+  dominio: string = COOKIE_COTIZADOR,
 ): boolean {
   if (contrasena === null || valor === undefined) return false;
   const partes = valor.split(".");
@@ -73,7 +83,10 @@ export function sesionValida(
   const [expira, hex] = partes;
   if (!EXPIRA.test(expira) || !HEX_HMAC.test(hex)) return false;
   if (Number(expira) <= ahoraS) return false;
-  return timingSafeEqual(Buffer.from(hex, "hex"), Buffer.from(firma(contrasena, expira), "hex"));
+  return timingSafeEqual(
+    Buffer.from(hex, "hex"),
+    Buffer.from(firma(contrasena, expira, dominio), "hex"),
+  );
 }
 
 export type EstadoAcceso = "cerrada" | "formulario" | "abierta";
@@ -90,8 +103,9 @@ export function estadoAcceso(
   envPassword: string | undefined,
   cookie: string | undefined,
   ahoraS: number,
+  dominio: string = COOKIE_COTIZADOR,
 ): EstadoAcceso {
   const contrasena = contrasenaConfigurada(envPassword);
   if (contrasena === null) return "cerrada";
-  return sesionValida(cookie, contrasena, ahoraS) ? "abierta" : "formulario";
+  return sesionValida(cookie, contrasena, ahoraS, dominio) ? "abierta" : "formulario";
 }

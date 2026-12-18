@@ -1,13 +1,19 @@
 "use client";
 
+// El formulario de contraseña de las herramientas internas (/cotizador y /bot,
+// lib/accesoPrivado.ts). Cada página le pasa su propia acción de entrada.
 import { useActionState } from "react";
 
-import { entrar, type EstadoEntrada } from "@/app/cotizador/acciones.ts";
 import { claseBoton } from "@/components/ui/boton.ts";
+import type { EstadoEntrada } from "@/lib/accesoPrivado.ts";
 
 const ESTADO_INICIAL: EstadoEntrada = { error: null };
 
-export function FormularioEntrada() {
+export function FormularioEntrada({
+  accion: entrar,
+}: {
+  accion: (estado: EstadoEntrada, datos: FormData) => Promise<EstadoEntrada>;
+}) {
   const [estado, accion, pendiente] = useActionState(entrar, ESTADO_INICIAL);
 
   return (

@@ -110,9 +110,21 @@ const K_PAUSA = "wa:pausa";
 const K_CONFIG = "wa:config";
 const K_BYRON = "wa:byron";
 
+function conexionUpstash(env: Record<string, string | undefined>) {
+  return {
+    url: env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL,
+    token: env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN,
+  };
+}
+
+/** true si el entorno trae la conexión a Upstash (si no, `crearAlmacenUpstash` lanza). */
+export function hayConexionUpstash(env: Record<string, string | undefined>): boolean {
+  const { url, token } = conexionUpstash(env);
+  return Boolean(url && token);
+}
+
 export function crearAlmacenUpstash(): Almacen {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  const { url, token } = conexionUpstash(process.env);
   if (!url || !token) {
     throw new Error(
       "Falta la conexión a Upstash Redis: defina KV_REST_API_URL y KV_REST_API_TOKEN (o UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN).",

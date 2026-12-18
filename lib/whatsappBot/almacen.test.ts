@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { estadoChatValido, recortarHistorial, type EntradaHistorial } from "./almacen.ts";
+import {
+  estadoChatValido,
+  hayConexionUpstash,
+  recortarHistorial,
+  type EntradaHistorial,
+} from "./almacen.ts";
 import { crearAlmacenMemoria, crearDatosMemoria, type CandadosMemoria } from "./almacen-memoria.ts";
 import type { EstadoChat } from "./dueno.ts";
 
@@ -170,4 +175,14 @@ test("almacenes en memoria con datos compartidos ven lo mismo, como un solo Redi
   assert.equal(await b.leerPausa(), true);
   assert.equal(await b.marcarVisto("m1"), false);
   assert.equal((await b.chatsConByron()).length, 1);
+});
+
+test("hayConexionUpstash: hace falta la URL y el token, de Vercel o de Upstash", () => {
+  assert.equal(hayConexionUpstash({}), false);
+  assert.equal(hayConexionUpstash({ KV_REST_API_URL: "https://x", KV_REST_API_TOKEN: "" }), false);
+  assert.equal(hayConexionUpstash({ KV_REST_API_URL: "https://x", KV_REST_API_TOKEN: "t" }), true);
+  assert.equal(
+    hayConexionUpstash({ UPSTASH_REDIS_REST_URL: "https://x", UPSTASH_REDIS_REST_TOKEN: "t" }),
+    true,
+  );
 });
