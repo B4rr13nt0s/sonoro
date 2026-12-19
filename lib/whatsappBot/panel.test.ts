@@ -16,7 +16,15 @@ import {
   numeroValido,
   ultimoMensajeLegible,
 } from "./panel.ts";
+import { tituloChats } from "./vistaPanel.ts";
 import { ESCRITURA_MS } from "./procesar.ts";
+
+test("tituloChats: el número de Sonoro en su forma local", () => {
+  assert.equal(tituloChats("50252955555"), "Chats del 5295-5555");
+  assert.equal(tituloChats("+502 5295-5555"), "Chats del 5295-5555");
+  assert.equal(tituloChats("15551234567"), "Chats del 15551234567");
+  assert.equal(tituloChats(""), "Chats");
+});
 
 const NUMERO = "50252951234";
 const SECRETO = "contrasena-del-bot-larga";

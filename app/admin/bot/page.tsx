@@ -6,9 +6,15 @@ import { FormularioConfig } from "@/components/bot/FormularioConfig";
 import { ListaChats } from "@/components/bot/ListaChats.ts";
 import { claseBoton, claseBotonInactivo } from "@/components/ui/boton.ts";
 import { contrasenaAdmin, estadoDelAcceso } from "@/lib/admin/acceso.ts";
+import { WHATSAPP_NUMBER } from "@/lib/whatsapp/config.ts";
 import { crearAlmacenUpstash, hayConexionUpstash } from "@/lib/whatsappBot/almacen.ts";
 import { configInicial, type ConfigBot } from "@/lib/whatsappBot/config.ts";
-import { avisoDelPanel, filasDelPanel, type FilaChat } from "@/lib/whatsappBot/vistaPanel.ts";
+import {
+  avisoDelPanel,
+  filasDelPanel,
+  tituloChats,
+  type FilaChat,
+} from "@/lib/whatsappBot/vistaPanel.ts";
 import { metadataPagina } from "@/lib/seo/metadata.ts";
 
 import { cambiarPausa, devolverAlBot } from "./acciones.ts";
@@ -96,9 +102,10 @@ export default async function BotPage({
         </p>
       ) : null}
 
-      <section className={SECCION} aria-labelledby="chats-con-byron">
-        <h2 id="chats-con-byron" className={TITULO_SECCION}>
-          Chats con Byron{listo ? ` (${panel.filas.length})` : ""}
+      <section className={SECCION} aria-labelledby="chats-del-numero">
+        <h2 id="chats-del-numero" className={TITULO_SECCION}>
+          {tituloChats(WHATSAPP_NUMBER)}
+          {listo ? ` (${panel.filas.length})` : ""}
         </h2>
         {listo ? (
           panel.filas.length === 0 ? (

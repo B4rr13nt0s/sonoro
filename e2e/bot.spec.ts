@@ -18,11 +18,15 @@ const SIN_CONTRASENA = "http://localhost:3101";
 // el teléfono PÚBLICO de Sonoro (BUSINESS_PHONE), que no es de ningún cliente.
 const TELEFONO = /(?<![\w-])\+?\d(?:[\s-]?\d){7,}(?![\w-])/;
 
+// Con el número de Sonoro del servidor de pruebas (NEXT_PUBLIC_WHATSAPP_NUMBER).
+const NUMERO_SONORO = "0000-0000";
+const TITULO_CHATS = `Chats del ${NUMERO_SONORO}`;
+
 async function entrar(page: Page) {
   await page.goto("/admin/bot");
   await page.getByLabel("Contraseña").fill(CONTRASENA);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page.getByRole("heading", { name: "Chats con Byron" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: TITULO_CHATS })).toBeVisible();
 }
 
 test("sin ADMIN_PASSWORD nada de /admin existe", async ({ request }) => {
@@ -37,7 +41,7 @@ test("sin sesión solo hay el formulario, sin ningún número y sin indexar", as
   const html = await respuesta.text();
   expect(html).toContain('type="password"');
   expect(html).toMatch(/<meta name="robots" content="noindex/);
-  expect(html).not.toContain("Chats con Byron");
+  expect(html).not.toContain("Chats del");
   // Lo visible: ni un teléfono, ni enmascarado.
   await page.goto("/admin/bot");
   const texto = await page.locator("main").innerText();
@@ -51,7 +55,7 @@ test("una contraseña incorrecta no entra", async ({ page }) => {
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByText("Contraseña incorrecta.")).toBeVisible();
   await expect(page.getByLabel("Contraseña")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Chats con Byron" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: TITULO_CHATS })).toHaveCount(0);
 });
 
 test("una sola sesión abre las dos pestañas, y el borrador sobrevive al cambio", async ({
@@ -67,7 +71,7 @@ test("una sola sesión abre las dos pestañas, y el borrador sobrevive al cambio
   const pestanas = page.getByRole("navigation", { name: "Herramientas" });
   await pestanas.getByRole("link", { name: "Bot" }).click();
   await expect(page).toHaveURL(/\/admin\/bot$/);
-  await expect(page.getByRole("heading", { name: "Chats con Byron" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: TITULO_CHATS })).toBeVisible();
   await expect(pestanas.getByRole("link", { name: "Bot" })).toHaveAttribute("aria-current", "page");
 
   await pestanas.getByRole("link", { name: "Cotizador" }).click();
@@ -84,7 +88,9 @@ test("con la contraseña, sin almacén configurado lo dice y apaga los controles
   await expect(page.getByRole("button", { name: /Pausar el bot/ })).toBeDisabled();
   // El chat de la web no tiene qué hacer aquí: no se dibuja, como en /carrito.
   await expect(page.getByRole("button", { name: "Preguntar" })).toHaveCount(0);
-  expect(await page.locator("main").innerText()).not.toMatch(TELEFONO);
+  // El único número que se ve es el de Sonoro, en el título.
+  const texto = await page.locator("main").innerText();
+  expect(texto.replace(NUMERO_SONORO, "")).not.toMatch(TELEFONO);
 });
 
 test("salir cierra la sesión de las dos pestañas", async ({ page }) => {

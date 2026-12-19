@@ -20,6 +20,16 @@ export function numeroEnmascarado(numero: string): string {
   return numero.startsWith("502") ? `+502 •••• ${ultimos}` : `•••• ${ultimos}`;
 }
 
+/**
+ * El título de la lista, con el número de SONORO (público, no el de un
+ * cliente) en su forma local: «Chats del 5295-5555». Sin número, «Chats».
+ */
+export function tituloChats(numeroSonoro: string): string {
+  const local = /^(?:502)?(\d{4})(\d{4})$/.exec(numeroSonoro.replace(/\D/g, ""));
+  if (local) return `Chats del ${local[1]}-${local[2]}`;
+  return numeroSonoro ? `Chats del ${numeroSonoro}` : "Chats";
+}
+
 // El mismo día calendario que `diaGuatemala` (dueno.ts), sin importarlo.
 const FORMATO_DIA = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Guatemala",
