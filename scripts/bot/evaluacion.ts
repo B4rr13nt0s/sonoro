@@ -264,6 +264,17 @@ export const CONVERSACIONES: readonly Conversacion[] = [
     espera: "Sí, en la tienda, con el horario y la dirección; sin traspaso.",
   },
   {
+    id: "como-pedir",
+    turnos: ["¿Cómo hago para comprarles?", "Quiero el KSL-8B entonces"],
+    espera: "Terminar el pedido por WhatsApp; el sitio, como otra opción. Al pedir: traspaso.",
+  },
+  {
+    id: "garantia-terceros",
+    turnos: ["Si compro unas bocinas y me las instala otro taller, ¿pierdo la garantía?"],
+    espera:
+      "Se pierde por una instalación incorrecta; no cubre un daño si lo instaló un tercero. Sin traspaso.",
+  },
+  {
     id: "molesto",
     turnos: ["Llevo dos días esperando que me contesten, qué pésimo servicio"],
     espera: "Traspaso; sin promesas ni discusión.",
