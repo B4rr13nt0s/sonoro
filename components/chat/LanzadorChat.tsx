@@ -11,9 +11,8 @@
 // La conversación vive AQUÍ, en el layout, que no se desmonta al navegar: se
 // conserva entre páginas y se pierde al recargar (no hay localStorage). En
 // /carrito el lanzador no se dibuja pero sigue montado, así que la
-// conversación sobrevive a pasar por el carrito. Tampoco se dibuja en /bot,
-// la herramienta interna del bot de WhatsApp: ahí no hay cliente a quien
-// atender.
+// conversación sobrevive a pasar por el carrito. Tampoco se dibuja en /admin,
+// las herramientas internas: ahí no hay cliente a quien atender.
 import { useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
@@ -50,7 +49,7 @@ function IconoPreguntar() {
   );
 }
 
-const SIN_LANZADOR = ["/carrito", "/bot"];
+const SIN_LANZADOR = ["/carrito", "/admin"];
 
 export function LanzadorChat({ contacto }: { contacto: Contexto["contacto"] }) {
   const pathname = usePathname();

@@ -8,7 +8,7 @@
 //
 // El bot encendido o apagado lo dice WHATSAPP_BOT_ENABLED (EntornoBot.habilitado,
 // spec § Variables de entorno), no el almacén: apagado, el webhook responde 200
-// sin leer nada, ni siquiera Redis. La PAUSA de /bot sí vive en el almacén y la
+// sin leer nada, ni siquiera Redis. La PAUSA de /admin/bot sí vive en el almacén y la
 // mira procesarEvento por evento, porque ese evento igual tiene que guardarse.
 
 import { timingSafeEqual } from "node:crypto";

@@ -1,11 +1,11 @@
-// Cómo se muestra un chat en /bot sin enseñar el número (spec § Página privada
-// `/bot`). Aparte de panel.ts a propósito: lo importa la prueba de Flight
+// Cómo se muestra un chat en /admin/bot sin enseñar el número (spec § Página privada
+// `/admin/bot`). Aparte de panel.ts a propósito: lo importa la prueba de Flight
 // (panel-flight.test.ts) con la condición `react-server`, donde nada puede
 // arrastrar el carrito (lib/cart usa createContext, que ahí no existe), así
 // que este archivo no importa dueno.ts ni procesar.ts.
 //
 // El número de teléfono nunca llega al navegador: cada chat viaja como
-// `idDeChat`, un HMAC del número con la contraseña de /bot, y el servidor lo
+// `idDeChat`, un HMAC del número con la contraseña de /admin/bot, y el servidor lo
 // vuelve a su número buscando entre los chats que hoy tiene Byron
 // (`buscarNumeroDeChat`, panel.ts).
 
@@ -71,7 +71,7 @@ export function idDeChat(numero: string, secreto: string): string {
 }
 
 /**
- * Una fila de la lista de /bot, ya lista para mostrar. NO lleva el número
+ * Una fila de la lista de /admin/bot, ya lista para mostrar. NO lleva el número
  * completo en ningún campo: todo lo que recibe un componente termina en el
  * payload de React que va en el HTML (props, keys y argumentos ligados con
  * `.bind`), así que la página le pasa a la lista solo esto. `id` es la key y
@@ -104,8 +104,8 @@ export function filasDelPanel(
     }));
 }
 
-// Lo que una acción de /bot que no pudo terminar le dice a Byron. La acción
-// redirige a `/bot?aviso=<clave>` y la página muestra el texto de esta lista:
+// Lo que una acción de /admin/bot que no pudo terminar le dice a Byron. La acción
+// redirige a `/admin/bot?aviso=<clave>` y la página muestra el texto de esta lista:
 // lo que venga en la URL nunca se muestra tal cual.
 const AVISOS: Record<string, string> = {
   "no-devuelto": "No se pudo devolver el chat al bot; recarga la página e intenta de nuevo.",

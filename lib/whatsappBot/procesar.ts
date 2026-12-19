@@ -133,7 +133,7 @@ function entradaDelEvento(evento: EventoWhatsApp, ts: number): EntradaHistorial 
  * Dentro de `f` se relee todo: nada leído afuera sirve para escribir.
  *
  * Exportada porque TODO el que escribe el estado o el historial de un chat la
- * usa, no solo el webhook: «Devolver al bot» de /bot (panel.ts) también. Con
+ * usa, no solo el webhook: «Devolver al bot» de /admin/bot (panel.ts) también. Con
  * el mismo `almacen` para tomar y soltar (el token vive en la instancia).
  */
 export async function conCandadoDeEscritura(

@@ -12,10 +12,10 @@ import { defineConfig, devices } from "@playwright/test";
 // .env.local (que ni existe en CI, está en .gitignore).
 const PORT = 3100;
 const BASE_URL = `http://localhost:${PORT}`;
-const PORT_SIN_BOT = 3101;
+const PORT_SIN_ADMIN = 3101;
 
 // Vacías por la misma razón que QUOTE_LOG_URL (abajo): sin esto, un
-// `.env.local` con las credenciales reales haría que /bot leyera el Redis de
+// `.env.local` con las credenciales reales haría que /admin/bot leyera el Redis de
 // producción y que el webhook pudiera hablar con Meta o con Claude.
 const SIN_SERVICIOS_DEL_BOT = {
   KV_REST_API_URL: "",
@@ -70,7 +70,7 @@ export default defineConfig({
     },
   ],
   // Dos servidores del MISMO build: el de las pruebas y, en el 3101, uno sin
-  // BOT_PASSWORD, para comprobar que sin la variable /bot no existe
+  // ADMIN_PASSWORD, para comprobar que sin la variable /admin no existe
   // (e2e/bot.spec.ts). Playwright levanta las entradas de `webServer` en orden,
   // esperando a que cada una responda (runner/index.js: un `await` por tarea),
   // así que el segundo arranca cuando el primero ya compiló.
@@ -83,9 +83,9 @@ export default defineConfig({
       env: {
         SITE_URL: BASE_URL,
         NEXT_PUBLIC_WHATSAPP_NUMBER: "50200000000",
-        // Contraseña del cotizador privado, solo de este servidor de pruebas:
-        // sin ella la ruta responde 404 y e2e/cotizador.spec.ts no tiene qué probar.
-        COTIZADOR_PASSWORD: "contrasena-de-prueba-e2e",
+        // Contraseña de /admin, solo de este servidor de pruebas: sin ella responde
+        // 404 y e2e/cotizador.spec.ts y e2e/bot.spec.ts no tienen qué probar.
+        ADMIN_PASSWORD: "contrasena-de-prueba-e2e",
         // El chat va tras esta bandera, que se lee al compilar: sin ella el
         // build no trae el lanzador y e2e/chat.spec.ts no tiene qué probar.
         NEXT_PUBLIC_CHAT_ENABLED: "true",
@@ -98,28 +98,25 @@ export default defineConfig({
         QUOTE_LOG_URL: "",
         QUOTE_LOG_TOKEN: "",
         NEXT_PUBLIC_GA_MEASUREMENT_ID: "",
-        // Contraseña de /bot, solo de este servidor de pruebas (e2e/bot.spec.ts).
-        BOT_PASSWORD: "contrasena-del-bot-e2e",
         ...SIN_SERVICIOS_DEL_BOT,
       },
     },
     {
-      command: `npm run start -- -p ${PORT_SIN_BOT}`,
-      url: `http://localhost:${PORT_SIN_BOT}`,
+      command: `npm run start -- -p ${PORT_SIN_ADMIN}`,
+      url: `http://localhost:${PORT_SIN_ADMIN}`,
       timeout: 120_000,
       // Nunca uno que ya estuviera corriendo: un proceso suelto en el 3101 (de
-      // otro build, o con BOT_PASSWORD) haría pasar o fallar la prueba del 404
+      // otro build, o con ADMIN_PASSWORD) haría pasar o fallar la prueba del 404
       // por razones ajenas. Si el puerto está ocupado, Playwright falla y avisa.
       reuseExistingServer: false,
       env: {
-        SITE_URL: `http://localhost:${PORT_SIN_BOT}`,
+        SITE_URL: `http://localhost:${PORT_SIN_ADMIN}`,
         NEXT_PUBLIC_WHATSAPP_NUMBER: "50200000000",
-        COTIZADOR_PASSWORD: "contrasena-de-prueba-e2e",
         QUOTE_LOG_URL: "",
         QUOTE_LOG_TOKEN: "",
         NEXT_PUBLIC_GA_MEASUREMENT_ID: "",
         // Vacía, no ausente: así tampoco la llena un `.env.local` con la real.
-        BOT_PASSWORD: "",
+        ADMIN_PASSWORD: "",
         ...SIN_SERVICIOS_DEL_BOT,
       },
     },

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  COOKIE_COTIZADOR,
+  COOKIE_ADMIN,
   DURACION_SESION_S,
   LARGO_MINIMO_CONTRASENA,
   contrasenaConfigurada,
@@ -15,7 +15,7 @@ const CONTRASENA = "una-contrasena-larga";
 const AHORA = 1_800_000_000;
 
 test("las constantes de la sesión son las del diseño", () => {
-  assert.equal(COOKIE_COTIZADOR, "cotizador");
+  assert.equal(COOKIE_ADMIN, "admin");
   assert.equal(DURACION_SESION_S, 7 * 24 * 60 * 60);
   assert.equal(LARGO_MINIMO_CONTRASENA, 12);
 });

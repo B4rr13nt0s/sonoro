@@ -1,20 +1,13 @@
 "use server";
 
-// Acciones de la página privada /bot
+// Acciones de la pestaña «Bot» de /admin
 // (docs/superpowers/specs/2026-12-17-bot-whatsapp-design.md § Página privada `/bot`).
 // Una acción de servidor es un POST que cualquiera puede mandar: TODAS
-// comprueban la sesión de /bot antes de leer o escribir nada, y lo que llega
+// comprueban la sesión de /admin antes de leer o escribir nada, y lo que llega
 // del formulario se valida aquí, no en la página.
 import { redirect } from "next/navigation";
 
-import {
-  ACCESO_BOT,
-  contrasenaDelAcceso,
-  entrarPrivado,
-  estadoDelAcceso,
-  salirPrivado,
-  type EstadoEntrada,
-} from "@/lib/accesoPrivado.ts";
+import { contrasenaAdmin, estadoDelAcceso, rutaDePestana } from "@/lib/admin/acceso.ts";
 import {
   crearAlmacenUpstash,
   hayConexionUpstash,
@@ -28,10 +21,12 @@ import {
   type ResultadoDevolver,
 } from "@/lib/whatsappBot/panel.ts";
 
+const RUTA = rutaDePestana("bot");
+
 export type EstadoConfig = { error: string | null };
 
 async function haySesion(): Promise<boolean> {
-  return (await estadoDelAcceso(ACCESO_BOT)) === "abierta";
+  return (await estadoDelAcceso()) === "abierta";
 }
 
 /** Un almacén por acción (los tokens de candado viven en la instancia); null sin Upstash. */
@@ -39,28 +34,15 @@ function almacenDelBot(): Almacen | null {
   return hayConexionUpstash(process.env) ? crearAlmacenUpstash() : null;
 }
 
-export async function entrar(_estado: EstadoEntrada, datos: FormData): Promise<EstadoEntrada> {
-  const intento = datos.get("contrasena");
-  if (!(await entrarPrivado(ACCESO_BOT, typeof intento === "string" ? intento : ""))) {
-    return { error: "Contraseña incorrecta." };
-  }
-  redirect("/bot");
-}
-
-export async function salir(): Promise<void> {
-  await salirPrivado(ACCESO_BOT);
-  redirect("/bot");
-}
-
 /** Una línea al log sin el número ni nada del chat: solo qué acción y qué error. */
 function registrarFallo(que: string, error: unknown): void {
   const detalle = error instanceof Error ? error.name : "error desconocido";
-  console.error(`[bot] /bot no pudo ${que}: ${detalle}`);
+  console.error(`[bot] /admin/bot no pudo ${que}: ${detalle}`);
 }
 
-/** De vuelta a /bot, con un aviso de la lista fija si algo no salió. */
+/** De vuelta al panel, con un aviso de la lista fija si algo no salió. */
 function volver(aviso: ClaveAviso | null): never {
-  redirect(aviso ? `/bot?aviso=${aviso}` : "/bot");
+  redirect(aviso ? `${RUTA}?aviso=${aviso}` : RUTA);
 }
 
 /**
@@ -70,7 +52,7 @@ function volver(aviso: ClaveAviso | null): never {
  */
 export async function devolverAlBot(chat: string): Promise<void> {
   if (!(await haySesion())) return;
-  const secreto = contrasenaDelAcceso(ACCESO_BOT);
+  const secreto = contrasenaAdmin();
   const almacen = almacenDelBot();
   if (secreto === null || almacen === null || typeof chat !== "string") volver("almacen");
 
@@ -122,6 +104,6 @@ export async function cambiarConfig(datos: FormData): Promise<EstadoConfig> {
       error: "No se pudo hablar con el almacén del bot: no se guardó. Intenta de nuevo.",
     };
   }
-  // Como la pausa y «Devolver»: de vuelta a /bot limpia, sin un ?aviso= viejo.
+  // Como la pausa y «Devolver»: de vuelta al panel limpio, sin un ?aviso= viejo.
   volver(null);
 }

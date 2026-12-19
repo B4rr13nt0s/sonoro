@@ -1,4 +1,4 @@
-// La lista de «Chats con Byron» de /bot. Recibe solo `FilaChat` (sin el
+// La lista de «Chats con Byron» de /admin/bot. Recibe solo `FilaChat` (sin el
 // número completo) y liga a «Devolver al bot» el id opaco del chat: lo que
 // recibe este componente va al payload de React dentro del HTML, props y keys
 // incluidas. lib/whatsappBot/panel-flight.test.ts lo serializa con Flight y

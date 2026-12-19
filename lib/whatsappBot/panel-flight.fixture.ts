@@ -1,6 +1,6 @@
 // Lo usa panel-flight.test.ts en un proceso aparte (`--conditions=react-server`,
 // NODE_ENV=production): serializa con React Flight —lo que Next mete en el HTML
-// de /bot— la lista de chats con números falsos, e imprime el resultado.
+// de /admin/bot— la lista de chats con números falsos, e imprime el resultado.
 //
 // `control`: un <li> con el número COMPLETO como `key`, para comprobar que la
 // prueba detecta la fuga (Flight conserva la key en el payload).

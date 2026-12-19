@@ -159,7 +159,7 @@ const K_PAUSA = "wa:pausa";
 const K_CONFIG = "wa:config";
 // Sin índice de chats con Byron (hasta diciembre de 2026 había un set,
 // `wa:byron`): un miembro de un set no vence, y el número quedaba ahí después
-// de los 30 días que promete /legal/privacidad. /bot recorre `wa:chat:*`.
+// de los 30 días que promete /legal/privacidad. /admin/bot recorre `wa:chat:*`.
 const PREFIJO_CHAT = "wa:chat:";
 
 function conexionUpstash(env: Record<string, string | undefined>) {

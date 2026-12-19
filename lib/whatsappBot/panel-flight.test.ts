@@ -1,4 +1,4 @@
-// El número completo de un cliente no puede llegar al HTML de /bot. React
+// El número completo de un cliente no puede llegar al HTML de /admin/bot. React
 // Flight (el payload que Next incrusta en la página) conserva props, keys y
 // los argumentos ligados con `.bind` de una acción: un `key={numero}` filtraba
 // todos los números aunque en pantalla se vieran enmascarados. Esta prueba

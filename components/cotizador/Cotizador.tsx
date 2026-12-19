@@ -29,7 +29,7 @@ import { formatQ } from "@/lib/format/precio.ts";
 const MAX_RESULTADOS = 12;
 
 // El borrador vive en sessionStorage, que es PROPIO de cada pestaña: así cada
-// pestaña con /cotizador abierta es una cotización distinta. Sobrevive a una
+// pestaña con /admin/cotizador abierta es una cotización distinta. Sobrevive a una
 // recarga, pero no a cerrar la pestaña. (Con localStorage, que se comparte, la
 // última pestaña en guardar pisaba a las demás.)
 //

@@ -1,7 +1,7 @@
-// El cotizador privado (docs/superpowers/specs/2026-11-16-cotizador-design.md):
+// El cotizador de /admin (docs/superpowers/specs/2026-11-16-cotizador-design.md):
 // sin sesión no hay herramienta ni catálogo, con la contraseña sí, y el
 // borrador sobrevive a una recarga. La contraseña es la del servidor de
-// pruebas (playwright.config.ts → COTIZADOR_PASSWORD).
+// pruebas (playwright.config.ts → ADMIN_PASSWORD).
 import { readFileSync } from "node:fs";
 
 import { test, expect, type Page } from "@playwright/test";
@@ -28,7 +28,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function entrar(page: Page) {
-  await page.goto("/cotizador");
+  await page.goto("/admin/cotizador");
   await page.getByLabel("Contraseña").fill(CONTRASENA);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("textbox", { name: "Buscar productos" })).toBeVisible();
@@ -44,7 +44,7 @@ function cuadroMensaje(page: Page) {
 }
 
 test("sin sesión solo hay el formulario: ni catálogo ni indexación", async ({ page }) => {
-  const respuesta = await page.request.get("/cotizador");
+  const respuesta = await page.request.get("/admin/cotizador");
   expect(respuesta.status()).toBe(200);
   const html = await respuesta.text();
   expect(html).toContain('type="password"');
@@ -55,7 +55,7 @@ test("sin sesión solo hay el formulario: ni catálogo ni indexación", async ({
 });
 
 test("una contraseña incorrecta no entra", async ({ page }) => {
-  await page.goto("/cotizador");
+  await page.goto("/admin/cotizador");
   await page.getByLabel("Contraseña").fill("otra-contrasena-larga");
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByText("Contraseña incorrecta.")).toBeVisible();
@@ -102,7 +102,7 @@ test("dos pestañas son dos cotizaciones distintas", async ({ page, context }) =
 
   const otra = await context.newPage();
   await otra.route(/\/_next\/image/, (ruta) => ruta.abort());
-  await otra.goto("/cotizador");
+  await otra.goto("/admin/cotizador");
   await expect(otra.getByRole("textbox", { name: "Buscar productos" })).toBeVisible();
   // La pestaña nueva arranca vacía: no hereda la cotización de la primera.
   await expect(cuadroMensaje(otra)).toHaveValue("");
@@ -234,12 +234,18 @@ test("salir cierra la sesión", async ({ page }) => {
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page.getByLabel("Contraseña")).toBeVisible();
 
-  await page.goto("/cotizador");
+  await page.goto("/admin/cotizador");
   await expect(page.getByLabel("Contraseña")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Buscar productos" })).toHaveCount(0);
 });
 
-test("robots.txt no deja rastrear /cotizador", async ({ request }) => {
+test("la dirección vieja, /cotizador, lleva a la nueva", async ({ page }) => {
+  await page.goto("/cotizador");
+  await expect(page).toHaveURL(/\/admin\/cotizador$/);
+  await expect(page.getByLabel("Contraseña")).toBeVisible();
+});
+
+test("robots.txt no deja rastrear /admin", async ({ request }) => {
   const respuesta = await request.get("/robots.txt");
-  expect(await respuesta.text()).toContain("Disallow: /cotizador");
+  expect(await respuesta.text()).toContain("Disallow: /admin");
 });

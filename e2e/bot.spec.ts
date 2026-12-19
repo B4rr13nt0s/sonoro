@@ -1,7 +1,7 @@
-// La página privada /bot (docs/superpowers/specs/2026-12-17-bot-whatsapp-design.md
-// § Página privada `/bot`): sin BOT_PASSWORD no existe, sin sesión solo hay el
+// La pestaña «Bot» de /admin (docs/superpowers/specs/2026-12-17-bot-whatsapp-design.md
+// § Página privada `/bot`): sin ADMIN_PASSWORD no existe, sin sesión solo hay el
 // formulario y nunca se ve un número de teléfono. La contraseña es la del
-// servidor de pruebas (playwright.config.ts → BOT_PASSWORD); el servidor del
+// servidor de pruebas (playwright.config.ts → ADMIN_PASSWORD); el servidor del
 // puerto 3101 es el mismo build SIN esa variable.
 //
 // Ningún servidor de pruebas tiene Upstash: con sesión, la página dice que el
@@ -9,7 +9,7 @@
 // toca nunca el Redis real.
 import { test, expect, type Page } from "@playwright/test";
 
-const CONTRASENA = "contrasena-del-bot-e2e";
+const CONTRASENA = "contrasena-de-prueba-e2e";
 const SIN_CONTRASENA = "http://localhost:3101";
 
 // Ocho dígitos o más seguidos (con espacios o guiones entre ellos): la forma
@@ -19,35 +19,34 @@ const SIN_CONTRASENA = "http://localhost:3101";
 const TELEFONO = /(?<![\w-])\+?\d(?:[\s-]?\d){7,}(?![\w-])/;
 
 async function entrar(page: Page) {
-  await page.goto("/bot");
+  await page.goto("/admin/bot");
   await page.getByLabel("Contraseña").fill(CONTRASENA);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("heading", { name: "Chats con Byron" })).toBeVisible();
 }
 
-test("sin BOT_PASSWORD la ruta no existe", async ({ request }) => {
-  const respuesta = await request.get(`${SIN_CONTRASENA}/bot`);
-  expect(respuesta.status()).toBe(404);
-  // El cotizador de ese mismo servidor sigue con su propia variable.
-  expect((await request.get(`${SIN_CONTRASENA}/cotizador`)).status()).toBe(200);
+test("sin ADMIN_PASSWORD nada de /admin existe", async ({ request }) => {
+  for (const ruta of ["/admin", "/admin/cotizador", "/admin/bot"]) {
+    expect((await request.get(`${SIN_CONTRASENA}${ruta}`)).status(), ruta).toBe(404);
+  }
 });
 
 test("sin sesión solo hay el formulario, sin ningún número y sin indexar", async ({ page }) => {
-  const respuesta = await page.request.get("/bot");
+  const respuesta = await page.request.get("/admin/bot");
   expect(respuesta.status()).toBe(200);
   const html = await respuesta.text();
   expect(html).toContain('type="password"');
   expect(html).toMatch(/<meta name="robots" content="noindex/);
   expect(html).not.toContain("Chats con Byron");
   // Lo visible: ni un teléfono, ni enmascarado.
-  await page.goto("/bot");
+  await page.goto("/admin/bot");
   const texto = await page.locator("main").innerText();
   expect(texto).not.toMatch(TELEFONO);
   expect(texto).not.toContain("••••");
 });
 
 test("una contraseña incorrecta no entra", async ({ page }) => {
-  await page.goto("/bot");
+  await page.goto("/admin/bot");
   await page.getByLabel("Contraseña").fill("otra-contrasena-larga");
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByText("Contraseña incorrecta.")).toBeVisible();
@@ -55,15 +54,24 @@ test("una contraseña incorrecta no entra", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Chats con Byron" })).toHaveCount(0);
 });
 
-test("la sesión del cotizador no abre /bot", async ({ page }) => {
-  await page.goto("/cotizador");
-  await page.getByLabel("Contraseña").fill("contrasena-de-prueba-e2e");
+test("una sola sesión abre las dos pestañas, y el borrador sobrevive al cambio", async ({
+  page,
+}) => {
+  // /admin lleva a la primera pestaña, con el formulario.
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/cotizador$/);
+  await page.getByLabel("Contraseña").fill(CONTRASENA);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page.getByRole("textbox", { name: "Buscar productos" })).toBeVisible();
+  await page.getByLabel("Cliente (opcional)").fill("Ana");
 
-  await page.goto("/bot");
-  await expect(page.getByLabel("Contraseña")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Chats con Byron" })).toHaveCount(0);
+  const pestanas = page.getByRole("navigation", { name: "Herramientas" });
+  await pestanas.getByRole("link", { name: "Bot" }).click();
+  await expect(page).toHaveURL(/\/admin\/bot$/);
+  await expect(page.getByRole("heading", { name: "Chats con Byron" })).toBeVisible();
+  await expect(pestanas.getByRole("link", { name: "Bot" })).toHaveAttribute("aria-current", "page");
+
+  await pestanas.getByRole("link", { name: "Cotizador" }).click();
+  await expect(page.getByLabel("Cliente (opcional)")).toHaveValue("Ana");
 });
 
 test("con la contraseña, sin almacén configurado lo dice y apaga los controles", async ({
@@ -79,16 +87,13 @@ test("con la contraseña, sin almacén configurado lo dice y apaga los controles
   expect(await page.locator("main").innerText()).not.toMatch(TELEFONO);
 });
 
-test("salir cierra la sesión", async ({ page }) => {
+test("salir cierra la sesión de las dos pestañas", async ({ page }) => {
   await entrar(page);
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page.getByLabel("Contraseña")).toBeVisible();
 
-  await page.goto("/bot");
-  await expect(page.getByLabel("Contraseña")).toBeVisible();
-});
-
-test("robots.txt no deja rastrear /bot", async ({ request }) => {
-  const respuesta = await request.get("/robots.txt");
-  expect(await respuesta.text()).toContain("Disallow: /bot");
+  for (const ruta of ["/admin/bot", "/admin/cotizador"]) {
+    await page.goto(ruta);
+    await expect(page.getByLabel("Contraseña")).toBeVisible();
+  }
 });

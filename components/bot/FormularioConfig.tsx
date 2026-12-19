@@ -1,12 +1,12 @@
 "use client";
 
-// Modelo y esfuerzo del bot en /bot (spec § Página privada `/bot`). El costo
+// Modelo y esfuerzo del bot en /admin/bot (spec § Página privada `/admin/bot`). El costo
 // aproximado de abajo sigue a lo marcado, antes de guardar, para decidir con
 // el número a la vista. La validación de verdad la hace la acción
 // (`configValida`); aquí solo se ofrecen los valores de la lista.
 import { useActionState, useState } from "react";
 
-import { cambiarConfig, type EstadoConfig } from "@/app/bot/acciones.ts";
+import { cambiarConfig, type EstadoConfig } from "@/app/admin/bot/acciones.ts";
 import { claseBoton, claseBotonInactivo } from "@/components/ui/boton.ts";
 import {
   ESFUERZOS_BOT,

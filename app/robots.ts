@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/carrito", "/cotizador", "/bot", "/styleguide", "/api/"],
+      disallow: ["/carrito", "/admin", "/styleguide", "/api/"],
     },
     sitemap: absoluteUrl("/sitemap.xml"),
   };

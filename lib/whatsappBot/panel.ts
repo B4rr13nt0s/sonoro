@@ -1,4 +1,4 @@
-// Lo que necesitan las acciones de /bot (spec § Página privada `/bot`), fuera
+// Lo que necesitan las acciones de /admin/bot (spec § Página privada `/admin/bot`), fuera
 // de Next para probarlo con node --test: volver un id opaco a su número,
 // validar el formulario de configuración y «Devolver al bot». Cómo se muestra
 // un chat vive en vistaPanel.ts (y se reexporta aquí).

@@ -1,33 +1,31 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { EntradaAdmin, MarcoAdmin } from "@/components/admin/MarcoAdmin";
 import { FormularioConfig } from "@/components/bot/FormularioConfig";
 import { ListaChats } from "@/components/bot/ListaChats.ts";
-import { FormularioEntrada } from "@/components/privado/FormularioEntrada";
 import { claseBoton, claseBotonInactivo } from "@/components/ui/boton.ts";
-import { ACCESO_BOT, contrasenaDelAcceso, estadoDelAcceso } from "@/lib/accesoPrivado.ts";
+import { contrasenaAdmin, estadoDelAcceso } from "@/lib/admin/acceso.ts";
 import { crearAlmacenUpstash, hayConexionUpstash } from "@/lib/whatsappBot/almacen.ts";
 import { configInicial, type ConfigBot } from "@/lib/whatsappBot/config.ts";
 import { avisoDelPanel, filasDelPanel, type FilaChat } from "@/lib/whatsappBot/vistaPanel.ts";
 import { metadataPagina } from "@/lib/seo/metadata.ts";
 
-import { cambiarPausa, devolverAlBot, entrar, salir } from "./acciones.ts";
+import { cambiarPausa, devolverAlBot } from "./acciones.ts";
 
 // Herramienta interna (docs/superpowers/specs/2026-12-17-bot-whatsapp-design.md
 // § Página privada `/bot`): sin enlace en el sitio, noindex y fuera de robots.txt.
 export const metadata: Metadata = metadataPagina({
   titulo: "Bot",
   descripcion: "Herramienta interna.",
-  ruta: "/bot",
+  ruta: "/admin/bot",
   noIndexar: true,
 });
 
-// Se arma en cada petición, nunca en el build: como /cotizador, el notFound()
-// de abajo no puede quedar horneado si BOT_PASSWORD falta al compilar.
+// Se arma en cada petición, nunca en el build: como el cotizador, el
+// notFound() de abajo no puede quedar horneado si ADMIN_PASSWORD falta al compilar.
 export const dynamic = "force-dynamic";
 
-const ENCABEZADO = "px-6 pt-12 pb-8 sm:px-12 sm:pt-16 sm:pb-10";
-const TITULO = "text-40 sm:text-48 font-semibold tracking-[-0.035em]";
 const SECCION = "border-borde-tarjeta flex flex-col gap-6 border-t px-6 py-10 sm:px-12";
 const TITULO_SECCION = "text-26 font-semibold tracking-[-0.02em]";
 
@@ -55,7 +53,7 @@ async function leerPanel(secreto: string): Promise<Panel> {
   } catch (error) {
     // Sin el número ni nada del chat: solo qué falló.
     const detalle = error instanceof Error ? error.name : "error desconocido";
-    console.error(`[bot] /bot no pudo leer el almacén: ${detalle}`);
+    console.error(`[bot] /admin/bot no pudo leer el almacén: ${detalle}`);
     return { tipo: "error", config: porDefecto };
   }
 }
@@ -65,38 +63,22 @@ export default async function BotPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  // El orden importa, como en /cotizador: (1) sin contraseña configurada la
+  // El orden importa, como en el cotizador: (1) sin contraseña configurada la
   // ruta no existe; (2) sin sesión, solo el formulario y NADA del almacén;
   // (3) recién con sesión válida se leen los chats.
-  const acceso = await estadoDelAcceso(ACCESO_BOT);
+  const acceso = await estadoDelAcceso();
   if (acceso === "cerrada") notFound();
 
-  if (acceso === "formulario") {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-16 sm:px-12">
-        <h1 className={TITULO}>Bot</h1>
-        <FormularioEntrada accion={entrar} />
-      </div>
-    );
-  }
+  if (acceso === "formulario") return <EntradaAdmin pestana="bot" />;
 
-  const panel = await leerPanel(contrasenaDelAcceso(ACCESO_BOT)!);
+  const panel = await leerPanel(contrasenaAdmin()!);
   const aviso = avisoDelPanel((await searchParams).aviso);
   const listo = panel.tipo === "listo";
   const pausado = listo && panel.pausado;
   const pausar = cambiarPausa.bind(null, !pausado);
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className={`${ENCABEZADO} flex items-center justify-between gap-4`}>
-        <h1 className={TITULO}>Bot</h1>
-        <form action={salir}>
-          <button type="submit" className="text-texto-secundario text-[14px]">
-            Salir
-          </button>
-        </form>
-      </div>
-
+    <MarcoAdmin pestana="bot">
       {panel.tipo === "sin_almacen" ? (
         <p role="status" className="px-6 pb-8 text-[15px] sm:px-12">
           El almacén del bot no está configurado: faltan las variables de Upstash (KV_REST_API_URL y
@@ -155,6 +137,6 @@ export default async function BotPage({
         </h2>
         <FormularioConfig inicial={panel.config} deshabilitado={!listo} />
       </section>
-    </div>
+    </MarcoAdmin>
   );
 }

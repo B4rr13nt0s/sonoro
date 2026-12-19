@@ -40,7 +40,7 @@ export type ClienteClaude = Pick<Anthropic, "beta">;
 // El tipo vive en dueno.ts (se guarda con el chat); se reexporta por comodidad.
 export type { PreciosDelChat };
 
-/** Por qué el bot calló. Interno (log, /bot): nunca se le muestra al cliente. */
+/** Por qué el bot calló. Interno (log, /admin/bot): nunca se le muestra al cliente. */
 export type CausaSilencio =
   | "error_api"
   | "error_interno"
