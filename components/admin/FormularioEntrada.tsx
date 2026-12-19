@@ -1,13 +1,18 @@
 "use client";
 
+// El formulario de contraseña de /admin (lib/admin/acceso.ts).
 import { useActionState } from "react";
 
-import { entrar, type EstadoEntrada } from "@/app/cotizador/acciones.ts";
 import { claseBoton } from "@/components/ui/boton.ts";
+import type { EstadoEntrada } from "@/lib/admin/acceso.ts";
 
 const ESTADO_INICIAL: EstadoEntrada = { error: null };
 
-export function FormularioEntrada() {
+export function FormularioEntrada({
+  accion: entrar,
+}: {
+  accion: (estado: EstadoEntrada, datos: FormData) => Promise<EstadoEntrada>;
+}) {
   const [estado, accion, pendiente] = useActionState(entrar, ESTADO_INICIAL);
 
   return (

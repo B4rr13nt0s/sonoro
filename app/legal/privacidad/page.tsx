@@ -17,7 +17,7 @@ export default function PrivacidadPage() {
     <LegalPage
       etiqueta="Legal"
       titulo="Aviso de privacidad"
-      actualizado="Última actualización: 2 de noviembre de 2026"
+      actualizado="Última actualización: 18 de diciembre de 2026"
       secciones={[
         {
           titulo: "Qué información recopilamos",
@@ -27,6 +27,15 @@ export default function PrivacidadPage() {
             "Guardamos un registro interno de las cotizaciones que se envían por WhatsApp — los productos cotizados, la referencia del pedido, el subtotal y datos técnicos básicos del navegador — para dar seguimiento a pedidos y entender qué se cotiza más.",
             "Lo que escribes en «Preguntar» se registra de forma anónima para saber qué productos y temas se buscan: la consulta, el tema elegido y si hubo resultados. No te pedimos nombre ni teléfono, y si escribes un número de teléfono, lo ocultamos antes de guardarlo.",
             "Usamos Google Analytics para medir cómo se usa el sitio: las páginas que se visitan, los productos que se ven y se agregan al carrito, y los pedidos que se envían por WhatsApp, con su referencia y su monto. Google Analytics guarda cookies en tu navegador para distinguir una visita de otra.",
+          ],
+        },
+        {
+          titulo: "Si nos escribes por WhatsApp",
+          parrafos: [
+            "Los mensajes que nos envías por WhatsApp los contesta primero un asistente virtual: un programa que responde con los datos del catálogo y con las condiciones publicadas en este sitio. Una persona de Sonoro revisa las conversaciones y puede continuar cualquiera de ellas.",
+            "Para contestarte, guardamos tu número de WhatsApp, los mensajes de la conversación —lo que escribes, lo que contesta el asistente y lo que te escribe Sonoro— y un resumen de ella (quién la atiende y por qué, y los precios que te dio el asistente) hasta 30 días después del último mensaje; después se borran solos.",
+            "En esa conversación intervienen tres servicios: Meta, que opera WhatsApp; Anthropic, que procesa los mensajes para que el asistente redacte las respuestas; y Upstash, donde se guarda la conversación.",
+            "Si quieres que borremos antes lo que guardamos de tu conversación, pídelo en la misma conversación de WhatsApp: una persona de Sonoro lo atenderá. Esto no borra la conversación que guarda WhatsApp, como cualquier otra (ver «Con quién se comparte»).",
           ],
         },
         {
@@ -44,7 +53,7 @@ export default function PrivacidadPage() {
         {
           titulo: "Con quién se comparte",
           parrafos: [
-            "La conversación de WhatsApp queda en la plataforma de WhatsApp/Meta, como cualquier otra conversación tuya en esa aplicación.",
+            "La conversación de WhatsApp queda en la plataforma de WhatsApp/Meta, como cualquier otra conversación tuya en esa aplicación. Quién más procesa los mensajes que nos envías por WhatsApp está explicado arriba, en «Si nos escribes por WhatsApp».",
             "El registro interno de cotizaciones se guarda en una hoja de cálculo de uso interno de Sonoro. No vendemos ni compartimos tu información con terceros de publicidad.",
             "Los datos de uso del sitio los recibe y procesa Google, a través de Google Analytics.",
           ],
@@ -52,7 +61,7 @@ export default function PrivacidadPage() {
         {
           titulo: "Cuánto tiempo se conserva",
           parrafos: [
-            "El carrito se conserva en tu navegador hasta que envías el pedido por WhatsApp —en ese momento se vacía— o hasta que lo borres tú mismo. El registro interno de cotizaciones se conserva mientras sea útil para dar seguimiento a pedidos.",
+            "El carrito se conserva en tu navegador hasta que envías el pedido por WhatsApp —en ese momento se vacía— o hasta que lo borres tú mismo. El registro interno de cotizaciones se conserva mientras sea útil para dar seguimiento a pedidos. Lo que guardamos de las conversaciones por WhatsApp se conserva hasta 30 días después del último mensaje y después se borra solo, como se explica en «Si nos escribes por WhatsApp».",
           ],
         },
         {

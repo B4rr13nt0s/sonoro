@@ -1,22 +1,20 @@
-// Cotizador privado (docs/superpowers/specs/2026-11-16-cotizador-design.md):
-// sesión de un solo usuario, sin cuentas ni base de datos. La contraseña vive
-// en la variable de servidor COTIZADOR_PASSWORD; la cookie lleva su propia
-// fecha de expiración firmada con esa misma contraseña, así que cambiarla
-// cierra todas las sesiones abiertas.
+// La sesión de /admin (docs/superpowers/specs/2026-12-19-admin-design.md): un
+// solo usuario, sin cuentas ni base de datos. La contraseña vive en la variable
+// de servidor ADMIN_PASSWORD; la cookie lleva su propia fecha de expiración
+// firmada con esa misma contraseña, así que cambiarla cierra todas las sesiones.
 //
 // Lógica pura, con el reloj inyectado (`ahoraS`, segundos), para probarla con
-// node --test. Quien lee la cookie y la variable de entorno es
-// lib/cotizador/acceso.ts: este archivo no toca ninguna de las dos.
+// node --test. Quien lee la cookie y la variable de entorno es ./acceso.ts.
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
-export const COOKIE_COTIZADOR = "cotizador";
+export const COOKIE_ADMIN = "admin";
 
 /** Siete días, en segundos. */
 export const DURACION_SESION_S = 7 * 24 * 60 * 60;
 
 /**
  * Menos que esto se trata como «sin contraseña»: la ruta cierra en vez de
- * quedar protegida por algo adivinable. La seguridad del cotizador ES la
+ * quedar protegida por algo adivinable. La seguridad de /admin ES la
  * contraseña, y no hay límite de intentos que valga entre instancias.
  */
 export const LARGO_MINIMO_CONTRASENA = 12;
@@ -49,7 +47,7 @@ export function contrasenaCorrecta(intento: string, contrasena: string): boolean
 }
 
 function firma(contrasena: string, expira: string): string {
-  return createHmac("sha256", contrasena).update(`cotizador-v1.${expira}`).digest("hex");
+  return createHmac("sha256", contrasena).update(`${COOKIE_ADMIN}-v1.${expira}`).digest("hex");
 }
 
 /** `"<expira>.<hex>"`: el valor de la cookie. */
@@ -82,7 +80,7 @@ export type EstadoAcceso = "cerrada" | "formulario" | "abierta";
  * Lo que decide la página, en una sola función para poder probarlo:
  * - `cerrada`: no hay contraseña utilizable en el entorno → la ruta no existe
  *   (404), venga la cookie que venga. Es la garantía central del diseño: sin
- *   la variable, el cotizador nunca queda abierto.
+ *   la variable, /admin nunca queda abierta.
  * - `formulario`: hay contraseña pero no una sesión válida → solo el formulario.
  * - `abierta`: sesión válida → la herramienta.
  */

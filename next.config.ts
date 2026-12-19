@@ -193,6 +193,8 @@ const nextConfig: NextConfig = {
     );
     return [
       ...productosSustituidos,
+      // El cotizador se mudó a /admin (diciembre de 2026): el marcador viejo sigue sirviendo.
+      { source: "/cotizador", destination: "/admin/cotizador", permanent: true },
       ...DOMINIOS_NO_CANONICOS.map((host) => ({
         source: "/:path*",
         has: [{ type: "host" as const, value: host }],

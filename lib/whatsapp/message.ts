@@ -9,6 +9,10 @@ import { marcaDisponibilidad } from "../catalog/disponibilidad.ts";
 import type { Disponibilidad } from "../catalog/types.ts";
 import { formatQ } from "../format/precio.ts";
 
+// Primera línea del pedido del carrito. La comparte el bot de WhatsApp
+// (lib/whatsappBot/textos.ts) para reconocer un pedido: un solo lugar.
+export const PRIMERA_LINEA_PEDIDO = "Hola Sonoro, quiero pedir:";
+
 // El mensaje lleva SIEMPRE la lista completa, sin importar cuántas líneas
 // tenga el carrito. Hasta el 25 de septiembre de 2026, con más de 15 líneas
 // mandaba el Ref y un enlace a /carrito en vez de la lista — pero el carrito
@@ -37,7 +41,7 @@ export function buildOrderMessage(params: {
   const total = subtotal;
 
   return [
-    "Hola Sonoro, quiero pedir:",
+    PRIMERA_LINEA_PEDIDO,
     "",
     ...items.map((item) => formatearLinea(item, disponibilidad[item.sku])),
     "",

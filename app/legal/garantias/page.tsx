@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 
 import { LegalPage } from "@/components/legal/LegalPage";
-import { GARANTIA_ALCANCE, GARANTIA_ANULA, INSTALACION } from "@/lib/politicas.ts";
+import {
+  GARANTIA_ALCANCE,
+  GARANTIA_ANULA,
+  GARANTIA_PLAZO,
+  GARANTIA_TERCEROS,
+  INSTALACION,
+} from "@/lib/politicas.ts";
 import { metadataPagina } from "@/lib/seo/metadata.ts";
 
 const TITULO = "Garantías";
-const DESCRIPCION = "Alcance y exclusiones de la garantía de fábrica en Sonoro.";
+const DESCRIPCION = "Alcance, plazo y exclusiones de la garantía de fábrica en Sonoro.";
 
 export const metadata: Metadata = metadataPagina({
   titulo: TITULO,
@@ -18,23 +24,18 @@ export default function GarantiasPage() {
     <LegalPage
       etiqueta="Legal"
       titulo="Garantías"
-      actualizado="Última actualización: 10 de noviembre de 2026"
+      actualizado="Última actualización: 18 de diciembre de 2026"
       secciones={[
         {
           titulo: "Alcance",
           parrafos: [GARANTIA_ALCANCE],
         },
-        // Tampoco está definido el proceso de reclamo (qué se pide, cómo se
-        // gestiona): no se escribe uno hasta que el negocio lo confirme.
-        //
-        // Plazo de garantía: SIN DEFINIR (CLAUDE.md § Decisiones abiertas —
-        // probablemente varía por marca, según lo que otorgue cada
-        // fabricante). Insertar aquí, como una nueva sección
-        // { titulo: "Plazo", parrafos: [...] } entre "Alcance" y "Qué
-        // anula la garantía", el texto de duración en cuanto el negocio lo
-        // confirme. Hasta entonces esta página describe alcance y
-        // exclusiones sin plazo, a propósito — no se inventa un rango ni
-        // una fecha.
+        {
+          titulo: "Plazo",
+          parrafos: [GARANTIA_PLAZO],
+        },
+        // El proceso de reclamo (qué se pide, cómo se gestiona) no está
+        // definido: no se escribe uno hasta que el negocio lo confirme.
         {
           titulo: "Instalación",
           parrafos: [
@@ -44,10 +45,7 @@ export default function GarantiasPage() {
         },
         {
           titulo: "Qué anula la garantía",
-          parrafos: [
-            GARANTIA_ANULA,
-            "Si el producto lo instaló un tercero y hay evidencia de que la instalación fue incorrecta, la garantía no cubre ese daño.",
-          ],
+          parrafos: [GARANTIA_ANULA, GARANTIA_TERCEROS],
         },
         {
           titulo: "Cambios a esta página",

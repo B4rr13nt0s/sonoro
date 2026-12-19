@@ -20,6 +20,7 @@
     "fotos:sin-fondo": "node scripts/fotos/quitar-fondo.mjs",
     "fotos:logos": "node scripts/fotos/logos-marcas.mjs",
     "fotos:subir": "tsx --env-file-if-exists=.env.local scripts/fotos/subir-blob.ts",
+    "bot:evaluar": "tsx --env-file-if-exists=.env.local scripts/bot/evaluar.ts",
     "prepare": "husky"
   },
   "lint-staged": {
@@ -32,8 +33,10 @@
     ]
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.7.0",
+    "@upstash/redis": "^1.41.1",
     "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",

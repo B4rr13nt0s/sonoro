@@ -343,11 +343,11 @@ test("envíos: el texto trae el umbral formateado y los enlaces", () => {
   });
 });
 
-test("garantía: alcance, exclusiones y enlace", () => {
+test("garantía: alcance, plazo, exclusiones y enlace", () => {
   const bloques = bloquesDeTema("garantia", CONTEXTO.contacto);
   const enlace = bloques.flatMap((b) => (b.tipo === "texto" && b.enlace ? [b.enlace] : []));
   assert.deepEqual(enlace, [{ etiqueta: "Garantías", href: "/legal/garantias" }]);
-  assert.equal(textos(bloques).length, 2);
+  assert.equal(textos(bloques).length, 3);
 });
 
 test("cuotas: una sola frase con las condiciones", () => {

@@ -11,7 +11,8 @@
 // La conversación vive AQUÍ, en el layout, que no se desmonta al navegar: se
 // conserva entre páginas y se pierde al recargar (no hay localStorage). En
 // /carrito el lanzador no se dibuja pero sigue montado, así que la
-// conversación sobrevive a pasar por el carrito.
+// conversación sobrevive a pasar por el carrito. Tampoco se dibuja en /admin,
+// las herramientas internas: ahí no hay cliente a quien atender.
 import { useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
@@ -48,6 +49,8 @@ function IconoPreguntar() {
   );
 }
 
+const SIN_LANZADOR = ["/carrito", "/admin"];
+
 export function LanzadorChat({ contacto }: { contacto: Contexto["contacto"] }) {
   const pathname = usePathname();
   const [abierto, setAbierto] = useState(false);
@@ -56,7 +59,9 @@ export function LanzadorChat({ contacto }: { contacto: Contexto["contacto"] }) {
 
   // Después de los hooks: devolver null aquí NO desmonta el componente, solo
   // no dibuja nada, y el estado de arriba se conserva.
-  if (pathname === "/carrito" || pathname.startsWith("/carrito/")) return null;
+  if (SIN_LANZADOR.some((ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`))) {
+    return null;
+  }
 
   function alternar() {
     if (!abierto) {
