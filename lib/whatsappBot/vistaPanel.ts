@@ -12,11 +12,16 @@
 import { createHmac } from "node:crypto";
 
 import { enmascarar } from "../chat/enmascarar.ts";
+import { esBsuid } from "./config.ts";
 import type { ChatConByron, EntradaHistorial } from "./almacen.ts";
 
-/** `+502 •••• 1234`; de otro país, solo `•••• 1234` (ni el código). */
+/**
+ * `+502 •••• 1234`; de otro país, solo `•••• 1234` (ni el código). Un cliente
+ * con nombre de usuario cuyo número Meta no comparte: «Número oculto •••• 1918».
+ */
 export function numeroEnmascarado(numero: string): string {
   const ultimos = numero.slice(-4);
+  if (esBsuid(numero)) return `Número oculto •••• ${ultimos}`;
   return numero.startsWith("502") ? `+502 •••• ${ultimos}` : `•••• ${ultimos}`;
 }
 

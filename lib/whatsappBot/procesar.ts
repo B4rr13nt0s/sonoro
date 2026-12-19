@@ -352,17 +352,28 @@ async function contestar(
 }
 
 /**
+ * La clave del chat. Un cliente que empezó sin número visible puede llegar
+ * después con él (por ejemplo, si Byron lo guarda como contacto): sigue siendo
+ * el mismo chat, con su dueño y su historial, y se le contesta al BSUID.
+ */
+async function claveDelChat(evento: EventoWhatsApp, almacen: Almacen): Promise<string> {
+  const { numero, bsuid } = evento;
+  if (bsuid === undefined || (await almacen.leerChat(numero))) return numero;
+  return (await almacen.leerChat(bsuid)) ? bsuid : numero;
+}
+
+/**
  * Procesa un evento del webhook. Lanza solo si falla el almacén (Task 9 lo
  * registra); un error al enviar se registra aquí y no se reintenta.
  */
 export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias): Promise<void> {
   const { almacen } = deps;
-  const numero = evento.numero;
 
   // 1. Fuera de la lista de prueba: ni se guarda ni se marca como visto.
-  if (!enListaDePrueba(numero, deps.entorno.numerosPrueba)) return;
+  if (!enListaDePrueba(evento.numero, deps.entorno.numerosPrueba)) return;
   // 2. Meta reintenta lo que no recibió a tiempo: se procesa una sola vez.
   if (!(await almacen.marcarVisto(evento.id))) return;
+  const numero = await claveDelChat(evento, almacen);
 
   // El eco de lo que envió el bot (anotado antes de enviar): ni cambia el
   // dueño ni entra al historial como de Byron. Cada envío descuenta un eco.

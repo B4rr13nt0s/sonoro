@@ -64,6 +64,16 @@ export function soloDigitos(numero: string): string {
   return numero.replace(/\D/g, "");
 }
 
+/**
+ * El identificador con que Meta nombra a un cliente cuando no comparte su
+ * número (BSUID): país, punto y hasta 128 letras o dígitos. Un cliente con
+ * nombre de usuario en WhatsApp puede llegar solo con él. Hay que usarlo
+ * entero, tal cual. developers.facebook.com → «business-scoped-user-ids».
+ */
+export function esBsuid(id: string): boolean {
+  return /^[A-Z]{2}\.(?:ENT\.)?[A-Za-z0-9]{1,128}$/.test(id);
+}
+
 export interface EntornoBot {
   habilitado: boolean;
   accessToken: string;
@@ -99,5 +109,7 @@ export function leerEntornoBot(env: EntornoCrudo): EntornoBot | null {
 
 export function enListaDePrueba(numero: string, lista: string[] | null): boolean {
   if (lista === null) return true;
+  // La lista es de números: quien llega sin número visible no está en ella.
+  if (esBsuid(numero)) return false;
   return lista.includes(soloDigitos(numero));
 }

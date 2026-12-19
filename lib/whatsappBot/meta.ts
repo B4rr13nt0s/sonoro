@@ -2,7 +2,7 @@
 // Las credenciales llegan en `EntornoBot`; nada se escribe en el código. Ni el
 // token, ni el texto, ni el número entran a un mensaje de error o al log.
 
-import type { EntornoBot } from "./config.ts";
+import { esBsuid, type EntornoBot } from "./config.ts";
 
 /**
  * Versión de la Graph API. v27.0 es «la última versión» según el registro de
@@ -19,7 +19,8 @@ export function numeroOculto(numero: string): string {
 }
 
 /**
- * Envía un texto. Devuelve el id del mensaje que asigna Meta (`messages[0].id`)
+ * Envía un texto a un número o a un BSUID (que va en `recipient`, sin `to`:
+ * si van los dos, Meta usa `to`). Devuelve el id del mensaje que asigna Meta (`messages[0].id`)
  * o null si la respuesta no lo trae. Lanza si Meta no responde 2xx.
  */
 export async function enviarTexto(
@@ -36,7 +37,7 @@ export async function enviarTexto(
     },
     body: JSON.stringify({
       messaging_product: "whatsapp",
-      to: numero,
+      ...(esBsuid(numero) ? { recipient_type: "individual", recipient: numero } : { to: numero }),
       type: "text",
       text: { body: texto, preview_url: true },
     }),

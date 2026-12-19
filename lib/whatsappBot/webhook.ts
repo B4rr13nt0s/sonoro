@@ -4,15 +4,27 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { soloDigitos } from "./config.ts";
+import { esBsuid, soloDigitos } from "./config.ts";
 
 export type ClaseNoTexto =
   "audio" | "imagen" | "video" | "documento" | "ubicacion" | "sticker" | "otro";
 
-export type EventoWhatsApp =
-  | { tipo: "texto"; id: string; numero: string; texto: string; ts: number }
-  | { tipo: "no_texto"; id: string; numero: string; clase: ClaseNoTexto; ts: number }
-  | { tipo: "eco"; id: string; numero: string; texto: string | null; ts: number };
+/**
+ * `numero` identifica el chat: el número del cliente o, si Meta no lo comparte
+ * (clientes con nombre de usuario), su BSUID. `bsuid` va solo cuando llegaron
+ * los dos: con él se encuentra un chat que empezó sin número.
+ */
+interface Cliente {
+  numero: string;
+  bsuid?: string;
+}
+
+export type EventoWhatsApp = Cliente &
+  (
+    | { tipo: "texto"; id: string; texto: string; ts: number }
+    | { tipo: "no_texto"; id: string; clase: ClaseNoTexto; ts: number }
+    | { tipo: "eco"; id: string; texto: string | null; ts: number }
+  );
 
 /**
  * `firma` es la cabecera X-Hub-Signature-256 (`sha256=<hex>`). `cuerpo` son
@@ -63,14 +75,20 @@ function aMs(x: unknown): number {
   return Number.isFinite(n) && n > 0 ? n * 1000 : Date.now();
 }
 
+function leerCliente(telefono: unknown, usuario: unknown): Cliente | null {
+  const numero = soloDigitos(texto(telefono) ?? "");
+  const id = texto(usuario);
+  const bsuid = id !== null && esBsuid(id) ? id : null;
+  if (numero === "") return bsuid === null ? null : { numero: bsuid };
+  return bsuid === null ? { numero } : { numero, bsuid };
+}
+
 function leerMensaje(m: unknown): EventoWhatsApp | null {
   if (!esObjeto(m) || "group_id" in m) return null;
   const id = texto(m.id);
-  const from = texto(m.from);
+  const cliente = leerCliente(m.from, m.from_user_id);
   const tipo = texto(m.type);
-  if (id === null || from === null || tipo === null) return null;
-  const numero = soloDigitos(from);
-  if (numero === "") return null;
+  if (id === null || cliente === null || tipo === null) return null;
   const ts = aMs(m.timestamp);
   if (tipo === "reaction") return null;
 
@@ -84,8 +102,8 @@ function leerMensaje(m: unknown): EventoWhatsApp | null {
       (esObjeto(i.button_reply) ? i.button_reply : esObjeto(i.list_reply) ? i.list_reply : null);
     cuerpo = r ? texto(r.title) : null;
   }
-  if (cuerpo !== null) return { tipo: "texto", id, numero, texto: cuerpo, ts };
-  return { tipo: "no_texto", id, numero, clase: CLASES[tipo] ?? "otro", ts };
+  if (cuerpo !== null) return { tipo: "texto", id, ...cliente, texto: cuerpo, ts };
+  return { tipo: "no_texto", id, ...cliente, clase: CLASES[tipo] ?? "otro", ts };
 }
 
 // Ecos de coexistencia: el mensaje que el negocio escribió desde la app.
@@ -93,12 +111,10 @@ function leerMensaje(m: unknown): EventoWhatsApp | null {
 function leerEco(m: unknown): EventoWhatsApp | null {
   if (!esObjeto(m)) return null;
   const id = texto(m.id);
-  const to = texto(m.to);
-  if (id === null || to === null) return null;
+  const cliente = leerCliente(m.to, m.to_user_id);
+  if (id === null || cliente === null) return null;
   const cuerpo = texto(m.type) === "text" && esObjeto(m.text) ? texto(m.text.body) : null;
-  const numero = soloDigitos(to);
-  if (numero === "") return null;
-  return { tipo: "eco", id, numero, texto: cuerpo, ts: aMs(m.timestamp) };
+  return { tipo: "eco", id, ...cliente, texto: cuerpo, ts: aMs(m.timestamp) };
 }
 
 export function leerEventos(payload: unknown): EventoWhatsApp[] {
