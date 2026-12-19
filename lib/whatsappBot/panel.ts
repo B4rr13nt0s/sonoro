@@ -8,16 +8,16 @@
 import { timingSafeEqual } from "node:crypto";
 
 import type { Almacen } from "./almacen.ts";
-import { configValida, type ConfigBot } from "./config.ts";
+import { configValida, esBsuid, type ConfigBot } from "./config.ts";
 import { aplicarEvento } from "./dueno.ts";
 import { conCandadoDeEscritura } from "./procesar.ts";
 import { idDeChat } from "./vistaPanel.ts";
 
 export * from "./vistaPanel.ts";
 
-/** Solo dígitos, de 8 a 15 (el largo máximo de un número E.164). */
+/** Un número (de 8 a 15 dígitos, el máximo de E.164) o un BSUID. */
 export function numeroValido(numero: string): boolean {
-  return /^\d{8,15}$/.test(numero);
+  return /^\d{8,15}$/.test(numero) || esBsuid(numero);
 }
 
 /** El número cuyo id es `id`, entre `numeros`; null si ninguno. */

@@ -747,3 +747,36 @@ test("un ts en el futuro no alarga la vida del chat ni del historial", async () 
   assert.equal(await m2.almacen.leerChat(NUM), null);
   assert.deepEqual(await m2.almacen.leerHistorial(NUM), []);
 });
+
+const BSUID = "GT.13491208655302741918";
+
+test("cliente sin número visible: el bot le contesta a su BSUID", async () => {
+  const m = montar();
+  await procesarEvento(texto("m1", "hola", BSUID), m.deps);
+  assert.deepEqual(m.enviados, [{ numero: BSUID, texto: "Con gusto le ayudo." }]);
+});
+
+test("el número aparece después: sigue el mismo chat, y si es de Byron el bot calla", async () => {
+  const m = montar();
+  const ts = AHORA.getTime();
+  await procesarEvento(texto("m1", "hola", BSUID), m.deps);
+  await procesarEvento({ tipo: "eco", id: "e1", numero: BSUID, texto: "Yo sigo", ts }, m.deps);
+  await procesarEvento({ ...texto("m2", "¿y el precio?"), bsuid: BSUID }, m.deps);
+  assert.equal(m.enviados.length, 1);
+  assert.equal(await m.almacen.leerChat(NUM), null);
+  assert.equal((await m.almacen.leerHistorial(BSUID)).at(-1)?.texto, "¿y el precio?");
+});
+
+test("con número y BSUID, sin chat anterior del BSUID: el chat es el del número", async () => {
+  const m = montar();
+  await procesarEvento({ ...texto("m1", "hola"), bsuid: BSUID }, m.deps);
+  assert.equal(m.enviados[0].numero, NUM);
+  assert.equal(await m.almacen.leerChat(BSUID), null);
+});
+
+test("con lista de prueba, un cliente sin número visible queda fuera", async () => {
+  const m = montar({ entorno: { ...entorno, numerosPrueba: ["13491208655302741918"] } });
+  await procesarEvento(texto("m1", "hola", BSUID), m.deps);
+  assert.equal(m.enviados.length, 0);
+  assert.equal(await m.almacen.leerChat(BSUID), null);
+});

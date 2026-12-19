@@ -273,3 +273,10 @@ test("el motivo de una fila también oculta un teléfono escrito", () => {
   );
   assert.equal(fila.motivo, "Pide que lo llamen al •••••••");
 });
+
+test("un chat sin número visible se puede devolver y se muestra sin el BSUID entero", async () => {
+  const bsuid = "GT.13491208655302741918";
+  assert.equal(numeroValido(bsuid), true);
+  assert.equal(numeroValido("GT."), false);
+  assert.equal(numeroEnmascarado(bsuid), "Número oculto •••• 1918");
+});

@@ -74,3 +74,19 @@ test("enviarTexto: lanza si Meta no responde 2xx, sin el token ni el texto en el
     f.restaurar();
   }
 });
+
+test("enviarTexto: a un BSUID va en `recipient`, sin `to`", async () => {
+  const f = conFetch(new Response(JSON.stringify({ messages: [{ id: "w" }] }), { status: 200 }));
+  try {
+    await enviarTexto("GT.13491208655302741918", "Hola", entorno);
+    assert.deepEqual(JSON.parse(String(f.llamadas[0].init.body)), {
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      recipient: "GT.13491208655302741918",
+      type: "text",
+      text: { body: "Hola", preview_url: true },
+    });
+  } finally {
+    f.restaurar();
+  }
+});

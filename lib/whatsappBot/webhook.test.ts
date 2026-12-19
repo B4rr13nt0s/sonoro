@@ -251,3 +251,60 @@ test("sin dígitos en from/to → se omite el evento", () => {
   });
   assert.deepEqual(ecos, []);
 });
+
+// Un cliente con nombre de usuario puede llegar sin número: Meta omite `from`
+// (o `to` en los ecos) y lo identifica con su BSUID.
+const BSUID = "GT.13491208655302741918";
+
+test("mensaje sin número: el chat es el BSUID", () => {
+  const base = { timestamp: "1700000000", from_user_id: BSUID };
+  const eventos = leerEventos(
+    conMensajes([
+      { ...base, id: "a", type: "text", text: { body: "Hola" } },
+      { ...base, id: "b", type: "audio", audio: {} },
+      { ...base, id: "c", from: "", type: "text", text: { body: "Hola" } },
+    ]),
+  );
+  assert.deepEqual(eventos, [
+    { tipo: "texto", id: "a", numero: BSUID, texto: "Hola", ts: 1700000000000 },
+    { tipo: "no_texto", id: "b", numero: BSUID, clase: "audio", ts: 1700000000000 },
+    { tipo: "texto", id: "c", numero: BSUID, texto: "Hola", ts: 1700000000000 },
+  ]);
+});
+
+test("con número y BSUID: el chat es el número y el BSUID va aparte", () => {
+  const [e] = leerEventos(
+    conMensajes([
+      {
+        id: "a",
+        from: "50252955555",
+        from_user_id: BSUID,
+        timestamp: "1700000000",
+        type: "text",
+        text: { body: "Hola" },
+      },
+    ]),
+  );
+  assert.equal(e.numero, "50252955555");
+  assert.equal(e.bsuid, BSUID);
+});
+
+test("sin número y con un identificador que no es un BSUID: se ignora", () => {
+  const m = (from_user_id: unknown) => ({
+    id: "a",
+    from_user_id,
+    timestamp: "1700000000",
+    type: "text",
+    text: { body: "Hola" },
+  });
+  assert.deepEqual(leerEventos(conMensajes([m("x"), m(5), m("GT."), m("GT.1:escritura")])), []);
+});
+
+test("eco sin número: el chat es el BSUID del cliente", () => {
+  const eco = { id: "e", from: "50252955555", to_user_id: BSUID, timestamp: "1700000000" };
+  const value = { message_echoes: [{ ...eco, type: "text", text: { body: "Yo sigo" } }] };
+  const eventos = leerEventos({ entry: [{ changes: [{ field: "smb_message_echoes", value }] }] });
+  assert.deepEqual(eventos, [
+    { tipo: "eco", id: "e", numero: BSUID, texto: "Yo sigo", ts: 1700000000000 },
+  ]);
+});
