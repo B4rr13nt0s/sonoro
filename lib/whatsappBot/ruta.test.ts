@@ -55,18 +55,25 @@ function cuerpoCon(id: string, cuenta = "acc1"): string {
   const sentAt = new Date(INICIO).toISOString();
   return JSON.stringify({
     id: `evt_${id}`,
-    event: "message.received",
-    timestamp: sentAt,
-    message: {
-      platform: "whatsapp",
-      conversationId: "conv1",
-      platformMessageId: id,
-      sentAt,
-      text: "Hola ñandú 0",
-      attachments: [],
-      sender: { id: "50252955555", phoneNumber: "+50252955555" },
+    type: "message.received",
+    apiVersion: 2,
+    createdAt: sentAt,
+    data: {
+      conversation: { id: "conv1", participantId: "50252955555" },
+      object: {
+        id,
+        conversationId: "conv1",
+        accountId: cuenta,
+        platform: "whatsapp",
+        direction: "incoming",
+        message: "Hola ñandú 0",
+        senderId: "50252955555",
+        senderPhoneNumber: "+50252955555",
+        attachments: [],
+        sentVia: null,
+        sentAt,
+      },
     },
-    account: { accountId: cuenta },
   });
 }
 
@@ -249,7 +256,7 @@ test("POST: si crear las dependencias lanza (falta Upstash), se registra y no se
 test("POST: firma válida pero JSON roto o evento que no es de mensaje → 200 y nada programado", async () => {
   for (const cuerpo of [
     "{no es json",
-    JSON.stringify({ event: "account.connected", account: { accountId: "acc1" } }),
+    JSON.stringify({ type: "webhook.test", apiVersion: 2, data: { object: { id: "w1" } } }),
   ]) {
     const p = preparar();
     const r = await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
@@ -420,18 +427,25 @@ test("un mensaje firmado de Zernio llega al envío con su conversación", async 
   await post(
     JSON.stringify({
       id: "evt_1",
-      event: "message.received",
-      timestamp: iso,
-      message: {
-        platform: "whatsapp",
-        conversationId: "conv1",
-        platformMessageId: "wamid.cliente1",
-        sentAt: iso,
-        text: "Hola, busco bocinas",
-        attachments: [],
-        sender: { id: NUMERO, phoneNumber: "+" + NUMERO },
+      type: "message.received",
+      apiVersion: 2,
+      createdAt: iso,
+      data: {
+        conversation: { id: "conv1", participantId: NUMERO },
+        object: {
+          id: "wamid.cliente1",
+          conversationId: "conv1",
+          accountId: "acc1",
+          platform: "whatsapp",
+          direction: "incoming",
+          message: "Hola, busco bocinas",
+          senderId: NUMERO,
+          senderPhoneNumber: "+" + NUMERO,
+          attachments: [],
+          sentVia: null,
+          sentAt: iso,
+        },
       },
-      account: { accountId: "acc1" },
     }),
     "msg_1",
   );
@@ -444,32 +458,34 @@ test("un mensaje firmado de Zernio llega al envío con su conversación", async 
   const eco = (mensaje: Record<string, unknown>, evt: string) =>
     JSON.stringify({
       id: evt,
-      event: "message.sent",
-      timestamp: iso,
-      message: {
-        platform: "whatsapp",
-        conversationId: "conv1",
-        platformMessageId: "wamid.bot1",
-        sentAt: iso,
-        direction: "outgoing",
-        text: "Con gusto le ayudo.",
-        attachments: [],
-        source: "cloud_api",
-        sentVia: "api",
-        ...mensaje,
+      type: "message.sent",
+      apiVersion: 2,
+      createdAt: iso,
+      data: {
+        conversation: { id: "conv1", participantId: NUMERO },
+        object: {
+          id: "wamid.bot1",
+          conversationId: "conv1",
+          accountId: "acc1",
+          platform: "whatsapp",
+          direction: "outgoing",
+          message: "Con gusto le ayudo.",
+          senderId: "50200000000",
+          attachments: [],
+          sentVia: "api",
+          sentAt: iso,
+          ...mensaje,
+        },
       },
-      conversation: { participantId: "+" + NUMERO },
-      account: { accountId: "acc1" },
     });
-  // Otro id y otro texto, y source de la app: ni el id visto ni la huella del
-  // envío lo descartan, y de no ser por sentVia "api" le pasaría el chat a Byron.
+  // Otro id y otro texto: ni el id visto ni la huella del envío lo descartan, y
+  // de no ser por sentVia "api" le pasaría el chat a Byron.
   const antes = (await almacenPrueba().leerHistorial(NUMERO)).length;
   await post(
     eco(
       {
-        platformMessageId: "wamid.otroEco",
-        text: "Texto distinto del enviado",
-        source: "whatsapp_business_app",
+        id: "wamid.otroEco",
+        message: "Texto distinto del enviado",
       },
       "evt_2",
     ),
@@ -482,9 +498,8 @@ test("un mensaje firmado de Zernio llega al envío con su conversación", async 
   await post(
     eco(
       {
-        platformMessageId: "wamid.byron1",
-        text: "Yo le atiendo",
-        source: "whatsapp_business_app",
+        id: "wamid.byron1",
+        message: "Yo le atiendo",
         sentVia: null,
       },
       "evt_3",
