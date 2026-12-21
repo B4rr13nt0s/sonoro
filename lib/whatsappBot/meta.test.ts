@@ -6,10 +6,9 @@ import { enviarTexto, GRAPH_VERSION } from "./meta.ts";
 
 const entorno: EntornoBot = {
   habilitado: true,
-  accessToken: "token-de-prueba",
-  phoneNumberId: "123456",
-  appSecret: "secreto",
-  verifyToken: "verificar",
+  apiKey: "token-de-prueba",
+  accountId: "123456",
+  webhookSecret: "secreto",
   numerosPrueba: null,
 };
 

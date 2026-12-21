@@ -59,7 +59,7 @@ export function respuestaVerificacion(url: URL, entorno: EntornoBot | null): Res
     entorno &&
     q.get("hub.mode") === "subscribe" &&
     token !== null &&
-    mismoSecreto(token, entorno.verifyToken) &&
+    mismoSecreto(token, entorno.webhookSecret) &&
     desafio !== null
   ) {
     return new Response(desafio, {
@@ -134,7 +134,7 @@ export async function manejarPost(
 ): Promise<Response> {
   const { entorno } = d;
   if (!entorno || !entorno.habilitado) return VACIA();
-  if (!verificarFirma(cuerpo, firma, entorno.appSecret)) {
+  if (!verificarFirma(cuerpo, firma, entorno.webhookSecret)) {
     return new Response(null, { status: 401 });
   }
 

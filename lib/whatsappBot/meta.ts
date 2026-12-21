@@ -28,11 +28,11 @@ export async function enviarTexto(
   texto: string,
   entorno: EntornoBot,
 ): Promise<string | null> {
-  const url = `https://graph.facebook.com/${GRAPH_VERSION}/${entorno.phoneNumberId}/messages`;
+  const url = `https://graph.facebook.com/${GRAPH_VERSION}/${entorno.accountId}/messages`;
   const respuesta = await fetch(url, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${entorno.accessToken}`,
+      Authorization: `Bearer ${entorno.apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({

@@ -23,10 +23,9 @@ const HOY = diaGuatemala(AHORA);
 
 const entorno: EntornoBot = {
   habilitado: true,
-  accessToken: "t",
-  phoneNumberId: "1",
-  appSecret: "s",
-  verifyToken: "v",
+  apiKey: "t",
+  accountId: "1",
+  webhookSecret: "s",
   numerosPrueba: null,
 };
 

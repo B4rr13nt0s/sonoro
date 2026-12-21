@@ -23,10 +23,9 @@ const SECRETO = "secreto-de-la-app";
 
 const ENTORNO: EntornoBot = {
   habilitado: true,
-  accessToken: "token",
-  phoneNumberId: "123",
-  appSecret: SECRETO,
-  verifyToken: "verificar-123",
+  apiKey: "token",
+  accountId: "123",
+  webhookSecret: SECRETO,
   numerosPrueba: null,
 };
 
@@ -111,7 +110,7 @@ function preparar(
 
 test("verificación: token correcto → 200 con el desafío en texto", async () => {
   const url = new URL(
-    "https://sonoro.gt/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=verificar-123&hub.challenge=987654",
+    "https://sonoro.gt/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=secreto-de-la-app&hub.challenge=987654",
   );
   const r = respuestaVerificacion(url, ENTORNO);
   assert.equal(r.status, 200);
@@ -123,10 +122,10 @@ test("verificación: token incorrecto, modo distinto, sin desafío o sin entorno
   const base = "https://sonoro.gt/api/whatsapp/webhook?";
   const casos: [string, EntornoBot | null][] = [
     ["hub.mode=subscribe&hub.verify_token=otro&hub.challenge=1", ENTORNO],
-    ["hub.mode=unsubscribe&hub.verify_token=verificar-123&hub.challenge=1", ENTORNO],
+    ["hub.mode=unsubscribe&hub.verify_token=secreto-de-la-app&hub.challenge=1", ENTORNO],
     ["hub.mode=subscribe&hub.challenge=1", ENTORNO],
-    ["hub.mode=subscribe&hub.verify_token=verificar-123", ENTORNO],
-    ["hub.mode=subscribe&hub.verify_token=verificar-123&hub.challenge=1", null],
+    ["hub.mode=subscribe&hub.verify_token=secreto-de-la-app", ENTORNO],
+    ["hub.mode=subscribe&hub.verify_token=secreto-de-la-app&hub.challenge=1", null],
   ];
   for (const [query, entorno] of casos) {
     assert.equal(respuestaVerificacion(new URL(base + query), entorno).status, 403, query);
@@ -135,7 +134,7 @@ test("verificación: token incorrecto, modo distinto, sin desafío o sin entorno
 
 test("verificación: responde aunque el bot esté apagado (se suscribe antes de encenderlo)", async () => {
   const url = new URL(
-    "https://sonoro.gt/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=verificar-123&hub.challenge=5",
+    "https://sonoro.gt/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=secreto-de-la-app&hub.challenge=5",
   );
   const r = respuestaVerificacion(url, { ...ENTORNO, habilitado: false });
   assert.equal(r.status, 200);

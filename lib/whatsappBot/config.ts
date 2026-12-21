@@ -76,21 +76,22 @@ export function esBsuid(id: string): boolean {
 
 export interface EntornoBot {
   habilitado: boolean;
-  accessToken: string;
-  phoneNumberId: string;
-  appSecret: string;
-  verifyToken: string;
+  /** ZERNIO_API_KEY */
+  apiKey: string;
+  /** ZERNIO_ACCOUNT_ID: la cuenta de WhatsApp conectada en Zernio. */
+  accountId: string;
+  /** ZERNIO_WEBHOOK_SECRET (el whsec_… que devuelve POST /v2/webhooks). */
+  webhookSecret: string;
   /** null = sin lista: el bot contesta a todos. */
   numerosPrueba: string[] | null;
 }
 
-/** null si falta cualquiera de las cuatro credenciales (vacía = ausente). */
+/** null si falta cualquiera de las tres credenciales (vacía = ausente). */
 export function leerEntornoBot(env: EntornoCrudo): EntornoBot | null {
-  const accessToken = env.WHATSAPP_ACCESS_TOKEN;
-  const phoneNumberId = env.WHATSAPP_PHONE_NUMBER_ID;
-  const appSecret = env.WHATSAPP_APP_SECRET;
-  const verifyToken = env.WHATSAPP_VERIFY_TOKEN;
-  if (!accessToken || !phoneNumberId || !appSecret || !verifyToken) return null;
+  const apiKey = env.ZERNIO_API_KEY;
+  const accountId = env.ZERNIO_ACCOUNT_ID;
+  const webhookSecret = env.ZERNIO_WEBHOOK_SECRET;
+  if (!apiKey || !accountId || !webhookSecret) return null;
 
   const numeros = (env.WHATSAPP_BOT_NUMEROS_PRUEBA ?? "")
     .split(",")
@@ -99,10 +100,9 @@ export function leerEntornoBot(env: EntornoCrudo): EntornoBot | null {
 
   return {
     habilitado: env.WHATSAPP_BOT_ENABLED === "true",
-    accessToken,
-    phoneNumberId,
-    appSecret,
-    verifyToken,
+    apiKey,
+    accountId,
+    webhookSecret,
     numerosPrueba: numeros.length > 0 ? numeros : null,
   };
 }
