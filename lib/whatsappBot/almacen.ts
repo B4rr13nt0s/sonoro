@@ -121,7 +121,7 @@ export function estadoChatValido(valor: unknown): EstadoChat | null {
   if (typeof v.respuestasHoy !== "number") return null;
   const precios = preciosValidos(v.precios);
   if (!precios) return null;
-  return {
+  const estado: EstadoChat = {
     dueno: v.dueno,
     motivo: v.motivo,
     desde: v.desde,
@@ -129,6 +129,10 @@ export function estadoChatValido(valor: unknown): EstadoChat | null {
     respuestasHoy: v.respuestasHoy,
     precios,
   };
+  if (typeof v.conversacion === "string" && v.conversacion !== "") {
+    estado.conversacion = v.conversacion;
+  }
+  return estado;
 }
 
 export function historialValido(valor: unknown): EntradaHistorial[] {

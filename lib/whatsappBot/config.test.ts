@@ -12,10 +12,9 @@ import {
 
 const completo = {
   WHATSAPP_BOT_ENABLED: "true",
-  WHATSAPP_ACCESS_TOKEN: "token",
-  WHATSAPP_PHONE_NUMBER_ID: "123",
-  WHATSAPP_APP_SECRET: "secreto",
-  WHATSAPP_VERIFY_TOKEN: "verificar",
+  ZERNIO_API_KEY: "sk_x",
+  ZERNIO_ACCOUNT_ID: "acc1",
+  ZERNIO_WEBHOOK_SECRET: "whsec_x",
 };
 
 test("configInicial: por defecto Sonnet 5.5 con esfuerzo bajo", () => {
@@ -53,9 +52,35 @@ test("el mismo número escrito distinto se reconoce", () => {
   assert.equal(soloDigitos("+502 5295-5555"), "50252955555");
 });
 
-test("sin una credencial no hay entorno", () => {
-  assert.equal(leerEntornoBot({ ...completo, WHATSAPP_APP_SECRET: "" }), null);
+test("leerEntornoBot: con las tres de Zernio → apiKey, accountId y webhookSecret", () => {
+  assert.deepEqual(leerEntornoBot(completo), {
+    habilitado: true,
+    apiKey: "sk_x",
+    accountId: "acc1",
+    webhookSecret: "whsec_x",
+    numerosPrueba: null,
+  });
+});
+
+test("leerEntornoBot: falta o está vacía cualquiera de las tres → null", () => {
+  for (const clave of ["ZERNIO_API_KEY", "ZERNIO_ACCOUNT_ID", "ZERNIO_WEBHOOK_SECRET"]) {
+    assert.equal(leerEntornoBot({ ...completo, [clave]: "" }), null, `${clave} vacía`);
+    assert.equal(leerEntornoBot({ ...completo, [clave]: undefined }), null, `${clave} ausente`);
+  }
   assert.equal(leerEntornoBot({}), null);
+});
+
+test("leerEntornoBot: las variables de Meta ya no bastan → null", () => {
+  assert.equal(
+    leerEntornoBot({
+      WHATSAPP_BOT_ENABLED: "true",
+      WHATSAPP_ACCESS_TOKEN: "token",
+      WHATSAPP_PHONE_NUMBER_ID: "123",
+      WHATSAPP_APP_SECRET: "secreto",
+      WHATSAPP_VERIFY_TOKEN: "verificar",
+    }),
+    null,
+  );
 });
 
 test("leerEntornoBot: habilitado y lista de prueba", () => {

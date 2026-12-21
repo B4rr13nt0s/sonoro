@@ -2,7 +2,7 @@
 // un mensaje, § Quién tiene el chat): repetidos, historial, dueño del chat,
 // pausa, candado por chat, espera de ráfaga, turno con Claude, relectura del
 // dueño antes de enviar y traspasos. Todo lo de afuera llega en `Dependencias`,
-// así las pruebas no tocan Meta, Claude ni Redis.
+// así las pruebas no tocan Zernio, Claude ni Redis.
 //
 // Para Task 9: un `Almacen` por evento, y el MISMO en toda la llamada. El
 // token del candado vive en la instancia del almacén (almacen.ts), así que
@@ -41,7 +41,7 @@ import {
   type Accion,
   type EstadoChat,
 } from "./dueno.ts";
-import { numeroOculto } from "./meta.ts";
+import { numeroOculto } from "./zernio.ts";
 import { FRASE_ESPERA, FRASE_TRASPASO } from "./textos.ts";
 import type { ClaseNoTexto, EventoWhatsApp } from "./webhook.ts";
 
@@ -62,7 +62,7 @@ export const ESCRITURA_MS = 5000;
  * Cada cuánto se reintenta tomar el candado de escritura, y hasta cuándo. La
  * espera es MAYOR que ESCRITURA_MS a propósito: si quien lo tenía se cayó sin
  * soltarlo, vence antes de rendirse. Rendirse solo pasa con disputa continua,
- * que en un solo chat no ocurre (el evento ya está marcado como visto y Meta
+ * que en un solo chat no ocurre (el evento ya está marcado como visto y Zernio
  * no lo reintenta: se perdería).
  */
 export const PASO_ESCRITURA_MS = 25;
@@ -70,7 +70,7 @@ export const ESPERA_ESCRITURA_MAX_MS = 8000;
 
 /**
  * Vida de la huella de un envío del bot (`anotarEnvio`): de sobra para que
- * llegue su eco, si Meta lo manda, y poco para que una huella vieja tape un
+ * llegue su eco, si Zernio lo manda, y poco para que una huella vieja tape un
  * mensaje de Byron con el mismo texto.
  */
 export const VIDA_ENVIO_MS = 120_000;
@@ -104,8 +104,14 @@ const ETIQUETA_NO_TEXTO: Record<ClaseNoTexto, string> = {
 export interface Dependencias {
   almacen: Almacen;
   entorno: EntornoBot;
-  /** Envía un texto; devuelve el id del mensaje de Meta (o null). Lanza si falla. */
-  enviar: (numero: string, texto: string) => Promise<string | null>;
+  /**
+   * Envía un texto por la conversación de Zernio (o al número, si no hay);
+   * devuelve el id del mensaje (o null). Lanza si falla.
+   */
+  enviar: (
+    destino: { numero: string; conversacion?: string },
+    texto: string,
+  ) => Promise<string | null>;
   turno: (
     e: Omit<Parameters<typeof responderTurno>[0], "cliente" | "ctx" | "negocio">,
   ) => Promise<ResultadoTurno>;
@@ -191,10 +197,10 @@ function respuestasDeHoy(estado: EstadoChat, ahora: Date): number {
 }
 
 /**
- * Envía un texto y lo recuerda dos veces, por si Meta devolviera como eco
- * (`smb_message_echoes`) lo que mandó el bot y le pasara el chat a Byron:
+ * Envía un texto y lo recuerda dos veces, por si Zernio devolviera como eco
+ * (`message.sent`) lo que mandó el bot y le pasara el chat a Byron:
  * ANTES de enviar anota la huella del texto (el eco es otro webhook y puede
- * llegar antes de que Meta responda este envío; `procesarEvento` lo reconoce
+ * llegar antes de que Zernio responda este envío; `procesarEvento` lo reconoce
  * por la huella), y después marca su id como visto. true si se envió.
  */
 async function enviarYRecordar(
@@ -203,9 +209,12 @@ async function enviarYRecordar(
   deps: Dependencias,
 ): Promise<boolean> {
   await deps.almacen.anotarEnvio(numero, huellaTexto(texto), VIDA_ENVIO_MS);
+  // Para entonces el evento ya guardó su conversación: cubre la respuesta, la
+  // frase de espera y el aviso. Un BSUID sin conversación lanza y cae abajo.
+  const conversacion = (await deps.almacen.leerChat(numero))?.conversacion;
   let id: string | null;
   try {
-    id = await deps.enviar(numero, texto);
+    id = await deps.enviar({ numero, conversacion }, texto);
   } catch (error) {
     const detalle =
       error instanceof Error ? `${error.name}: ${error.message}` : "error desconocido";
@@ -371,7 +380,7 @@ export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias)
 
   // 1. Fuera de la lista de prueba: ni se guarda ni se marca como visto.
   if (!enListaDePrueba(evento.numero, deps.entorno.numerosPrueba)) return;
-  // 2. Meta reintenta lo que no recibió a tiempo: se procesa una sola vez.
+  // 2. Zernio reintenta lo que no recibió a tiempo: se procesa una sola vez.
   if (!(await almacen.marcarVisto(evento.id))) return;
   const numero = await claveDelChat(evento, almacen);
 
@@ -385,7 +394,7 @@ export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias)
     return;
   }
 
-  // Un `ts` en el futuro (reloj de Meta, o un payload raro) no puede llevar el
+  // Un `ts` en el futuro (reloj de Zernio, o un payload raro) no puede llevar el
   // vencimiento más allá de 30 días desde hoy.
   const ahoraMs = deps.ahora().getTime();
   const ts = Math.min(evento.ts, ahoraMs);
@@ -402,6 +411,8 @@ export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias)
       deps.ahora(),
       pidioFoto(await almacen.leerHistorial(numero)),
     );
+    // La conversación más reciente de Zernio: con ella se contesta.
+    if (evento.conversacion) r.estado.conversacion = evento.conversacion;
     // Todo evento es un mensaje y mueve el ancla de los 30 días, también el
     // que no entra al historial (el eco de una foto de Byron).
     await almacen.guardarChat(numero, r.estado, ts);

@@ -154,6 +154,16 @@ test("estadoChatValido: precios con la forma nueva pasan; la vieja (number[]) se
   assert.equal(estadoChatValido({ ...estado("bot"), precios: null }), null);
 });
 
+test("estadoChatValido conserva conversacion si es texto no vacío y la omite si no", () => {
+  const con = { ...estado("bot"), conversacion: "conv1" };
+  assert.deepEqual(estadoChatValido(con), con);
+  for (const conversacion of [42, "", undefined]) {
+    const leido = estadoChatValido({ ...estado("bot"), conversacion });
+    assert.ok(leido, String(conversacion));
+    assert.equal(Object.hasOwn(leido, "conversacion"), false, String(conversacion));
+  }
+});
+
 test("candado en memoria: dos claves del mismo número son independientes", async () => {
   const compartidos: CandadosMemoria = new Map();
   const a = crearAlmacenMemoria(compartidos);

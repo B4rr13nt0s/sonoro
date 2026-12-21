@@ -2,8 +2,8 @@
 // todo lo de afuera inyectado: la ruta (app/api/whatsapp/webhook/route.ts) solo
 // arma las dependencias reales y le pasa `after` como `programar`.
 //
-// GET: el desafío de suscripción de Meta. POST: el cuerpo crudo, la firma sobre
-// esos mismos bytes, 200 de inmediato y los eventos después de la respuesta,
+// Solo POST (Zernio no hace desafío de suscripción): el cuerpo crudo, la firma
+// Standard Webhooks sobre esos mismos bytes, 200 de inmediato y los eventos después de la respuesta,
 // EN ORDEN y cada uno con su propio almacén (procesar.ts explica por qué).
 //
 // El bot encendido o apagado lo dice WHATSAPP_BOT_ENABLED (EntornoBot.habilitado,
@@ -11,13 +11,16 @@
 // sin leer nada, ni siquiera Redis. La PAUSA de /admin/bot sí vive en el almacén y la
 // mira procesarEvento por evento, porque ese evento igual tiene que guardarse.
 
-import { timingSafeEqual } from "node:crypto";
-
 import type { ClienteClaude } from "./agente.ts";
 import type { EntornoBot } from "./config.ts";
-import { numeroOculto } from "./meta.ts";
+import { numeroOculto } from "./zernio.ts";
 import { procesarEvento, type Dependencias } from "./procesar.ts";
-import { leerEventos, verificarFirma, type EventoWhatsApp } from "./webhook.ts";
+import {
+  leerEventos,
+  verificarFirma,
+  type CabecerasFirma,
+  type EventoWhatsApp,
+} from "./webhook.ts";
 
 /**
  * Segundos que Vercel deja correr la función, `after()` incluido. Es el máximo
@@ -31,7 +34,7 @@ export const DURACION_MAXIMA_S = 300;
 
 /**
  * Lo que se reserva al final de la invocación para lo que viene después de
- * Claude: envío a Meta (10 s de tiempo límite), frase de traspaso, esperas del
+ * Claude: envío a Zernio (10 s de tiempo límite), frase de traspaso, esperas del
  * candado de escritura (hasta 8 s cada una) y los eventos que quedan del POST.
  */
 export const RESERVA_FINAL_MS = 60_000;
@@ -43,32 +46,6 @@ export const PLAZO_LLAMADA_MS = 60_000;
 const MINIMO_LLAMADA_MS = 5_000;
 
 const VACIA = () => new Response(null, { status: 200 });
-
-/** Comparación en tiempo constante; largos distintos → false sin comparar. */
-function mismoSecreto(recibido: string, esperado: string): boolean {
-  const a = Buffer.from(recibido, "utf8");
-  const b = Buffer.from(esperado, "utf8");
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-export function respuestaVerificacion(url: URL, entorno: EntornoBot | null): Response {
-  const q = url.searchParams;
-  const desafio = q.get("hub.challenge");
-  const token = q.get("hub.verify_token");
-  if (
-    entorno &&
-    q.get("hub.mode") === "subscribe" &&
-    token !== null &&
-    mismoSecreto(token, entorno.verifyToken) &&
-    desafio !== null
-  ) {
-    return new Response(desafio, {
-      status: 200,
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
-    });
-  }
-  return new Response(null, { status: 403 });
-}
 
 export interface DependenciasRuta {
   entorno: EntornoBot | null;
@@ -94,7 +71,7 @@ function errorParaLog(error: unknown): string {
 /**
  * Uno tras otro. Pasado el plazo de Claude no se empieza ningún evento más:
  * la función moriría a media tarea (quizá a medio envío o con el candado
- * tomado). Lo que queda se pierde para el bot —Meta ya recibió su 200— y
+ * tomado). Lo que queda se pierde para el bot —Zernio ya recibió su 200— y
  * Byron lo ve sin contestar en su app (spec § Recorrido de un mensaje).
  */
 async function procesarEnOrden(
@@ -124,17 +101,17 @@ async function procesarEnOrden(
 
 /**
  * `cuerpo` son los bytes crudos de la petición: la firma se calcula sobre
- * ellos, no sobre un texto decodificado. `firma` es la cabecera
- * X-Hub-Signature-256. Nunca lanza.
+ * ellos, no sobre un texto decodificado. `cabeceras` son las de Standard
+ * Webhooks que manda Zernio (webhook.ts). Nunca lanza.
  */
 export async function manejarPost(
   cuerpo: Uint8Array,
-  firma: string | null,
+  cabeceras: CabecerasFirma,
   d: DependenciasRuta,
 ): Promise<Response> {
   const { entorno } = d;
   if (!entorno || !entorno.habilitado) return VACIA();
-  if (!verificarFirma(cuerpo, firma, entorno.appSecret)) {
+  if (!verificarFirma(cuerpo, cabeceras, entorno.webhookSecret, (d.reloj ?? Date.now)())) {
     return new Response(null, { status: 401 });
   }
 
@@ -142,11 +119,11 @@ export async function manejarPost(
   try {
     payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(cuerpo));
   } catch {
-    // Firmado por Meta pero ilegible: reintentarlo no lo arregla.
+    // Firmado por Zernio pero ilegible: reintentarlo no lo arregla.
     console.error("[bot] webhook con firma válida y JSON ilegible");
     return VACIA();
   }
-  const eventos = leerEventos(payload);
+  const eventos = leerEventos(payload, entorno.accountId);
   if (eventos.length > 0) {
     const procesar = d.procesar ?? procesarEvento;
     d.programar(() => procesarEnOrden(eventos, entorno, d, procesar));

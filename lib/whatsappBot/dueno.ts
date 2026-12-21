@@ -30,6 +30,8 @@ export interface EstadoChat {
   dia: string;
   respuestasHoy: number;
   precios: PreciosDelChat;
+  /** Id de la conversación de Zernio, el último que trajo un evento: el envío lo usa. */
+  conversacion?: string;
 }
 
 export type Accion = "contestar" | "traspasar" | "nada";
