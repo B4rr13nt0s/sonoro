@@ -12,16 +12,15 @@ import {
   PLAZO_LLAMADA_MS,
   clienteConPlazo,
   manejarPost,
-  respuestaVerificacion,
   venceClaude,
 } from "@/lib/whatsappBot/ruta.ts";
 
-// Webhook de la WhatsApp Cloud API (spec docs/superpowers/specs/2026-12-17-bot-whatsapp-design.md
-// § Recorrido de un mensaje). La lógica y sus pruebas viven en lib/whatsappBot/ruta.ts;
-// aquí solo se arman las piezas reales: Upstash, Meta y Claude.
+// Webhook de Zernio para WhatsApp (specs docs/superpowers/specs/2026-12-21-bot-zernio-design.md
+// y 2026-12-17-bot-whatsapp-design.md § Recorrido de un mensaje). La lógica y sus pruebas viven en lib/whatsappBot/ruta.ts;
+// aquí solo se arman las piezas reales: Upstash, Zernio y Claude.
 //
 // Nada se construye al importar: sin variables del bot el build pasa y la ruta
-// responde 200 (POST) o 403 (GET) sin tocar la red.
+// responde 200 sin tocar la red. Solo hay POST: Zernio no hace desafío de suscripción.
 
 // Literal: Next lo lee sin ejecutar el módulo. Debe coincidir con
 // DURACION_MAXIMA_S (ruta.ts; ruta.test.ts lo comprueba).
@@ -53,10 +52,6 @@ function dependenciasReales(inicio: number): (entorno: EntornoBot) => Dependenci
     esperar: (ms) => new Promise((r) => setTimeout(r, ms)),
     ahora: () => new Date(),
   });
-}
-
-export async function GET(req: Request) {
-  return respuestaVerificacion(new URL(req.url), leerEntornoBot(process.env));
 }
 
 export async function POST(req: Request) {

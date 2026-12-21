@@ -14,17 +14,17 @@ import {
   clienteConPlazo,
   manejarPost,
   plazoLlamada,
-  respuestaVerificacion,
   venceClaude,
 } from "./ruta.ts";
 import type { CabecerasFirma, EventoWhatsApp } from "./webhook.ts";
 
-const SECRETO = "secreto-de-la-app";
+const SECRETO = "whsec_" + Buffer.from("secreto-de-prueba", "utf8").toString("base64");
+const OTRO_SECRETO = "whsec_" + Buffer.from("otro-secreto", "utf8").toString("base64");
 
 const ENTORNO: EntornoBot = {
   habilitado: true,
   apiKey: "token",
-  accountId: "123",
+  accountId: "acc1",
   webhookSecret: SECRETO,
   numerosPrueba: null,
 };
@@ -33,35 +33,40 @@ const INICIO = 1_700_000_000_000;
 
 const bytes = (s: string) => new Uint8Array(Buffer.from(s, "utf8"));
 
-// Task 5: firma y cuerpos todavía de Meta; esa tarea los pasa a Zernio.
-function firmar(cuerpo: string, secreto = SECRETO): CabecerasFirma {
-  const firma = "sha256=" + createHmac("sha256", secreto).update(cuerpo, "utf8").digest("hex");
-  return { id: null, timestamp: null, firma };
+/**
+ * Las tres cabeceras de Standard Webhooks. La hora de la firma sigue al reloj
+ * de las pruebas (INICIO): `d.reloj` da la hora tanto al plazo de Claude como
+ * a la frescura de la firma.
+ */
+function firmar(
+  cuerpo: string,
+  secreto = SECRETO,
+  ts: number = INICIO / 1000,
+  id = "msg_1",
+): CabecerasFirma {
+  const llave = Buffer.from(secreto.slice("whsec_".length), "base64");
+  const firma =
+    "v1," + createHmac("sha256", llave).update(`${id}.${ts}.${cuerpo}`, "utf8").digest("base64");
+  return { id, timestamp: String(ts), firma };
 }
 
-function cuerpoCon(ids: string[]): string {
+/** Un `message.received` de Zernio (un evento por POST); `cuenta` es la que lo manda. */
+function cuerpoCon(id: string, cuenta = "acc1"): string {
+  const sentAt = new Date(INICIO).toISOString();
   return JSON.stringify({
-    object: "whatsapp_business_account",
-    entry: [
-      {
-        id: "WABA",
-        changes: [
-          {
-            field: "messages",
-            value: {
-              messaging_product: "whatsapp",
-              messages: ids.map((id, i) => ({
-                from: "50252955555",
-                id,
-                timestamp: String(1700000000 + i),
-                type: "text",
-                text: { body: `Hola ñandú ${i}` },
-              })),
-            },
-          },
-        ],
-      },
-    ],
+    id: `evt_${id}`,
+    event: "message.received",
+    timestamp: sentAt,
+    message: {
+      platform: "whatsapp",
+      conversationId: "conv1",
+      platformMessageId: id,
+      sentAt,
+      text: "Hola ñandú 0",
+      attachments: [],
+      sender: { id: "50252955555", phoneNumber: "+50252955555" },
+    },
+    account: { accountId: cuenta },
   });
 }
 
@@ -108,50 +113,15 @@ function preparar(
   return { deps, programado, almacenes, procesados, correr };
 }
 
-// --- GET: verificación de Meta ---
-
-test("verificación: token correcto → 200 con el desafío en texto", async () => {
-  const url = new URL(
-    "https://sonoro.gt/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=secreto-de-la-app&hub.challenge=987654",
-  );
-  const r = respuestaVerificacion(url, ENTORNO);
-  assert.equal(r.status, 200);
-  assert.equal(await r.text(), "987654");
-  assert.match(r.headers.get("content-type") ?? "", /text\/plain/);
-});
-
-test("verificación: token incorrecto, modo distinto, sin desafío o sin entorno → 403", () => {
-  const base = "https://sonoro.gt/api/whatsapp/webhook?";
-  const casos: [string, EntornoBot | null][] = [
-    ["hub.mode=subscribe&hub.verify_token=otro&hub.challenge=1", ENTORNO],
-    ["hub.mode=unsubscribe&hub.verify_token=secreto-de-la-app&hub.challenge=1", ENTORNO],
-    ["hub.mode=subscribe&hub.challenge=1", ENTORNO],
-    ["hub.mode=subscribe&hub.verify_token=secreto-de-la-app", ENTORNO],
-    ["hub.mode=subscribe&hub.verify_token=secreto-de-la-app&hub.challenge=1", null],
-  ];
-  for (const [query, entorno] of casos) {
-    assert.equal(respuestaVerificacion(new URL(base + query), entorno).status, 403, query);
-  }
-});
-
-test("verificación: responde aunque el bot esté apagado (se suscribe antes de encenderlo)", async () => {
-  const url = new URL(
-    "https://sonoro.gt/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=secreto-de-la-app&hub.challenge=5",
-  );
-  const r = respuestaVerificacion(url, { ...ENTORNO, habilitado: false });
-  assert.equal(r.status, 200);
-  assert.equal(await r.text(), "5");
-});
-
 // --- POST ---
 
 test("POST: firma inválida → 401 y no se procesa nada", async () => {
   const p = preparar();
-  const cuerpo = cuerpoCon(["a"]);
+  const cuerpo = cuerpoCon("a");
   for (const cabeceras of [
     { id: null, timestamp: null, firma: null },
-    { id: null, timestamp: null, firma: "sha256=" + "0".repeat(64) },
-    firmar(cuerpo, "otro-secreto"),
+    { id: "msg_1", timestamp: String(INICIO / 1000), firma: "v1," + "AAAA".repeat(10) },
+    firmar(cuerpo, OTRO_SECRETO),
   ]) {
     const r = await manejarPost(bytes(cuerpo), cabeceras, p.deps);
     assert.equal(r.status, 401);
@@ -161,8 +131,30 @@ test("POST: firma inválida → 401 y no se procesa nada", async () => {
   assert.equal(p.almacenes.length, 0);
 });
 
+test("POST: firma vieja (reloj 301 s después) → 401 y nada programado", async () => {
+  const cuerpo = cuerpoCon("a");
+  const p = preparar({ reloj: () => INICIO + 301_000 });
+  const r = await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
+  assert.equal(r.status, 401);
+  await p.correr();
+  assert.equal(p.programado.length, 0);
+  assert.equal(p.procesados.length, 0);
+});
+
+test("POST: la hora de la firma sale de d.reloj", async () => {
+  const cuerpo = cuerpoCon("a");
+  // Firma fechada 301 s DESPUÉS de INICIO: con el reloj en INICIO está fuera de tolerancia…
+  const futura = firmar(cuerpo, SECRETO, INICIO / 1000 + 301);
+  const p1 = preparar();
+  assert.equal((await manejarPost(bytes(cuerpo), futura, p1.deps)).status, 401);
+  // …y con el reloj 100 s después ya cae dentro de los 300 s.
+  const p2 = preparar({ reloj: () => INICIO + 100_000 });
+  assert.equal((await manejarPost(bytes(cuerpo), futura, p2.deps)).status, 200);
+  assert.equal(p2.programado.length, 1);
+});
+
 test("POST: sin entorno o con el bot apagado → 200 y no se procesa nada", async () => {
-  const cuerpo = cuerpoCon(["a"]);
+  const cuerpo = cuerpoCon("a");
   for (const entorno of [null, { ...ENTORNO, habilitado: false }]) {
     const p = preparar({ entorno });
     const r = await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
@@ -173,10 +165,9 @@ test("POST: sin entorno o con el bot apagado → 200 y no se procesa nada", asyn
   }
 });
 
-// Task 5
-test.skip("POST: firma válida → 200 antes de procesar; después, en orden y un almacén por evento", async () => {
+test("POST: firma válida → 200 antes de procesar; después, con su propio almacén", async () => {
   const p = preparar();
-  const cuerpo = cuerpoCon(["a", "b", "c"]);
+  const cuerpo = cuerpoCon("a");
   const r = await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
   assert.equal(r.status, 200);
   // Nada corrió todavía: el trabajo quedó programado para después de la respuesta.
@@ -186,15 +177,13 @@ test.skip("POST: firma válida → 200 antes de procesar; después, en orden y u
   await p.correr();
   assert.deepEqual(
     p.procesados.map((x) => x.id),
-    ["a", "b", "c"],
+    ["a"],
   );
-  assert.equal(p.almacenes.length, 3);
-  assert.equal(new Set(p.procesados.map((x) => x.almacen)).size, 3);
-  p.procesados.forEach((x, i) => assert.equal(x.almacen, p.almacenes[i]));
+  assert.equal(p.almacenes.length, 1);
+  assert.equal(p.procesados[0].almacen, p.almacenes[0]);
 });
 
-// Task 5
-test.skip("POST: los eventos de un POST van uno tras otro, nunca a la vez", async () => {
+test("POST: varios POST → un almacén por evento, procesados en el orden en que se programaron", async () => {
   let activos = 0;
   let maximo = 0;
   const orden: string[] = [];
@@ -207,66 +196,61 @@ test.skip("POST: los eventos de un POST van uno tras otro, nunca a la vez", asyn
       activos -= 1;
     },
   });
-  const cuerpo = cuerpoCon(["a", "b", "c"]);
-  await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
+  for (const id of ["a", "b", "c"]) {
+    const cuerpo = cuerpoCon(id);
+    await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
+  }
   await p.correr();
   assert.equal(maximo, 1);
   assert.deepEqual(orden, ["a", "b", "c"]);
+  assert.equal(p.almacenes.length, 3);
+  assert.equal(new Set(p.almacenes).size, 3);
 });
 
-// Task 5
-test.skip("POST: un evento que lanza no detiene al siguiente, y el log no trae texto ni número", async (t) => {
+test("POST: un evento que lanza se registra sin texto ni número", async (t) => {
   const errores: string[] = [];
   t.mock.method(console, "error", (...args: unknown[]) => {
     errores.push(args.map(String).join(" "));
   });
-  const vistos: string[] = [];
   const p = preparar({
-    procesar: async (e) => {
-      vistos.push(e.id);
-      if (e.id === "a") throw new Error("Redis cayó con wa:chat:50252955555 y «Hola ñandú 0»");
+    procesar: async () => {
+      throw new Error("Redis cayó con wa:chat:50252955555 y «Hola ñandú 0»");
     },
   });
-  const cuerpo = cuerpoCon(["a", "b"]);
+  const cuerpo = cuerpoCon("a");
   const r = await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
   assert.equal(r.status, 200);
   await p.correr();
-  assert.deepEqual(vistos, ["a", "b"]);
   assert.equal(errores.length, 1);
   assert.doesNotMatch(errores[0], /50252955555/);
   assert.doesNotMatch(errores[0], /ñandú/);
   assert.match(errores[0], /5555/);
 });
 
-// Task 5
-test.skip("POST: si crear las dependencias lanza (falta Upstash), se registra y sigue", async (t) => {
+test("POST: si crear las dependencias lanza (falta Upstash), se registra y no se propaga", async (t) => {
   const errores: string[] = [];
   t.mock.method(console, "error", (...args: unknown[]) => {
     errores.push(args.map(String).join(" "));
   });
   const p = preparar();
-  let llamadas = 0;
   const deps = {
     ...p.deps,
-    crearDeps: (entorno: EntornoBot) => {
-      llamadas += 1;
-      if (llamadas === 1) throw new Error("Falta la conexión a Upstash Redis");
-      return p.deps.crearDeps(entorno);
+    crearDeps: (): Dependencias => {
+      throw new Error("Falta la conexión a Upstash Redis");
     },
   };
-  const cuerpo = cuerpoCon(["a", "b"]);
-  await manejarPost(bytes(cuerpo), firmar(cuerpo), deps);
+  const cuerpo = cuerpoCon("a");
+  const r = await manejarPost(bytes(cuerpo), firmar(cuerpo), deps);
+  assert.equal(r.status, 200);
   await p.correr();
-  assert.deepEqual(
-    p.procesados.map((x) => x.id),
-    ["b"],
-  );
   assert.equal(errores.length, 1);
 });
 
-// Task 5
-test.skip("POST: firma válida pero JSON roto o sin mensajes → 200 y nada programado", async () => {
-  for (const cuerpo of ["{no es json", JSON.stringify({ object: "whatsapp_business_account" })]) {
+test("POST: firma válida pero JSON roto o evento que no es de mensaje → 200 y nada programado", async () => {
+  for (const cuerpo of [
+    "{no es json",
+    JSON.stringify({ event: "account.connected", account: { accountId: "acc1" } }),
+  ]) {
     const p = preparar();
     const r = await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
     assert.equal(r.status, 200);
@@ -274,10 +258,19 @@ test.skip("POST: firma válida pero JSON roto o sin mensajes → 200 y nada prog
   }
 });
 
-// Task 5
-test.skip("POST: la firma se verifica sobre los bytes tal como llegaron", async () => {
+test("POST: evento de otra cuenta → 200 y nada programado", async () => {
   const p = preparar();
-  const cuerpo = cuerpoCon(["a"]);
+  const cuerpo = cuerpoCon("a", "otra-cuenta");
+  const r = await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
+  assert.equal(r.status, 200);
+  await p.correr();
+  assert.equal(p.programado.length, 0);
+  assert.equal(p.procesados.length, 0);
+});
+
+test("POST: la firma se verifica sobre los bytes tal como llegaron", async () => {
+  const p = preparar();
+  const cuerpo = cuerpoCon("a");
   // Mismo JSON con otro espaciado: firma del original, cuerpo distinto → 401.
   const reformateado = JSON.stringify(JSON.parse(cuerpo), null, 2);
   const r = await manejarPost(bytes(reformateado), firmar(cuerpo), p.deps);
@@ -346,51 +339,35 @@ test("clienteConPlazo: pasa el plazo restante a cada llamada y falla sin llamar 
   assert.equal(llamadas.length, 2);
 });
 
-test("verificación: token de mismo largo pero distinto → 403", () => {
-  const url = new URL(
-    "https://sonoro.gt/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=verificar-124&hub.challenge=1",
-  );
-  assert.equal(respuestaVerificacion(url, ENTORNO).status, 403);
-});
-
-// Task 5
-test.skip("POST: pasado el plazo de Claude no se empiezan más eventos; el log dice solo cuántos", async (t) => {
+test("POST: pasado el plazo de Claude no se empieza el evento; el log dice solo cuántos", async (t) => {
   const errores: string[] = [];
   t.mock.method(console, "error", (...args: unknown[]) => {
     errores.push(args.map(String).join(" "));
   });
+  // La firma se verifica con el reloj de la invocación; el plazo se agota después.
   let ahora = INICIO;
-  const vistos: string[] = [];
-  const p = preparar({
+  const p = preparar({ reloj: () => ahora });
+  const cuerpo = cuerpoCon("a");
+  const r = await manejarPost(bytes(cuerpo), firmar(cuerpo, SECRETO, venceClaude(INICIO) / 1000), {
+    ...p.deps,
     reloj: () => ahora,
-    procesar: async (e) => {
-      vistos.push(e.id);
-      // El primero se come el tiempo: termina justo en el plazo.
-      if (e.id === "a") ahora = venceClaude(INICIO);
-    },
   });
-  const cuerpo = cuerpoCon(["a", "b", "c"]);
-  await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
+  assert.equal(r.status, 200);
+  ahora = venceClaude(INICIO);
   await p.correr();
-  assert.deepEqual(vistos, ["a"]);
+  assert.equal(p.procesados.length, 0);
   assert.equal(errores.length, 1);
-  assert.match(errores[0], /\b2\b/);
+  assert.match(errores[0], /\b1\b/);
   assert.doesNotMatch(errores[0], /50252955555|ñandú|5555/);
 });
 
-// Task 5
-test.skip("POST: antes del plazo se procesan todos", async () => {
-  let ahora = INICIO;
-  const vistos: string[] = [];
-  const p = preparar({
-    reloj: () => ahora,
-    procesar: async (e) => {
-      vistos.push(e.id);
-      ahora += 10_000;
-    },
-  });
-  const cuerpo = cuerpoCon(["a", "b", "c"]);
+test("POST: antes del plazo se procesa el evento", async () => {
+  const p = preparar();
+  const cuerpo = cuerpoCon("a");
   await manejarPost(bytes(cuerpo), firmar(cuerpo), p.deps);
   await p.correr();
-  assert.deepEqual(vistos, ["a", "b", "c"]);
+  assert.deepEqual(
+    p.procesados.map((x) => x.id),
+    ["a"],
+  );
 });

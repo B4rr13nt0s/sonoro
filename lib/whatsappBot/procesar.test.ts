@@ -468,7 +468,7 @@ test("error al enviar: se registra, no reintenta y suelta el candado", async () 
     const enviados: string[] = [];
     const m = montar({
       enviar: async (_n, t) => {
-        if (fallar) throw new Error("Meta respondió 500");
+        if (fallar) throw new Error("Zernio respondió 500");
         enviados.push(t);
         return "wamid.x";
       },
@@ -603,10 +603,10 @@ test("MAX_VUELTAS agotado con mensajes pendientes: una línea al log con el cont
 
 const DIA = 24 * 60 * 60 * 1000;
 
-test("el eco del envío del bot que llega ANTES de que Meta responda no pasa el chat a Byron", async () => {
+test("el eco del envío del bot que llega ANTES de que Zernio responda no pasa el chat a Byron", async () => {
   const m = montar({
     enviar: async ({ numero }, t) => {
-      // Meta manda el eco (otro webhook) antes de devolver el id del envío.
+      // Zernio manda el eco (otro webhook) antes de devolver el id del envío.
       await procesarEvento(
         { tipo: "eco", id: "wamid.eco1", numero, texto: t, ts: AHORA.getTime() },
         m.deps,

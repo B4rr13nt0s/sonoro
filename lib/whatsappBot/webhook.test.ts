@@ -123,6 +123,14 @@ test("dentro de la tolerancia (300 s exactos) → true", () => {
   assert.equal(verificarFirma(cuerpo, c, SECRETO, AHORA - TOLERANCIA_FIRMA_S * 1000), true);
 });
 
+test("hora actual no finita (NaN, Infinity) → false: la frescura no se puede comprobar", () => {
+  const cuerpo = '{"a":1}';
+  const c = cabeceras(cuerpo);
+  for (const ahora of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+    assert.equal(verificarFirma(cuerpo, c, SECRETO, ahora), false, String(ahora));
+  }
+});
+
 // --- Lectura de eventos ---
 
 const CUENTA = "acc1";

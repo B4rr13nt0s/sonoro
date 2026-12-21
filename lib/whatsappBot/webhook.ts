@@ -66,6 +66,8 @@ export function verificarFirma(
     if (typeof id !== "string" || id === "") return false;
     if (typeof timestamp !== "string" || !/^\d+$/.test(timestamp)) return false;
     if (typeof firma !== "string" || firma === "") return false;
+    // Sin hora válida no hay frescura que comprobar: se cierra.
+    if (!Number.isFinite(ahoraMs)) return false;
     if (Math.abs(ahoraMs / 1000 - Number(timestamp)) > TOLERANCIA_FIRMA_S) return false;
 
     const bytes = typeof cuerpo === "string" ? Buffer.from(cuerpo, "utf8") : cuerpo;
