@@ -17,7 +17,7 @@ export default function PrivacidadPage() {
     <LegalPage
       etiqueta="Legal"
       titulo="Aviso de privacidad"
-      actualizado="Última actualización: 19 de diciembre de 2026"
+      actualizado="Última actualización: 21 de diciembre de 2026"
       secciones={[
         {
           titulo: "Qué información recopilamos",
