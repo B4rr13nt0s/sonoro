@@ -21,6 +21,7 @@
     "fotos:logos": "node scripts/fotos/logos-marcas.mjs",
     "fotos:subir": "tsx --env-file-if-exists=.env.local scripts/fotos/subir-blob.ts",
     "bot:evaluar": "tsx --env-file-if-exists=.env.local scripts/bot/evaluar.ts",
+    "bot:conectar": "tsx --env-file-if-exists=.env.local scripts/bot/conectar-zernio.ts",
     "prepare": "husky"
   },
   "lint-staged": {
