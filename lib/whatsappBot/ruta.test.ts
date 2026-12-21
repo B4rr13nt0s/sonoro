@@ -461,8 +461,22 @@ test("un mensaje firmado de Zernio llega al envío con su conversación", async 
       conversation: { participantId: "+" + NUMERO },
       account: { accountId: "acc1" },
     });
-  await post(eco({}, "evt_2"), "msg_2");
+  // Otro id y otro texto, y source de la app: ni el id visto ni la huella del
+  // envío lo descartan, y de no ser por sentVia "api" le pasaría el chat a Byron.
+  const antes = (await almacenPrueba().leerHistorial(NUMERO)).length;
+  await post(
+    eco(
+      {
+        platformMessageId: "wamid.otroEco",
+        text: "Texto distinto del enviado",
+        source: "whatsapp_business_app",
+      },
+      "evt_2",
+    ),
+    "msg_2",
+  );
   assert.equal((await almacenPrueba().leerChat(NUMERO))?.dueno, "bot");
+  assert.equal((await almacenPrueba().leerHistorial(NUMERO)).length, antes);
 
   // 3. Byron escribe desde la app: el eco cae en el mismo chat y lo toma.
   await post(
