@@ -41,7 +41,7 @@ import {
   type Accion,
   type EstadoChat,
 } from "./dueno.ts";
-import { numeroOculto } from "./meta.ts";
+import { numeroOculto } from "./zernio.ts";
 import { FRASE_ESPERA, FRASE_TRASPASO } from "./textos.ts";
 import type { ClaseNoTexto, EventoWhatsApp } from "./webhook.ts";
 

@@ -15,7 +15,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import type { ClienteClaude } from "./agente.ts";
 import type { EntornoBot } from "./config.ts";
-import { numeroOculto } from "./meta.ts";
+import { numeroOculto } from "./zernio.ts";
 import { procesarEvento, type Dependencias } from "./procesar.ts";
 import {
   leerEventos,

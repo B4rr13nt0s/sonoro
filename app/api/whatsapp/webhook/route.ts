@@ -6,7 +6,7 @@ import { crearAlmacenUpstash } from "@/lib/whatsappBot/almacen.ts";
 import { cargarContextoBot } from "@/lib/whatsappBot/catalogo.ts";
 import { leerEntornoBot, type EntornoBot } from "@/lib/whatsappBot/config.ts";
 import { datosNegocio } from "@/lib/whatsappBot/instrucciones.ts";
-import { enviarTexto } from "@/lib/whatsappBot/meta.ts";
+import { enviarTexto } from "@/lib/whatsappBot/zernio.ts";
 import type { Dependencias } from "@/lib/whatsappBot/procesar.ts";
 import {
   PLAZO_LLAMADA_MS,
@@ -41,7 +41,7 @@ function dependenciasReales(inicio: number): (entorno: EntornoBot) => Dependenci
     // Uno por evento: el token del candado vive en la instancia (procesar.ts).
     almacen: crearAlmacenUpstash(),
     entorno,
-    enviar: (numero, texto) => enviarTexto(numero, texto, entorno),
+    enviar: (numero, texto) => enviarTexto({ numero }, texto, entorno),
     turno: async (e) =>
       responderTurno({
         ...e,
