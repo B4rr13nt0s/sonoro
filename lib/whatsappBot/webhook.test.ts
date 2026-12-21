@@ -1,4 +1,4 @@
-import test from "node:test";
+import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 
@@ -139,48 +139,73 @@ const TS_MS = Date.parse(SENT_AT);
 
 type Obj = Record<string, unknown>;
 
-function recibido(mensaje: Obj = {}, extra: Obj = {}) {
+/**
+ * Un evento v2 (`payloadVersion: 2`, el de `POST /v2/webhooks`), según
+ * `MessageReceivedWebhook` de zernio.com/openapi-v2.json: el mensaje va en
+ * `data.object` y la conversación al lado.
+ */
+function recibido(objeto: Obj = {}, data: Obj = {}, extra: Obj = {}) {
   return {
     id: "evt_1",
-    event: "message.received",
-    timestamp: SENT_AT,
-    message: {
-      platform: "whatsapp",
-      conversationId: "conv1",
-      platformMessageId: "wamid.A",
-      sentAt: SENT_AT,
-      text: "hola",
-      attachments: [],
-      sender: { id: "50255551234", phoneNumber: "+50255551234" },
-      ...mensaje,
+    type: "message.received",
+    apiVersion: 2,
+    createdAt: "2026-12-21T15:00:03Z",
+    data: {
+      zernioMessageId: "64e1f0a9e2b5af0012ab34cd",
+      conversation: {
+        id: "conv1",
+        platformConversationId: "50255551234",
+        participantId: "50255551234",
+        contactId: null,
+      },
+      attribution: {},
+      object: {
+        id: "wamid.A",
+        conversationId: "conv1",
+        accountId: CUENTA,
+        platform: "whatsapp",
+        direction: "incoming",
+        message: "hola",
+        senderId: "50255551234",
+        senderPhoneNumber: "+50255551234",
+        attachments: [],
+        sentVia: null,
+        sentAt: SENT_AT,
+        ...objeto,
+      },
+      ...data,
     },
-    account: { accountId: CUENTA },
     ...extra,
   };
 }
 
-function enviado(mensaje: Obj = {}, extra: Obj = {}) {
-  return {
-    id: "evt_2",
-    event: "message.sent",
-    timestamp: SENT_AT,
-    message: {
-      platform: "whatsapp",
-      conversationId: "conv1",
-      platformMessageId: "wamid.B",
-      sentAt: SENT_AT,
+function enviado(objeto: Obj = {}, data: Obj = {}, extra: Obj = {}) {
+  return recibido(
+    {
+      id: "wamid.B",
       direction: "outgoing",
-      text: "ya le escribo",
-      attachments: [],
-      source: "whatsapp_business_app",
-      sentVia: null,
-      ...mensaje,
+      message: "ya le escribo",
+      senderId: "50252955555",
+      senderPhoneNumber: undefined,
+      ...objeto,
     },
-    conversation: { participantId: "50255551234" },
-    account: { accountId: CUENTA },
-    ...extra,
-  };
+    data,
+    { id: "evt_2", type: "message.sent", ...extra },
+  );
 }
+
+/** Lo que se escribe en el log con console.warn, línea por línea. */
+function capturarAvisos(t: TestContext): string[] {
+  const avisos: string[] = [];
+  t.mock.method(console, "warn", (...args: unknown[]) => {
+    avisos.push(args.map(String).join(" "));
+  });
+  return avisos;
+}
+
+const conParticipante = (participantId: unknown) => ({
+  conversation: { id: "conv1", participantId },
+});
 
 test("texto", () => {
   assert.deepEqual(leerEventos(recibido(), CUENTA), [
@@ -195,65 +220,71 @@ test("texto", () => {
   ]);
 });
 
-test("sin platformMessageId → id del evento", () => {
-  const [e] = leerEventos(recibido({ platformMessageId: undefined }), CUENTA);
+test("sin id del mensaje → id del evento; sin ninguno → []", () => {
+  const [e] = leerEventos(recibido({ id: undefined }), CUENTA);
   assert.equal(e.id, "evt_1");
+  assert.deepEqual(leerEventos(recibido({ id: undefined }, {}, { id: undefined }), CUENTA), []);
 });
 
-test("sin ningún id → []", () => {
-  assert.deepEqual(
-    leerEventos(recibido({ platformMessageId: undefined }, { id: undefined }), CUENTA),
-    [],
-  );
-});
-
-test("sentAt ilegible → ts = la hora actual", () => {
+test("sin sentAt → createdAt del mensaje, luego el del evento, luego la hora actual", () => {
+  const ts = (objeto: Obj, extra: Obj = {}) =>
+    leerEventos(recibido(objeto, {}, extra), CUENTA)[0].ts;
+  assert.equal(ts({ sentAt: undefined, createdAt: "2026-12-21T15:00:01Z" }), TS_MS + 1000);
+  assert.equal(ts({ sentAt: undefined }), TS_MS + 3000);
   const antes = Date.now();
-  const [e] = leerEventos(recibido({ sentAt: "no es fecha" }), CUENTA);
-  assert.ok(e.ts >= antes && e.ts <= Date.now());
+  const t = ts({ sentAt: "no es fecha" }, { createdAt: undefined });
+  assert.ok(t >= antes && t <= Date.now());
 });
 
-test("sin conversationId → el evento sale sin conversacion", () => {
-  const [e] = leerEventos(recibido({ conversationId: undefined }), CUENTA);
-  assert.equal("conversacion" in e, false);
+test("la conversación sale del mensaje o de data.conversation; sin ninguna, no va", () => {
+  const [a] = leerEventos(recibido({ conversationId: undefined }), CUENTA);
+  assert.equal(a.conversacion, "conv1");
+  const [b] = leerEventos(
+    recibido({ conversationId: undefined }, { conversation: undefined }),
+    CUENTA,
+  );
+  assert.equal("conversacion" in b, false);
 });
 
 test("con teléfono y BSUID → numero = dígitos, bsuid aparte", () => {
-  const [e] = leerEventos(
-    recibido({
-      sender: {
-        id: "50255551234",
-        phoneNumber: "+50255551234",
-        businessScopedUserId: "US.13491208655302741918",
-      },
-    }),
+  const bsuid = "US.13491208655302741918";
+  for (const e of [
+    ...leerEventos(recibido({ senderId: bsuid }), CUENTA),
+    ...leerEventos(recibido({}, conParticipante(bsuid)), CUENTA),
+  ]) {
+    assert.equal(e.numero, "50255551234");
+    assert.equal(e.bsuid, bsuid);
+  }
+});
+
+test("sin senderPhoneNumber → el teléfono de participantId o de senderId", () => {
+  const [a] = leerEventos(recibido({ senderPhoneNumber: undefined, senderId: "x" }), CUENTA);
+  assert.equal(a.numero, "50255551234");
+  const [b] = leerEventos(
+    recibido({ senderPhoneNumber: undefined }, conParticipante(null)),
     CUENTA,
   );
-  assert.equal(e.numero, "50255551234");
-  assert.equal(e.bsuid, "US.13491208655302741918");
+  assert.equal(b.numero, "50255551234");
 });
 
 test("solo BSUID → numero = BSUID, sin bsuid", () => {
+  const bsuid = "US.13491208655302741918";
   const [e] = leerEventos(
-    recibido({
-      sender: { id: "US.13491208655302741918", businessScopedUserId: "US.13491208655302741918" },
-    }),
+    recibido({ senderId: bsuid, senderPhoneNumber: undefined }, conParticipante(bsuid)),
     CUENTA,
   );
-  assert.equal(e.numero, "US.13491208655302741918");
+  assert.equal(e.numero, bsuid);
   assert.equal("bsuid" in e, false);
 });
 
-test("sin teléfono ni BSUID válido → []", () => {
-  for (const sender of [
-    {},
-    { id: "abc" },
-    { id: "abc", businessScopedUserId: "GT.1:escritura" },
-    { phoneNumber: "sin dígitos", businessScopedUserId: "x" },
-    null,
-  ]) {
-    assert.deepEqual(leerEventos(recibido({ sender }), CUENTA), [], JSON.stringify(sender));
+test("sin teléfono ni BSUID válido → [] y una línea en el log sin datos del cliente", (t) => {
+  const avisos = capturarAvisos(t);
+  for (const id of [undefined, null, 5, "abc", "GT.1:escritura", "1234567"]) {
+    const evento = recibido({ senderId: id, senderPhoneNumber: undefined }, conParticipante(id));
+    assert.deepEqual(leerEventos(evento, CUENTA), [], String(id));
   }
+  assert.equal(avisos.length, 6);
+  for (const a of avisos) assert.equal(a, "[bot] message.received de Zernio ilegible: sin cliente");
 });
 
 test("adjuntos → no_texto con la clase del primero", () => {
@@ -267,62 +298,79 @@ test("adjuntos → no_texto con la clase del primero", () => {
     ["algo_nuevo", "otro"],
   ];
   for (const [type, clase] of casos) {
-    const eventos = leerEventos(
-      recibido({ text: null, attachments: [{ type }, { type: "audio" }] }),
+    const [e] = leerEventos(
+      recibido({ message: null, attachments: [{ type }, { type: "audio" }] }),
       CUENTA,
     );
-    assert.deepEqual(
-      eventos,
-      [
-        {
-          tipo: "no_texto",
-          id: "wamid.A",
-          numero: "50255551234",
-          conversacion: "conv1",
-          clase,
-          ts: TS_MS,
-        },
-      ],
-      type,
-    );
+    assert.equal(e.tipo === "no_texto" && e.clase, clase, type);
   }
 });
 
 test("una imagen con pie de foto sigue siendo no_texto imagen", () => {
-  const [e] = leerEventos(recibido({ text: "pie", attachments: [{ type: "image" }] }), CUENTA);
-  assert.equal(e.tipo, "no_texto");
+  const [e] = leerEventos(recibido({ message: "pie", attachments: [{ type: "image" }] }), CUENTA);
   assert.equal(e.tipo === "no_texto" && e.clase, "imagen");
 });
 
 test("sin texto ni adjuntos → no_texto clase otro", () => {
-  for (const mensaje of [
-    { text: null },
-    { text: "" },
-    { text: undefined, attachments: undefined },
+  for (const objeto of [
+    { message: null },
+    { message: "" },
+    { message: undefined, attachments: undefined },
   ]) {
-    const [e] = leerEventos(recibido(mensaje), CUENTA);
-    assert.equal(e.tipo, "no_texto");
+    const [e] = leerEventos(recibido(objeto), CUENTA);
     assert.equal(e.tipo === "no_texto" && e.clase, "otro");
   }
 });
 
+test("texto que Zernio no mandó por la retención cero → no_texto, con aviso en el log", (t) => {
+  const avisos = capturarAvisos(t);
+  const [e] = leerEventos(recibido({ message: null, contentNotRetained: true }), CUENTA);
+  assert.equal(e.tipo, "no_texto");
+  assert.equal(avisos.length, 1);
+  assert.doesNotMatch(avisos[0], /5555/);
+});
+
+test("dataTruncated (mensaje enorme, solo ids) → no_texto recibido o eco sin texto", () => {
+  const objeto = { id: "wamid.T", type: "message", conversationId: "conv1", accountId: CUENTA };
+  const data = { conversation: { id: "conv1", participantId: "50255551234" }, object: objeto };
+  const [r] = leerEventos(recibido({}, data, { dataTruncated: true }), CUENTA);
+  assert.equal(r.tipo === "no_texto" && r.clase, "otro");
+  assert.equal(r.numero, "50255551234");
+  const [e] = leerEventos(enviado({}, data, { dataTruncated: true }), CUENTA);
+  assert.equal(e.tipo === "eco" && e.texto, null);
+});
+
 test("metadata.standby → []", () => {
-  assert.deepEqual(leerEventos(recibido({ metadata: { standby: true } }), CUENTA), []);
   assert.deepEqual(leerEventos(recibido({}, { metadata: { standby: true } }), CUENTA), []);
-  assert.equal(leerEventos(recibido({ metadata: { standby: false } }), CUENTA).length, 1);
+  assert.deepEqual(leerEventos(recibido({ metadata: { standby: true } }), CUENTA), []);
+  assert.equal(leerEventos(recibido({}, { metadata: { standby: false } }), CUENTA).length, 1);
 });
 
-test("otra cuenta, otra plataforma u otro evento → []", () => {
-  assert.deepEqual(leerEventos(recibido({}, { account: { accountId: "acc2" } }), CUENTA), []);
-  assert.deepEqual(leerEventos(recibido({}, { account: undefined }), CUENTA), []);
+test("otra cuenta, otra plataforma, otro evento o una muestra de prueba → []", () => {
+  assert.deepEqual(leerEventos(recibido({ accountId: "acc2" }), CUENTA), []);
+  assert.deepEqual(leerEventos(recibido({ accountId: undefined }), CUENTA), []);
   assert.deepEqual(leerEventos(recibido({ platform: "instagram" }), CUENTA), []);
-  assert.deepEqual(leerEventos(recibido({}, { event: "message.read" }), CUENTA), []);
-  assert.deepEqual(leerEventos(enviado({}, { account: { accountId: "acc2" } }), CUENTA), []);
+  assert.deepEqual(leerEventos(recibido({}, {}, { type: "message.read" }), CUENTA), []);
+  assert.deepEqual(leerEventos(recibido({}, {}, { test: true }), CUENTA), []);
+  assert.deepEqual(leerEventos(enviado({ accountId: "acc2" }), CUENTA), []);
   // Sin cuenta configurada no entra nada (nunca debería pasar: config.ts la exige).
-  assert.deepEqual(leerEventos(recibido(), ""), []);
+  assert.deepEqual(leerEventos(recibido({ accountId: "" }), ""), []);
 });
 
-test("payload raro → [] sin lanzar", () => {
+test("un evento con formato v1 → [] y un aviso: así se perdieron los primeros mensajes", (t) => {
+  const avisos = capturarAvisos(t);
+  const v1 = {
+    id: "evt_1",
+    event: "message.received",
+    message: { platform: "whatsapp", text: "hola", sender: { id: "50255551234" } },
+    account: { accountId: CUENTA },
+  };
+  assert.deepEqual(leerEventos(v1, CUENTA), []);
+  assert.deepEqual(avisos, ["[bot] evento de Zernio sin el formato v2 (falta type)"]);
+});
+
+test("payload raro → [] sin lanzar", (t) => {
+  capturarAvisos(t);
   for (const payload of [
     null,
     undefined,
@@ -330,23 +378,22 @@ test("payload raro → [] sin lanzar", () => {
     42,
     [],
     {},
-    { event: "message.received" },
-    recibido({}, { message: undefined }),
-    recibido({}, { message: "x" }),
-    recibido({ attachments: "x" }),
-    recibido({ attachments: [null] }),
+    { type: "message.received" },
+    { type: "message.received", data: "x" },
+    recibido({}, { object: undefined }),
+    recibido({}, { object: "x" }),
   ]) {
-    assert.doesNotThrow(() => leerEventos(payload, CUENTA));
+    assert.deepEqual(leerEventos(payload, CUENTA), []);
   }
-  assert.deepEqual(leerEventos(null, CUENTA), []);
-  assert.deepEqual(leerEventos(recibido({}, { message: undefined }), CUENTA), []);
+  assert.doesNotThrow(() => leerEventos(recibido({ attachments: "x" }), CUENTA));
   // Un adjunto ilegible no deja de ser un adjunto.
   const [e] = leerEventos(recibido({ attachments: [null] }), CUENTA);
   assert.equal(e.tipo === "no_texto" && e.clase, "otro");
 });
 
-test("eco de la app", () => {
-  assert.deepEqual(leerEventos(enviado(), CUENTA), [
+test("eco de la app (sentVia null) → mismo chat que el cliente", () => {
+  const ecos = leerEventos(enviado(), CUENTA);
+  assert.deepEqual(ecos, [
     {
       tipo: "eco",
       id: "wamid.B",
@@ -356,71 +403,50 @@ test("eco de la app", () => {
       ts: TS_MS,
     },
   ]);
+  assert.equal(ecos[0].numero, leerEventos(recibido(), CUENTA)[0].numero);
+  const [conMas] = leerEventos(enviado({}, conParticipante("+50255551234")), CUENTA);
+  assert.equal(conMas.numero, "50255551234");
 });
 
-test("eco con participantId «+50255551234» → numero 50255551234 (el mismo chat del cliente)", () => {
-  const [e] = leerEventos(enviado({}, { conversation: { participantId: "+50255551234" } }), CUENTA);
-  assert.equal(e.numero, "50255551234");
-  const [r] = leerEventos(recibido(), CUENTA);
-  assert.equal(e.numero, r.numero);
-});
-
-test("eco con participantId BSUID → numero = BSUID", () => {
-  const [e] = leerEventos(
-    enviado({}, { conversation: { participantId: "US.13491208655302741918" } }),
-    CUENTA,
-  );
+test("eco: el cliente es participantId, nunca senderId (el número de Sonoro)", (t) => {
+  capturarAvisos(t);
+  const [e] = leerEventos(enviado({}, conParticipante("US.13491208655302741918")), CUENTA);
   assert.equal(e.numero, "US.13491208655302741918");
   assert.equal("bsuid" in e, false);
-});
-
-test("eco sin participantId legible → []", () => {
-  for (const conversation of [undefined, {}, { participantId: "abc" }, { participantId: 5 }]) {
-    assert.deepEqual(leerEventos(enviado({}, { conversation }), CUENTA), []);
+  for (const id of [undefined, null, "abc", 5]) {
+    assert.deepEqual(leerEventos(enviado({}, conParticipante(id)), CUENTA), []);
   }
 });
 
 test("eco sin texto, o con metadata.unsupported → texto null", () => {
-  for (const mensaje of [
-    { text: null, attachments: [{ type: "image" }] },
-    { text: "" },
-    { metadata: { unsupported: { code: 131051 } } },
+  for (const evento of [
+    enviado({ message: null, attachments: [{ type: "image" }] }),
+    enviado({ message: "" }),
+    enviado({}, { metadata: { unsupported: { code: 131051 } } }),
   ]) {
-    const [e] = leerEventos(enviado(mensaje), CUENTA);
-    assert.equal(e.tipo, "eco");
-    assert.equal(e.tipo === "eco" && e.texto, null, JSON.stringify(mensaje));
+    const [e] = leerEventos(evento, CUENTA);
+    assert.equal(e.tipo === "eco" && e.texto, null);
   }
 });
 
-test("sentVia api → [] (la respuesta del bot), también con source cloud_api", (t) => {
-  const avisos = t.mock.method(console, "warn", () => {});
+test("sentVia api → [] sin línea en el log (la respuesta del bot)", (t) => {
+  const avisos = capturarAvisos(t);
   assert.deepEqual(leerEventos(enviado({ sentVia: "api" }), CUENTA), []);
-  assert.deepEqual(leerEventos(enviado({ sentVia: "api", source: "cloud_api" }), CUENTA), []);
-  // Es lo esperado: no deja línea en el log.
-  assert.equal(avisos.mock.callCount(), 0);
+  assert.equal(avisos.length, 0);
 });
 
-test("sentVia human con source cloud_api → eco (Byron desde el panel de Zernio)", () => {
-  const [e] = leerEventos(enviado({ sentVia: "human", source: "cloud_api" }), CUENTA);
+test("sentVia human → eco (Byron desde el panel de Zernio)", () => {
+  const [e] = leerEventos(enviado({ sentVia: "human" }), CUENTA);
   assert.equal(e.tipo, "eco");
-  assert.equal(e.numero, "50255551234");
 });
 
-test("meta_business_agent, broadcast o workflow → [] y una línea en el log sin texto ni número", (t) => {
-  const avisos: string[] = [];
-  t.mock.method(console, "warn", (...args: unknown[]) => {
-    avisos.push(args.map(String).join(" "));
-  });
-  for (const mensaje of [
-    { source: "meta_business_agent", sentVia: null },
-    { source: "cloud_api", sentVia: "broadcast" },
-    { source: "cloud_api", sentVia: "workflow" },
-  ]) {
-    assert.deepEqual(leerEventos(enviado(mensaje), CUENTA), []);
+test("broadcast, workflow u otro envío automático → [] y una línea en el log sin texto ni número", (t) => {
+  const avisos = capturarAvisos(t);
+  for (const sentVia of ["broadcast", "sequence", "workflow", "bulk-api"]) {
+    assert.deepEqual(leerEventos(enviado({ sentVia }), CUENTA), []);
   }
-  assert.equal(avisos.length, 3);
+  assert.equal(avisos.length, 4);
   for (const a of avisos) {
-    assert.match(a, /^\[bot\] envío ajeno al bot en el número: source=\S+ sentVia=\S+$/);
-    assert.doesNotMatch(a, /5555|ya le escribo/);
+    assert.match(a, /^\[bot\] envío ajeno al bot en el número: sentVia=\S+$/);
   }
 });

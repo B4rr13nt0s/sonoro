@@ -38,6 +38,8 @@ Zernio ya es proveedor ante Meta. Conecta un número que sigue en la app WhatsAp
 
 ## Cómo funciona Zernio (lo que el diseño usa)
 
+> **Corrección (21 de diciembre de 2026):** los campos de `message.received` y `message.sent` de abajo y de § Lectura de eventos son del formato v1. El webhook es v2 y manda otro (`type`, `data.object`, `data.conversation`; esquemas en `zernio.com/openapi-v2.json`), sin `source`. Vale lo que dicen `lib/whatsappBot/webhook.ts` y CLAUDE.md.
+
 Leído en docs.zernio.com el 21 de diciembre de 2026. Las fuentes van al final.
 
 - **API:** `Authorization: Bearer sk_…`; base v2 `https://api.zernio.com/v2`. **v1 deja de tener soporte el 7 de marzo de 2027**, así que todo se hace en v2.

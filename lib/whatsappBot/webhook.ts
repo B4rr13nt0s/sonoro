@@ -114,42 +114,42 @@ function texto(x: unknown): string | null {
   return typeof x === "string" ? x : null;
 }
 
-/** `sentAt` (ISO 8601) → milisegundos; si no se puede leer, la hora actual. */
-function aMs(x: unknown): number {
-  const n = typeof x === "string" ? Date.parse(x) : NaN;
-  return Number.isFinite(n) && n > 0 ? n : Date.now();
+/** La primera fecha ISO 8601 legible, en milisegundos; si ninguna lo es, la hora actual. */
+function aMs(...fechas: unknown[]): number {
+  for (const x of fechas) {
+    const n = typeof x === "string" ? Date.parse(x) : NaN;
+    if (Number.isFinite(n) && n > 0) return n;
+  }
+  return Date.now();
 }
 
-/** Teléfono (E.164 o dígitos) y BSUID → Cliente; sin ninguno de los dos, null. */
-function leerCliente(telefono: unknown, usuario: unknown): Cliente | null {
-  const numero = soloDigitos(texto(telefono) ?? "");
-  const id = texto(usuario);
-  const bsuid = id !== null && esBsuid(id) ? id : null;
-  if (numero === "") return bsuid === null ? null : { numero: bsuid };
-  return bsuid === null ? { numero } : { numero, bsuid };
+/**
+ * Teléfono y BSUID del cliente entre los identificadores que trae el evento,
+ * por orden de preferencia: la clave del chat es el teléfono y, si no hay, el
+ * BSUID. Sin ninguno de los dos, null.
+ */
+function leerCliente(...ids: unknown[]): Cliente | null {
+  const textos = ids.map(texto).filter((id) => id !== null);
+  const bsuid = textos.find(esBsuid);
+  const telefono = textos.find((id) => /^\+?\d{8,15}$/.test(id));
+  if (telefono === undefined) return bsuid === undefined ? null : { numero: bsuid };
+  const numero = soloDigitos(telefono);
+  return bsuid === undefined ? { numero } : { numero, bsuid };
 }
 
-/** Un identificador que puede ser BSUID o teléfono (`sender.id`, `participantId`). */
-function leerIdentificador(x: unknown): string | null {
-  const id = texto(x);
-  if (id === null) return null;
-  if (esBsuid(id)) return id;
-  const numero = soloDigitos(id);
-  return numero === "" ? null : numero;
+/** `metadata` va en `data`; el del mensaje solo aparece si se pide. Se mira en los dos. */
+function marca(data: Obj, m: Obj, campo: string): unknown {
+  const fuera = esObjeto(data.metadata) ? data.metadata[campo] : undefined;
+  if (fuera !== undefined) return fuera;
+  return esObjeto(m.metadata) ? m.metadata[campo] : undefined;
 }
 
-/** `metadata` puede venir en el mensaje o al lado; se mira en los dos. */
-function marca(payload: Obj, m: Obj, campo: string): unknown {
-  const dentro = esObjeto(m.metadata) ? m.metadata[campo] : undefined;
-  if (dentro !== undefined) return dentro;
-  return esObjeto(payload.metadata) ? payload.metadata[campo] : undefined;
-}
-
-function leerRecibido(m: Obj): Leido | null {
-  const sender = esObjeto(m.sender) ? m.sender : {};
-  const bsuid = texto(sender.businessScopedUserId) ?? texto(sender.id);
-  const cliente = leerCliente(sender.phoneNumber, bsuid);
-  if (cliente === null) return null;
+function leerRecibido(m: Obj, participante: unknown): Leido | null {
+  const cliente = leerCliente(m.senderPhoneNumber, participante, m.senderId);
+  if (cliente === null) {
+    console.warn("[bot] message.received de Zernio ilegible: sin cliente");
+    return null;
+  }
 
   const adjuntos = Array.isArray(m.attachments) ? m.attachments : [];
   if (adjuntos.length > 0) {
@@ -158,40 +158,43 @@ function leerRecibido(m: Obj): Leido | null {
     const clase = tipo !== null && Object.hasOwn(CLASES, tipo) ? CLASES[tipo] : "otro";
     return { tipo: "no_texto", ...cliente, clase };
   }
-  const cuerpo = texto(m.text);
+  const cuerpo = texto(m.message);
   if (cuerpo !== null && cuerpo !== "") return { tipo: "texto", ...cliente, texto: cuerpo };
+  // Con retención cero el webhook es la única copia del texto: si tampoco
+  // viene aquí, el bot no puede contestar y hay que saberlo.
+  if (m.contentNotRetained === true) {
+    console.warn("[bot] message.received de Zernio sin texto: contentNotRetained");
+  }
   return { tipo: "no_texto", ...cliente, clase: "otro" };
 }
 
 /**
  * `message.sent`: lo que salió del número. `sentVia: "api"` es una respuesta
  * del bot y se descarta (la huella de wa:enviando queda como segunda línea).
- * Escrito desde la app (`whatsapp_business_app`) o desde el panel de Zernio
- * (`sentVia: "human"`) es un eco: le pasa el chat a Byron. Lo demás se descarta
- * con una línea en el log: algo que no es el bot está contestando en el número.
+ * `null` es lo que no salió por Zernio —en este número, lo escrito desde la app
+ * de WhatsApp Business— y `human`, lo escrito en el panel de Zernio: los dos
+ * son un eco y le pasan el chat a Byron. v2 no trae el `source` de v1, así que
+ * una respuesta automática de la app o la IA de Meta también cuenta como eco:
+ * el bot se calla, que es el lado seguro. Lo demás (difusiones, flujos) se
+ * descarta con una línea en el log.
  */
-function leerEnviado(payload: Obj, m: Obj): Leido | null {
-  const source = texto(m.source);
+function leerEnviado(data: Obj, m: Obj, participante: unknown): Leido | null {
   const sentVia = texto(m.sentVia);
   if (sentVia === "api") return null;
-  if (source !== "whatsapp_business_app" && sentVia !== "human") {
-    console.warn(
-      `[bot] envío ajeno al bot en el número: source=${source ?? "null"} sentVia=${sentVia ?? "null"}`,
-    );
+  if (sentVia !== null && sentVia !== "human") {
+    console.warn(`[bot] envío ajeno al bot en el número: sentVia=${sentVia}`);
     return null;
   }
 
-  const conversacion = esObjeto(payload.conversation) ? payload.conversation : {};
-  const numero = leerIdentificador(conversacion.participantId);
-  if (numero === null) return null;
-  // Por si la conversación trae también el BSUID del cliente (campo sin
-  // confirmar en la documentación de Zernio).
-  const otro = texto(conversacion.businessScopedUserId);
-  const bsuid = otro !== null && esBsuid(otro) && otro !== numero ? otro : null;
-  const cliente: Cliente = bsuid !== null && !esBsuid(numero) ? { numero, bsuid } : { numero };
+  // Nunca senderId: en un envío es el número de Sonoro.
+  const cliente = leerCliente(participante);
+  if (cliente === null) {
+    console.warn("[bot] message.sent de Zernio ilegible: sin cliente");
+    return null;
+  }
 
-  const cuerpo = texto(m.text);
-  const sinTexto = cuerpo === null || cuerpo === "" || marca(payload, m, "unsupported") != null;
+  const cuerpo = texto(m.message);
+  const sinTexto = cuerpo === null || cuerpo === "" || marca(data, m, "unsupported") != null;
   return { tipo: "eco", ...cliente, texto: sinTexto ? null : cuerpo };
 }
 
@@ -199,31 +202,54 @@ function leerEnviado(payload: Obj, m: Obj): Leido | null {
  * Un POST de Zernio trae UN evento: la lista tiene cero o un elemento (así
  * procesarEnOrden no cambia). Solo entran `message.received` y `message.sent`
  * de WhatsApp y de la cuenta `accountId`.
+ *
+ * El formato es el v2 (`payloadVersion: 2`), el de los webhooks creados con
+ * `POST /v2/webhooks`: esquemas `MessageReceivedWebhook` y `MessageSentWebhook`
+ * de zernio.com/openapi-v2.json. Las páginas docs.zernio.com/webhooks/inbox/*
+ * describen el v1 (`event`, `message`, `account`), que es otro. Un evento de
+ * más de 10,000 caracteres llega con `dataTruncated`: solo ids, sin texto ni
+ * `platform`.
  */
 export function leerEventos(payload: unknown, accountId: string): EventoWhatsApp[] {
   try {
     if (!esObjeto(payload)) return [];
-    const evento = texto(payload.event);
+    const evento = texto(payload.type);
+    if (evento === null) {
+      console.warn("[bot] evento de Zernio sin el formato v2 (falta type)");
+      return [];
+    }
     if (evento !== "message.received" && evento !== "message.sent") return [];
-    const m = payload.message;
-    if (!esObjeto(m) || m.platform !== "whatsapp") return [];
-    const cuenta = esObjeto(payload.account) ? texto(payload.account.accountId) : null;
-    if (cuenta === null || cuenta === "" || cuenta !== accountId) return [];
-    // La conversación la controla otra app.
-    if (marca(payload, m, "standby") === true) return [];
+    // La muestra de POST /v2/webhooks/{id}/tests: datos inventados.
+    if (payload.test === true) return [];
 
-    const id = texto(m.platformMessageId) || texto(payload.id);
+    const data = payload.data;
+    const m = esObjeto(data) ? data.object : null;
+    if (!esObjeto(data) || !esObjeto(m)) {
+      console.warn(`[bot] ${evento} de Zernio ilegible: sin data.object`);
+      return [];
+    }
+    if (accountId === "" || m.accountId !== accountId) return [];
+    if (m.platform !== "whatsapp" && payload.dataTruncated !== true) return [];
+    // La conversación la controla otra app.
+    if (marca(data, m, "standby") === true) return [];
+
+    const id = texto(m.id) || texto(payload.id);
     if (!id) return [];
 
-    const leido = evento === "message.received" ? leerRecibido(m) : leerEnviado(payload, m);
+    const conversacion = esObjeto(data.conversation) ? data.conversation : {};
+    const participante = conversacion.participantId;
+    const leido =
+      evento === "message.received"
+        ? leerRecibido(m, participante)
+        : leerEnviado(data, m, participante);
     if (leido === null) return [];
-    const conversacion = texto(m.conversationId);
+    const idConversacion = texto(m.conversationId) || texto(conversacion.id);
     return [
       {
         ...leido,
         id,
-        ...(conversacion ? { conversacion } : {}),
-        ts: aMs(m.sentAt),
+        ...(idConversacion ? { conversacion: idConversacion } : {}),
+        ts: aMs(m.sentAt, m.createdAt, payload.createdAt),
       } as EventoWhatsApp,
     ];
   } catch {
