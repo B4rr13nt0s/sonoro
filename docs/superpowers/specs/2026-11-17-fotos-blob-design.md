@@ -1,5 +1,7 @@
 # Fotos de producto en Vercel Blob — diseño
 
+> **Reemplazado el 21 de diciembre de 2026:** las fotos ya no viven en Blob. Ver CLAUDE.md § Pipeline de fotos por SKU.
+
 Fecha: 17 de noviembre de 2026. Estado: **borrador para aprobar**. Contexto: el PR 17 (fotos a WebP) bajó `public/productos/` de 82.1 a 26.7 MB; esto saca esos 26.7 MB del deployment.
 
 ## Intención

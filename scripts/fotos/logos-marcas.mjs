@@ -2,12 +2,14 @@
 // o blanco que traen los originales (el de JBL es de 3840×2160 con el logo en
 // un rincón) y los reduce. Los originales viven en assets/logos_marcas/ —
 // fuera de public/, no se sirven nunca— con el nombre que les dio cada marca;
-// el destino se nombra por slug: public/logos/marcas/<slug>.webp.
+// el destino se nombra por slug: public/logos/marcas/<slug>-<ancho>.webp.
 //
 // Imprime las medidas finales: van a lib/catalog/marcas.ts (LOGOS), porque
 // next/image las necesita para reservar el espacio sin mover la página.
 import sharp from "sharp";
 import fs from "node:fs";
+
+import { escribirVariantes } from "./variantes.ts";
 
 const ORIGEN = "assets/logos_marcas";
 const DESTINO = "public/logos/marcas";
@@ -33,6 +35,16 @@ for (const [slug, archivo] of Object.entries(ARCHIVOS)) {
     .trim({ threshold: 10 })
     .resize({ width: ANCHO_MAX, withoutEnlargement: true })
     .toBuffer();
-  const info = await sharp(recortado).webp({ quality: 88 }).toFile(`${DESTINO}/${slug}.webp`);
-  console.log(`${slug}: ${info.width}x${info.height} (${Math.round(info.size / 1024)} KB)`);
+  const { width, height } = await sharp(recortado).metadata();
+  const bytes = await escribirVariantes(recortado, (ancho) => `${DESTINO}/${slug}-${ancho}.webp`, {
+    ampliar: true,
+  });
+  console.log(`${slug}: ${width}x${height} (${Math.round(bytes / 1024)} KB en total)`);
 }
+
+// El logotipo del pie se dibuja a 124 px de ancho: la copia de 372 alcanza
+// para una pantalla de densidad 3, y el PNG del que sale pesa 90 KB.
+await sharp("public/logos/sonoro_v3/sonoro-lockup-negro.png")
+  .resize({ width: 372 })
+  .webp({ lossless: true })
+  .toFile("public/logos/sonoro_v3/sonoro-lockup-negro-372.webp");

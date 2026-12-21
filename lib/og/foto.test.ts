@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import sharp from "sharp";
 
 import { aJpeg, fotoParaOg } from "./foto.ts";
 
-const URL_FOTO = "https://ejemplo.invalid/foto.webp";
+const URL_FOTO = "/fotos/productos/X_frontal.abc-1200.webp";
 
 type Fondo = { r: number; g: number; b: number; alpha: number };
 const GRIS: Fondo = { r: 120, g: 120, b: 120, alpha: 1 };
@@ -14,9 +15,9 @@ function lienzo(width: number, height: number, background: Fondo = GRIS) {
   return sharp({ create: { width, height, channels: 4, background } });
 }
 
-/** Un `fetch` falso que siempre responde con estos bytes y este estado. */
-function responde(cuerpo: Buffer, status = 200): typeof fetch {
-  return async () => new Response(new Uint8Array(cuerpo), { status });
+/** Un lector falso que siempre da estos bytes. */
+function responde(cuerpo: Buffer) {
+  return async () => cuerpo;
 }
 
 function bytesDe(uri: string): Buffer {
@@ -70,23 +71,26 @@ test("la transparencia queda blanca", async () => {
   assert.ok(data[0] >= 250 && data[1] >= 250 && data[2] >= 250, `píxel ${[...data.slice(0, 3)]}`);
 });
 
-test("un 404, un error de red y bytes que no son imagen dan null y avisan", async () => {
-  const casos: [string, typeof fetch][] = [
-    ["404", responde(Buffer.from("no está"), 404)],
-    [
-      "red",
-      async () => {
-        throw new TypeError("fetch failed");
-      },
-    ],
+test("un archivo que no existe y bytes que no son imagen dan null y avisan", async () => {
+  const casos: [string, ((url: string) => Promise<Buffer>) | undefined][] = [
+    ["no existe", undefined], // el lector de verdad, contra public/
     ["no es imagen", responde(Buffer.from("<html>hola</html>"))],
   ];
-  for (const [caso, pedir] of casos) {
-    const { resultado, avisos } = await conAvisos(() => fotoParaOg(URL_FOTO, pedir));
+  for (const [caso, leer] of casos) {
+    const { resultado, avisos } = await conAvisos(() => fotoParaOg(URL_FOTO, leer));
     assert.equal(resultado, null, caso);
     assert.equal(avisos.length, 1, caso);
     assert.ok(avisos[0].includes(URL_FOTO), caso);
   }
+});
+
+test("lee del disco la foto de un producto del catálogo, con espacios en el sku", async () => {
+  const catalogo = JSON.parse(readFileSync("data/catalog.json", "utf8")) as {
+    imagenes: { url: string }[];
+  }[];
+  const url = catalogo.flatMap((p) => p.imagenes).find((i) => i.url.includes("%20"))?.url;
+  assert.ok(url);
+  assert.ok((await fotoParaOg(url))?.startsWith("data:image/jpeg;base64,"));
 });
 
 test("aJpeg entrega un JPG de 1200 × 630 que pesa poco", async () => {

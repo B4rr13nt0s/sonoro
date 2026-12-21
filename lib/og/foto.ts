@@ -5,24 +5,38 @@
 // forma fiable, así que viajan como data URI JPG; y la tarjeta ya armada sale
 // de ImageResponse en PNG, que con una foto adentro pesa demasiado para la
 // vista grande de un enlace.
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import sharp from "sharp";
 
 // El lado del hueco de la foto en la tarjeta (opengraph-image.tsx).
 export const LADO_FOTO_OG = 550;
 const CALIDAD = 85;
-const ESPERA_MS = 10_000;
 const BLANCO = "#ffffff";
 
 /**
- * La foto de `url` lista para un <img> de ImageResponse, o `null` si no se pudo
- * leer: una foto caída no tumba el build, la ficha sale con la tarjeta sin foto.
+ * El archivo de public/ que sirve `url`. Del disco y no de la red: cada build
+ * bajaba 334 fotos de Blob, y así se agotó su cuota mensual (diciembre de 2026).
+ * Solo corre al compilar —la ruta es estática—, así que public/ siempre está;
+ * `turbopackIgnore` evita que el empaquetador meta la carpeta en la función.
  */
-export async function fotoParaOg(url: string, pedir: typeof fetch = fetch): Promise<string | null> {
-  try {
-    const respuesta = await pedir(url, { signal: AbortSignal.timeout(ESPERA_MS) });
-    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+function leerDePublic(url: string): Promise<Buffer> {
+  return readFile(
+    path.join(/*turbopackIgnore: true*/ process.cwd(), "public", decodeURIComponent(url)),
+  );
+}
 
-    const jpg = await sharp(Buffer.from(await respuesta.arrayBuffer()))
+/**
+ * La foto de `url` lista para un <img> de ImageResponse, o `null` si no se pudo
+ * leer: una foto que falta no tumba el build, la ficha sale con la tarjeta sin foto.
+ */
+export async function fotoParaOg(
+  url: string,
+  leer: (url: string) => Promise<Buffer> = leerDePublic,
+): Promise<string | null> {
+  try {
+    const jpg = await sharp(await leer(url))
       .resize(LADO_FOTO_OG, LADO_FOTO_OG, { fit: "inside", withoutEnlargement: true })
       .flatten({ background: BLANCO })
       .jpeg({ quality: CALIDAD })

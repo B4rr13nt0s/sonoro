@@ -104,22 +104,17 @@ export function FotosCategoria({
         <div key={foto.src} className={`${ancho} ${i > 0 ? "hidden lg:block" : ""}`}>
           <div className="relative aspect-[3/2] w-full">
             {/* `sizes` describe el ancho REAL en cada pantalla, y de ahí sale
-                cuál de las copias de /_next/image pide el navegador. Las
+                cuál de las copias (lib/catalog/fotos.ts) pide el navegador. Las
                 fotos de la segunda en adelante están ocultas debajo de lg
                 (`hidden lg:block`), pero el navegador las descarga igual, así
                 que ahí su ancho declarado es 1px: en móvil baja una miniatura
-                y recién en escritorio, donde se ven, pide la copia buena.
-
-                `quality` baja de 75 a 50: son fotos de producto sobre fondo
-                transparente, sin degradados finos, y a este tamaño no se
-                nota. */}
+                y recién en escritorio, donde se ven, pide la copia buena. */}
             {cerca ? (
               <Image
                 src={foto.src}
                 alt={foto.alt}
                 fill
                 sizes={i > 0 ? "(min-width: 1024px) 22vw, 1px" : "(min-width: 1024px) 22vw, 90vw"}
-                quality={50}
                 className="object-contain p-6"
               />
             ) : null}

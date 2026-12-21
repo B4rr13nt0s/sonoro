@@ -13,25 +13,12 @@ import { LOGO_LOCKUP_BLANCO_DATA_URI } from "@/lib/og/assets.ts";
 import { aJpeg, fotoParaOg, LADO_FOTO_OG } from "@/lib/og/foto.ts";
 import { OG_FONTS } from "@/lib/og/fonts.ts";
 
-// Una semana de caché en la red de Vercel, revalidando por detrás.
-//
-// Sin esto la imagen se rearmaba en CADA petición —`max-age=0,
-// must-revalidate`, `X-Vercel-Cache: MISS`, 2 s y 45 KB por vez— y quien
-// las pide no son personas: son WhatsApp, Facebook y Google revisando
-// enlaces compartidos, el canal principal del negocio (CLAUDE.md § Modelo
-// de conversión). Cada revisión levantaba una función.
-//
-// Se pregeneran las 328 con generateStaticParams, que en Vercel es lo único
-// que de verdad las saca de la función: probado en producción, ni la
-// cabecera Cache-Control de next.config ni `revalidate` a secas las hacían
-// cachear —tres peticiones seguidas daban las tres X-Vercel-Cache: MISS—
-// porque la ruta lee el catálogo del disco en cada petición y queda
-// dinámica. Pregeneradas salen de la red como cualquier archivo estático.
-//
-// Si cambia un precio, la tarjeta compartida puede mostrar el viejo hasta
-// una semana. Es aceptable: el precio de verdad está en la ficha, a un
-// clic. Si algún día no lo fuera, se baja este número.
-export const revalidate = 604800;
+// Se pregeneran todas en el build (generateStaticParams) y no se rearman hasta
+// la publicación siguiente: el catálogo solo cambia publicando, así que una
+// revalidación por tiempo daría la misma imagen. Y además saldría SIN FOTO: la
+// foto se lee de public/ (lib/og/foto.ts), que existe al compilar pero no
+// dentro de una función de Vercel. No volver a poner un número acá.
+export const revalidate = false;
 
 // Solo los slugs de generateStaticParams. La configuración de segmento es
 // POR ARCHIVO: el `dynamicParams = false` de la ficha (page.tsx) no cubre esta

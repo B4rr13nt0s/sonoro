@@ -1,9 +1,9 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import type { NextConfig } from "next";
 
-import { hostsDeManifiesto, type ManifiestoFotos } from "./lib/catalog/fotos-blob.ts";
+import { ANCHOS_FOTO, CARPETA_FOTOS } from "./lib/catalog/fotos.ts";
 
 // docs/PLAN.md § Fase 0 nombra exactamente estos dominios: sonoro.gt
 // canónico (apex, sin www), sonoro.com.gt y sonoro.com defensivos. No son
@@ -68,28 +68,6 @@ const CABECERAS_SEGURIDAD = [
   },
 ];
 
-// Las fotos de producto viven en Vercel Blob (data/fotos-blob.json, que escribe
-// `npm run fotos:subir`) y next/image solo optimiza hosts declarados. El host
-// de la tienda sale del propio manifiesto: no se escribe a mano. Sin manifiesto
-// (repo fresco) no hay patrones y las fotos son el placeholder. Un manifiesto
-// con JSON roto sí tira el build: mejor eso que fotos sin optimizar.
-function patronesDeFotos() {
-  const ruta = path.join(process.cwd(), "data", "fotos-blob.json");
-  const manifiesto: ManifiestoFotos = existsSync(ruta)
-    ? JSON.parse(readFileSync(ruta, "utf-8"))
-    : {};
-  return hostsDeManifiesto(manifiesto).map((hostname) => ({
-    protocol: "https" as const,
-    hostname,
-    pathname: "/productos/**",
-    // Sin `search`, el optimizador acepta cualquier query string: cada
-    // `?x=1`, `?x=2`… es una fuente distinta que optimizar y cachear, y la
-    // cuota de transformaciones de imágenes se gasta sola. Las URLs de Blob no
-    // llevan query.
-    search: "",
-  }));
-}
-
 // Las imágenes OG de producto se pregeneran en el build
 // (app/producto/[slug]/opengraph-image.tsx), así que son archivos estáticos y
 // esta cabecera sí les aplica: la red de Vercel las sirve cacheadas en vez de
@@ -124,16 +102,16 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/*": ["data/*.json"],
   },
-  // Next 16 exige declarar las calidades permitidas del optimizador de
-  // imágenes: cualquier `quality` que no esté en esta lista responde 400
-  // («unrestricted access could allow malicious actors to optimize more
-  // qualities than you intended», docs de next/image § qualities). El
-  // default es [75] a secas, así que las fotos de categorías de la portada
-  // —que piden 50— salían rotas EN PRODUCCIÓN aunque en local funcionaran:
-  // `next start` no aplica la lista, el optimizador de Vercel sí.
+  // Las imágenes NO pasan por el optimizador de Vercel: el cargador apunta a
+  // las copias ya reducidas de public/ (lib/catalog/fotos.ts explica por qué).
+  // Los anchos son exactamente los que existen; con los de fábrica, el
+  // navegador podía pedir hasta 15 tamaños por foto y cada uno contaba contra
+  // la cuota mensual.
   images: {
-    qualities: [50, 75],
-    remotePatterns: patronesDeFotos(),
+    loader: "custom",
+    loaderFile: "./lib/media/cargador-fotos.ts",
+    imageSizes: [ANCHOS_FOTO[0]],
+    deviceSizes: ANCHOS_FOTO.slice(1),
   },
 
   // Los .glb de public/models/ y el decoder de Draco de public/draco/ son
@@ -167,6 +145,21 @@ const nextConfig: NextConfig = {
         source: "/draco/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      // El nombre lleva el hash del original: una foto reemplazada es otra URL.
+      {
+        source: `/${CARPETA_FOTOS}/:path*`,
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      // Estas se regeneran con el mismo nombre, como las del carrusel.
+      ...["/fotos_pagina_de_inicio/:path*", "/logos/:path*"].map((source) => ({
+        source,
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+          },
+        ],
+      })),
       { source: "/:path*", headers: CABECERAS_SEGURIDAD },
       { source: "/producto/:slug/opengraph-image", headers: [CACHE_OG] },
     ];

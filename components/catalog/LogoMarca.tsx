@@ -21,7 +21,7 @@ export function LogoMarca({
   className?: string;
   /**
    * El ancho al que se dibuja, el mismo del `max-w` de `className`: de ahí
-   * elige el navegador qué copia de /_next/image pide. Con uno fijo, el logo
+   * elige el navegador qué copia pide. Con uno fijo, el logo
    * de /marcas (hasta 220 px) salía de una copia pensada para 150.
    */
   sizes?: string;
