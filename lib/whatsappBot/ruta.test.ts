@@ -371,3 +371,112 @@ test("POST: antes del plazo se procesa el evento", async () => {
     ["a"],
   );
 });
+
+// --- Punta a punta ---
+
+test("un mensaje firmado de Zernio llega al envío con su conversación", async () => {
+  // La hora real: el almacén recorta el historial contra Date.now() (30 días).
+  const T = Math.floor(Date.now() / 1000) * 1000;
+  const iso = new Date(T).toISOString();
+  const NUMERO = "50255551234";
+  const programado: (() => Promise<void>)[] = [];
+  const destinos: { numero: string; conversacion?: string; texto: string }[] = [];
+  const datos = crearDatosMemoria();
+  const candados = new Map();
+  const almacenPrueba = () => crearAlmacenMemoria(candados, datos, () => T);
+  const deps = {
+    entorno: ENTORNO,
+    inicio: T,
+    reloj: () => T,
+    programar: (trabajo: () => Promise<void>) => {
+      programado.push(trabajo);
+    },
+    crearDeps: (entorno: EntornoBot): Dependencias => ({
+      almacen: almacenPrueba(),
+      entorno,
+      enviar: async (destino, texto) => {
+        destinos.push({ ...destino, texto });
+        return "wamid.bot1";
+      },
+      turno: async () => ({
+        tipo: "texto",
+        texto: "Con gusto le ayudo.",
+        precios: { productos: [], otros: [] },
+      }),
+      esperar: async () => {},
+      ahora: () => new Date(T),
+    }),
+  };
+  const correr = async () => {
+    while (programado.length) await programado.shift()!();
+  };
+  const post = async (cuerpo: string, id: string) => {
+    const r = await manejarPost(bytes(cuerpo), firmar(cuerpo, SECRETO, T / 1000, id), deps);
+    assert.equal(r.status, 200);
+    await correr();
+  };
+
+  // 1. El cliente escribe: el bot responde por la conversación de Zernio.
+  await post(
+    JSON.stringify({
+      id: "evt_1",
+      event: "message.received",
+      timestamp: iso,
+      message: {
+        platform: "whatsapp",
+        conversationId: "conv1",
+        platformMessageId: "wamid.cliente1",
+        sentAt: iso,
+        text: "Hola, busco bocinas",
+        attachments: [],
+        sender: { id: NUMERO, phoneNumber: "+" + NUMERO },
+      },
+      account: { accountId: "acc1" },
+    }),
+    "msg_1",
+  );
+  assert.deepEqual(destinos, [
+    { numero: NUMERO, conversacion: "conv1", texto: "Con gusto le ayudo." },
+  ]);
+  assert.equal((await almacenPrueba().leerChat(NUMERO))?.dueno, "bot");
+
+  // 2. El eco de ese envío (sentVia "api") se descarta: el chat sigue con el bot.
+  const eco = (mensaje: Record<string, unknown>, evt: string) =>
+    JSON.stringify({
+      id: evt,
+      event: "message.sent",
+      timestamp: iso,
+      message: {
+        platform: "whatsapp",
+        conversationId: "conv1",
+        platformMessageId: "wamid.bot1",
+        sentAt: iso,
+        direction: "outgoing",
+        text: "Con gusto le ayudo.",
+        attachments: [],
+        source: "cloud_api",
+        sentVia: "api",
+        ...mensaje,
+      },
+      conversation: { participantId: "+" + NUMERO },
+      account: { accountId: "acc1" },
+    });
+  await post(eco({}, "evt_2"), "msg_2");
+  assert.equal((await almacenPrueba().leerChat(NUMERO))?.dueno, "bot");
+
+  // 3. Byron escribe desde la app: el eco cae en el mismo chat y lo toma.
+  await post(
+    eco(
+      {
+        platformMessageId: "wamid.byron1",
+        text: "Yo le atiendo",
+        source: "whatsapp_business_app",
+        sentVia: null,
+      },
+      "evt_3",
+    ),
+    "msg_3",
+  );
+  assert.equal((await almacenPrueba().leerChat(NUMERO))?.dueno, "byron");
+  assert.equal(destinos.length, 1);
+});
