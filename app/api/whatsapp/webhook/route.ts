@@ -63,7 +63,12 @@ export async function POST(req: Request) {
   const inicio = Date.now();
   // Una sola lectura del cuerpo: la firma se verifica sobre estos bytes, tal cual.
   const cuerpo = new Uint8Array(await req.arrayBuffer());
-  return manejarPost(cuerpo, req.headers.get("x-hub-signature-256"), {
+  const cabeceras = {
+    id: req.headers.get("webhook-id"),
+    timestamp: req.headers.get("webhook-timestamp"),
+    firma: req.headers.get("webhook-signature"),
+  };
+  return manejarPost(cuerpo, cabeceras, {
     entorno: leerEntornoBot(process.env),
     inicio,
     programar: after,

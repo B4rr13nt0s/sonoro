@@ -17,7 +17,12 @@ import type { ClienteClaude } from "./agente.ts";
 import type { EntornoBot } from "./config.ts";
 import { numeroOculto } from "./meta.ts";
 import { procesarEvento, type Dependencias } from "./procesar.ts";
-import { leerEventos, verificarFirma, type EventoWhatsApp } from "./webhook.ts";
+import {
+  leerEventos,
+  verificarFirma,
+  type CabecerasFirma,
+  type EventoWhatsApp,
+} from "./webhook.ts";
 
 /**
  * Segundos que Vercel deja correr la función, `after()` incluido. Es el máximo
@@ -124,17 +129,17 @@ async function procesarEnOrden(
 
 /**
  * `cuerpo` son los bytes crudos de la petición: la firma se calcula sobre
- * ellos, no sobre un texto decodificado. `firma` es la cabecera
- * X-Hub-Signature-256. Nunca lanza.
+ * ellos, no sobre un texto decodificado. `cabeceras` son las de Standard
+ * Webhooks que manda Zernio (webhook.ts). Nunca lanza.
  */
 export async function manejarPost(
   cuerpo: Uint8Array,
-  firma: string | null,
+  cabeceras: CabecerasFirma,
   d: DependenciasRuta,
 ): Promise<Response> {
   const { entorno } = d;
   if (!entorno || !entorno.habilitado) return VACIA();
-  if (!verificarFirma(cuerpo, firma, entorno.webhookSecret)) {
+  if (!verificarFirma(cuerpo, cabeceras, entorno.webhookSecret, (d.reloj ?? Date.now)())) {
     return new Response(null, { status: 401 });
   }
 
@@ -142,11 +147,11 @@ export async function manejarPost(
   try {
     payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(cuerpo));
   } catch {
-    // Firmado por Meta pero ilegible: reintentarlo no lo arregla.
+    // Firmado por Zernio pero ilegible: reintentarlo no lo arregla.
     console.error("[bot] webhook con firma válida y JSON ilegible");
     return VACIA();
   }
-  const eventos = leerEventos(payload);
+  const eventos = leerEventos(payload, entorno.accountId);
   if (eventos.length > 0) {
     const procesar = d.procesar ?? procesarEvento;
     d.programar(() => procesarEnOrden(eventos, entorno, d, procesar));

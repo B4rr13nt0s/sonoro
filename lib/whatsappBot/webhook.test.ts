@@ -2,309 +2,417 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 
-import { leerEventos, verificarFirma } from "./webhook.ts";
+import { TOLERANCIA_FIRMA_S, leerEventos, verificarFirma, type CabecerasFirma } from "./webhook.ts";
 
-const SECRETO = "secreto-de-prueba";
+// --- Firma (Standard Webhooks, v1 simétrica) ---
 
-function firmar(cuerpo: string, secreto = SECRETO): string {
-  return "sha256=" + createHmac("sha256", secreto).update(cuerpo, "utf8").digest("hex");
+const SECRETO =
+  "whsec_" + Buffer.from("una-llave-de-prueba-de-32-bytes!", "utf8").toString("base64");
+const TS = 1_766_329_200; // segundos unix
+const AHORA = TS * 1000;
+
+/** `v1,` + base64(HMAC-SHA256(llave, `${id}.${ts}.${cuerpo}`)), con la llave decodificada de `whsec_`. */
+function firmar(id: string, ts: number | string, cuerpo: string, secreto = SECRETO): string {
+  const llave = Buffer.from(secreto.slice("whsec_".length), "base64");
+  return (
+    "v1," + createHmac("sha256", llave).update(`${id}.${ts}.${cuerpo}`, "utf8").digest("base64")
+  );
 }
 
-function conMensajes(messages: unknown[]) {
-  return {
-    object: "whatsapp_business_account",
-    entry: [
-      {
-        id: "WABA",
-        changes: [{ field: "messages", value: { messaging_product: "whatsapp", messages } }],
-      },
-    ],
-  };
+function cabeceras(cuerpo: string, extra: Partial<CabecerasFirma> = {}): CabecerasFirma {
+  return { id: "msg_1", timestamp: String(TS), firma: firmar("msg_1", TS, cuerpo), ...extra };
 }
 
 test("firma válida → true", () => {
   const cuerpo = '{"a":"ñ"}';
-  assert.equal(verificarFirma(cuerpo, firmar(cuerpo), SECRETO), true);
+  assert.equal(verificarFirma(cuerpo, cabeceras(cuerpo), SECRETO, AHORA), true);
+  // Los bytes crudos dan lo mismo que el texto.
+  assert.equal(
+    verificarFirma(new Uint8Array(Buffer.from(cuerpo, "utf8")), cabeceras(cuerpo), SECRETO, AHORA),
+    true,
+  );
 });
 
-test("cuerpo alterado, secreto distinto, firma ausente o malformada → false", () => {
-  const cuerpo = '{"a":1}';
-  const firma = firmar(cuerpo);
-  assert.equal(verificarFirma('{"a":2}', firma, SECRETO), false);
-  assert.equal(verificarFirma(cuerpo, firma, "otro"), false);
-  assert.equal(verificarFirma(cuerpo, null, SECRETO), false);
-  assert.equal(verificarFirma(cuerpo, firma.replace("sha256=", "sha1="), SECRETO), false);
-  assert.equal(verificarFirma(cuerpo, firma.slice(0, -2), SECRETO), false);
-  assert.equal(verificarFirma(cuerpo, "sha256=" + "zz".repeat(32), SECRETO), false);
-  assert.equal(verificarFirma(cuerpo, "", SECRETO), false);
-});
-
-test("un texto", () => {
-  const eventos = leerEventos(
-    conMensajes([
+test("vector del estándar → true", () => {
+  // El ejemplo de Standard Webhooks / Svix; el algoritmo se contrastó con
+  // github.com/standard-webhooks/standard-webhooks (spec/standard-webhooks.md).
+  assert.equal(
+    verificarFirma(
+      '{"test": 2432232314}',
       {
-        from: "50252955555",
-        id: "wamid.1",
-        timestamp: "1700000000",
-        type: "text",
-        text: { body: "Hola" },
+        id: "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        timestamp: "1614265330",
+        firma: "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=",
       },
-    ]),
-  );
-  assert.deepEqual(eventos, [
-    { tipo: "texto", id: "wamid.1", numero: "50252955555", texto: "Hola", ts: 1700000000000 },
-  ]);
-});
-
-test("respuesta de botón y de lista", () => {
-  const eventos = leerEventos(
-    conMensajes([
-      {
-        from: "+502 5295-5555",
-        id: "b",
-        timestamp: "1700000001",
-        type: "interactive",
-        interactive: { type: "button_reply", button_reply: { id: "x", title: "Sí" } },
-      },
-      {
-        from: "50252955555",
-        id: "l",
-        timestamp: "1700000002",
-        type: "interactive",
-        interactive: { type: "list_reply", list_reply: { id: "y", title: "Opción" } },
-      },
-    ]),
-  );
-  assert.deepEqual(
-    eventos.map((e) => [e.tipo, e.numero, e.tipo === "texto" ? e.texto : null]),
-    [
-      ["texto", "50252955555", "Sí"],
-      ["texto", "50252955555", "Opción"],
-    ],
-  );
-});
-
-test("audio, imagen y tipos raros → no_texto", () => {
-  const eventos = leerEventos(
-    conMensajes([
-      { from: "1", id: "a", timestamp: "1", type: "audio" },
-      { from: "1", id: "i", timestamp: "1", type: "image" },
-      { from: "1", id: "v", timestamp: "1", type: "video" },
-      { from: "1", id: "d", timestamp: "1", type: "document" },
-      { from: "1", id: "u", timestamp: "1", type: "location" },
-      { from: "1", id: "s", timestamp: "1", type: "sticker" },
-      { from: "1", id: "c", timestamp: "1", type: "contacts" },
-      { from: "1", id: "n", timestamp: "1", type: "unsupported" },
-    ]),
-  );
-  assert.deepEqual(
-    eventos.map((e) => (e.tipo === "no_texto" ? e.clase : e.tipo)),
-    ["audio", "imagen", "video", "documento", "ubicacion", "sticker", "otro", "otro"],
-  );
-});
-
-test("reacciones y mensajes de grupo se ignoran", () => {
-  const eventos = leerEventos(
-    conMensajes([
-      { from: "1", id: "r", timestamp: "1", type: "reaction", reaction: { emoji: "x" } },
-      { from: "1", id: "g", timestamp: "1", type: "text", text: { body: "hola" }, group_id: "G1" },
-    ]),
-  );
-  assert.deepEqual(eventos, []);
-});
-
-test("eco de la app: numero es el cliente (to)", () => {
-  const eventos = leerEventos({
-    entry: [
-      {
-        changes: [
-          {
-            field: "smb_message_echoes",
-            value: {
-              message_echoes: [
-                {
-                  from: "50255550000",
-                  to: "+502 5295 5555",
-                  id: "e1",
-                  timestamp: "1700000010",
-                  type: "text",
-                  text: { body: "Buenas" },
-                },
-                {
-                  from: "50255550000",
-                  to: "50252955555",
-                  id: "e2",
-                  timestamp: "1700000011",
-                  type: "image",
-                },
-              ],
-            },
-          },
-        ],
-      },
-    ],
-  });
-  assert.deepEqual(eventos, [
-    { tipo: "eco", id: "e1", numero: "50252955555", texto: "Buenas", ts: 1700000010000 },
-    { tipo: "eco", id: "e2", numero: "50252955555", texto: null, ts: 1700000011000 },
-  ]);
-});
-
-test("statuses se ignora", () => {
-  const eventos = leerEventos({
-    entry: [
-      { changes: [{ field: "messages", value: { statuses: [{ id: "x", status: "read" }] } }] },
-    ],
-  });
-  assert.deepEqual(eventos, []);
-});
-
-test("payload malformado → [] sin excepción", () => {
-  assert.deepEqual(leerEventos(null), []);
-  assert.deepEqual(leerEventos(undefined), []);
-  assert.deepEqual(leerEventos("x"), []);
-  assert.deepEqual(leerEventos({ entry: "x" }), []);
-  assert.deepEqual(
-    leerEventos({
-      entry: [null, 1, { changes: "x" }, { changes: [null, { field: "messages", value: 3 }] }],
-    }),
-    [],
-  );
-  assert.deepEqual(
-    leerEventos(
-      conMensajes([
-        null,
-        5,
-        { from: 1, id: "x", type: "text" },
-        { from: "1", id: 2, type: "text" },
-      ]),
+      "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+      1614265330 * 1000,
     ),
+    true,
+  );
+});
+
+test("varias firmas separadas por espacio: basta una → true", () => {
+  const cuerpo = '{"a":1}';
+  const buena = firmar("msg_1", TS, cuerpo);
+  const firma = `v1,malo ${buena}`;
+  assert.equal(verificarFirma(cuerpo, cabeceras(cuerpo, { firma }), SECRETO, AHORA), true);
+});
+
+test("firma que no cuadra, cabeceras que faltan, hora fuera de tolerancia o secreto inválido → false", () => {
+  const cuerpo = '{"a":1}';
+  const c = cabeceras(cuerpo);
+  const casos: [string, () => boolean][] = [
+    ["cuerpo alterado", () => verificarFirma('{"a":2}', c, SECRETO, AHORA)],
+    [
+      "secreto distinto",
+      () => verificarFirma(cuerpo, c, "whsec_" + Buffer.from("otra").toString("base64"), AHORA),
+    ],
+    ["id distinto", () => verificarFirma(cuerpo, { ...c, id: "msg_2" }, SECRETO, AHORA)],
+    ["sin id", () => verificarFirma(cuerpo, { ...c, id: null }, SECRETO, AHORA)],
+    ["sin timestamp", () => verificarFirma(cuerpo, { ...c, timestamp: null }, SECRETO, AHORA)],
+    ["sin firma", () => verificarFirma(cuerpo, { ...c, firma: null }, SECRETO, AHORA)],
+    [
+      "firma sin v1,",
+      () => verificarFirma(cuerpo, { ...c, firma: c.firma!.slice(3) }, SECRETO, AHORA),
+    ],
+    [
+      "firma con otra versión",
+      () => verificarFirma(cuerpo, { ...c, firma: "v2" + c.firma!.slice(2) }, SECRETO, AHORA),
+    ],
+    [
+      "301 s después",
+      () => verificarFirma(cuerpo, c, SECRETO, AHORA + (TOLERANCIA_FIRMA_S + 1) * 1000),
+    ],
+    [
+      "301 s antes",
+      () => verificarFirma(cuerpo, c, SECRETO, AHORA - (TOLERANCIA_FIRMA_S + 1) * 1000),
+    ],
+    [
+      "timestamp que no es número",
+      () =>
+        verificarFirma(
+          cuerpo,
+          { id: "msg_1", timestamp: "ayer", firma: firmar("msg_1", "ayer", cuerpo) },
+          SECRETO,
+          AHORA,
+        ),
+    ],
+    [
+      "timestamp vacío",
+      () =>
+        verificarFirma(
+          cuerpo,
+          { id: "msg_1", timestamp: "", firma: firmar("msg_1", "", cuerpo) },
+          SECRETO,
+          AHORA,
+        ),
+    ],
+    ["secreto vacío", () => verificarFirma(cuerpo, c, "", AHORA)],
+    ["secreto sin whsec_", () => verificarFirma(cuerpo, c, SECRETO.slice(6), AHORA)],
+    ["secreto no texto", () => verificarFirma(cuerpo, c, undefined as unknown as string, AHORA)],
+    ["firma vacía", () => verificarFirma(cuerpo, { ...c, firma: "" }, SECRETO, AHORA)],
+    ["firma v1, vacía", () => verificarFirma(cuerpo, { ...c, firma: "v1," }, SECRETO, AHORA)],
+  ];
+  for (const [nombre, caso] of casos) assert.equal(caso(), false, nombre);
+});
+
+test("dentro de la tolerancia (300 s exactos) → true", () => {
+  const cuerpo = '{"a":1}';
+  const c = cabeceras(cuerpo);
+  assert.equal(verificarFirma(cuerpo, c, SECRETO, AHORA + TOLERANCIA_FIRMA_S * 1000), true);
+  assert.equal(verificarFirma(cuerpo, c, SECRETO, AHORA - TOLERANCIA_FIRMA_S * 1000), true);
+});
+
+// --- Lectura de eventos ---
+
+const CUENTA = "acc1";
+const SENT_AT = "2026-12-21T15:00:00Z";
+const TS_MS = Date.parse(SENT_AT);
+
+type Obj = Record<string, unknown>;
+
+function recibido(mensaje: Obj = {}, extra: Obj = {}) {
+  return {
+    id: "evt_1",
+    event: "message.received",
+    timestamp: SENT_AT,
+    message: {
+      platform: "whatsapp",
+      conversationId: "conv1",
+      platformMessageId: "wamid.A",
+      sentAt: SENT_AT,
+      text: "hola",
+      attachments: [],
+      sender: { id: "50255551234", phoneNumber: "+50255551234" },
+      ...mensaje,
+    },
+    account: { accountId: CUENTA },
+    ...extra,
+  };
+}
+
+function enviado(mensaje: Obj = {}, extra: Obj = {}) {
+  return {
+    id: "evt_2",
+    event: "message.sent",
+    timestamp: SENT_AT,
+    message: {
+      platform: "whatsapp",
+      conversationId: "conv1",
+      platformMessageId: "wamid.B",
+      sentAt: SENT_AT,
+      direction: "outgoing",
+      text: "ya le escribo",
+      attachments: [],
+      source: "whatsapp_business_app",
+      sentVia: null,
+      ...mensaje,
+    },
+    conversation: { participantId: "50255551234" },
+    account: { accountId: CUENTA },
+    ...extra,
+  };
+}
+
+test("texto", () => {
+  assert.deepEqual(leerEventos(recibido(), CUENTA), [
+    {
+      tipo: "texto",
+      id: "wamid.A",
+      numero: "50255551234",
+      conversacion: "conv1",
+      texto: "hola",
+      ts: TS_MS,
+    },
+  ]);
+});
+
+test("sin platformMessageId → id del evento", () => {
+  const [e] = leerEventos(recibido({ platformMessageId: undefined }), CUENTA);
+  assert.equal(e.id, "evt_1");
+});
+
+test("sin ningún id → []", () => {
+  assert.deepEqual(
+    leerEventos(recibido({ platformMessageId: undefined }, { id: undefined }), CUENTA),
     [],
   );
 });
 
-test("texto sin body o interactive sin título → no_texto otro", () => {
-  const eventos = leerEventos(
-    conMensajes([
-      { from: "1", id: "t", timestamp: "5", type: "text", text: {} },
-      {
-        from: "1",
-        id: "n",
-        timestamp: "5",
-        type: "interactive",
-        interactive: { type: "nfm_reply" },
-      },
-      {
-        from: "1",
-        id: "b",
-        timestamp: "5",
-        type: "interactive",
-        interactive: { button_reply: {} },
-      },
-    ]),
-  );
-  assert.deepEqual(
-    eventos.map((e) => [e.id, e.tipo, e.tipo === "no_texto" ? e.clase : null]),
-    [
-      ["t", "no_texto", "otro"],
-      ["n", "no_texto", "otro"],
-      ["b", "no_texto", "otro"],
-    ],
-  );
-});
-
-test("verificarFirma con secreto vacío o no texto → false sin excepción", () => {
-  const cuerpo = "{}";
-  assert.equal(verificarFirma(cuerpo, firmar(cuerpo, ""), ""), false);
-  assert.equal(verificarFirma(cuerpo, firmar(cuerpo), undefined as unknown as string), false);
-});
-
-test("timestamp ausente o inválido → hora actual, no 0", () => {
+test("sentAt ilegible → ts = la hora actual", () => {
   const antes = Date.now();
-  const eventos = leerEventos(
-    conMensajes([
-      { from: "1", id: "a", type: "text", text: { body: "x" } },
-      { from: "1", id: "b", timestamp: "", type: "text", text: { body: "x" } },
-      { from: "1", id: "c", timestamp: "abc", type: "text", text: { body: "x" } },
-    ]),
-  );
-  assert.equal(eventos.length, 3);
-  for (const e of eventos) assert.ok(e.ts >= antes && e.ts <= Date.now());
+  const [e] = leerEventos(recibido({ sentAt: "no es fecha" }), CUENTA);
+  assert.ok(e.ts >= antes && e.ts <= Date.now());
 });
 
-test("sin dígitos en from/to → se omite el evento", () => {
-  const msgs = leerEventos(
-    conMensajes([{ from: "abc", id: "a", timestamp: "1", type: "text", text: { body: "x" } }]),
-  );
-  assert.deepEqual(msgs, []);
-  const ecos = leerEventos({
-    entry: [
-      {
-        changes: [
-          {
-            field: "smb_message_echoes",
-            value: { message_echoes: [{ to: "", id: "e", timestamp: "1", type: "text" }] },
-          },
-        ],
-      },
-    ],
-  });
-  assert.deepEqual(ecos, []);
+test("sin conversationId → el evento sale sin conversacion", () => {
+  const [e] = leerEventos(recibido({ conversationId: undefined }), CUENTA);
+  assert.equal("conversacion" in e, false);
 });
 
-// Un cliente con nombre de usuario puede llegar sin número: Meta omite `from`
-// (o `to` en los ecos) y lo identifica con su BSUID.
-const BSUID = "GT.13491208655302741918";
-
-test("mensaje sin número: el chat es el BSUID", () => {
-  const base = { timestamp: "1700000000", from_user_id: BSUID };
-  const eventos = leerEventos(
-    conMensajes([
-      { ...base, id: "a", type: "text", text: { body: "Hola" } },
-      { ...base, id: "b", type: "audio", audio: {} },
-      { ...base, id: "c", from: "", type: "text", text: { body: "Hola" } },
-    ]),
-  );
-  assert.deepEqual(eventos, [
-    { tipo: "texto", id: "a", numero: BSUID, texto: "Hola", ts: 1700000000000 },
-    { tipo: "no_texto", id: "b", numero: BSUID, clase: "audio", ts: 1700000000000 },
-    { tipo: "texto", id: "c", numero: BSUID, texto: "Hola", ts: 1700000000000 },
-  ]);
-});
-
-test("con número y BSUID: el chat es el número y el BSUID va aparte", () => {
+test("con teléfono y BSUID → numero = dígitos, bsuid aparte", () => {
   const [e] = leerEventos(
-    conMensajes([
-      {
-        id: "a",
-        from: "50252955555",
-        from_user_id: BSUID,
-        timestamp: "1700000000",
-        type: "text",
-        text: { body: "Hola" },
+    recibido({
+      sender: {
+        id: "50255551234",
+        phoneNumber: "+50255551234",
+        businessScopedUserId: "US.13491208655302741918",
       },
-    ]),
+    }),
+    CUENTA,
   );
-  assert.equal(e.numero, "50252955555");
-  assert.equal(e.bsuid, BSUID);
+  assert.equal(e.numero, "50255551234");
+  assert.equal(e.bsuid, "US.13491208655302741918");
 });
 
-test("sin número y con un identificador que no es un BSUID: se ignora", () => {
-  const m = (from_user_id: unknown) => ({
-    id: "a",
-    from_user_id,
-    timestamp: "1700000000",
-    type: "text",
-    text: { body: "Hola" },
-  });
-  assert.deepEqual(leerEventos(conMensajes([m("x"), m(5), m("GT."), m("GT.1:escritura")])), []);
+test("solo BSUID → numero = BSUID, sin bsuid", () => {
+  const [e] = leerEventos(
+    recibido({
+      sender: { id: "US.13491208655302741918", businessScopedUserId: "US.13491208655302741918" },
+    }),
+    CUENTA,
+  );
+  assert.equal(e.numero, "US.13491208655302741918");
+  assert.equal("bsuid" in e, false);
 });
 
-test("eco sin número: el chat es el BSUID del cliente", () => {
-  const eco = { id: "e", from: "50252955555", to_user_id: BSUID, timestamp: "1700000000" };
-  const value = { message_echoes: [{ ...eco, type: "text", text: { body: "Yo sigo" } }] };
-  const eventos = leerEventos({ entry: [{ changes: [{ field: "smb_message_echoes", value }] }] });
-  assert.deepEqual(eventos, [
-    { tipo: "eco", id: "e", numero: BSUID, texto: "Yo sigo", ts: 1700000000000 },
+test("sin teléfono ni BSUID válido → []", () => {
+  for (const sender of [
+    {},
+    { id: "abc" },
+    { id: "abc", businessScopedUserId: "GT.1:escritura" },
+    { phoneNumber: "sin dígitos", businessScopedUserId: "x" },
+    null,
+  ]) {
+    assert.deepEqual(leerEventos(recibido({ sender }), CUENTA), [], JSON.stringify(sender));
+  }
+});
+
+test("adjuntos → no_texto con la clase del primero", () => {
+  const casos: [string, string][] = [
+    ["image", "imagen"],
+    ["video", "video"],
+    ["file", "documento"],
+    ["sticker", "sticker"],
+    ["audio", "audio"],
+    ["share", "otro"],
+    ["algo_nuevo", "otro"],
+  ];
+  for (const [type, clase] of casos) {
+    const eventos = leerEventos(
+      recibido({ text: null, attachments: [{ type }, { type: "audio" }] }),
+      CUENTA,
+    );
+    assert.deepEqual(
+      eventos,
+      [
+        {
+          tipo: "no_texto",
+          id: "wamid.A",
+          numero: "50255551234",
+          conversacion: "conv1",
+          clase,
+          ts: TS_MS,
+        },
+      ],
+      type,
+    );
+  }
+});
+
+test("una imagen con pie de foto sigue siendo no_texto imagen", () => {
+  const [e] = leerEventos(recibido({ text: "pie", attachments: [{ type: "image" }] }), CUENTA);
+  assert.equal(e.tipo, "no_texto");
+  assert.equal(e.tipo === "no_texto" && e.clase, "imagen");
+});
+
+test("sin texto ni adjuntos → no_texto clase otro", () => {
+  for (const mensaje of [
+    { text: null },
+    { text: "" },
+    { text: undefined, attachments: undefined },
+  ]) {
+    const [e] = leerEventos(recibido(mensaje), CUENTA);
+    assert.equal(e.tipo, "no_texto");
+    assert.equal(e.tipo === "no_texto" && e.clase, "otro");
+  }
+});
+
+test("metadata.standby → []", () => {
+  assert.deepEqual(leerEventos(recibido({ metadata: { standby: true } }), CUENTA), []);
+  assert.deepEqual(leerEventos(recibido({}, { metadata: { standby: true } }), CUENTA), []);
+  assert.equal(leerEventos(recibido({ metadata: { standby: false } }), CUENTA).length, 1);
+});
+
+test("otra cuenta, otra plataforma u otro evento → []", () => {
+  assert.deepEqual(leerEventos(recibido({}, { account: { accountId: "acc2" } }), CUENTA), []);
+  assert.deepEqual(leerEventos(recibido({}, { account: undefined }), CUENTA), []);
+  assert.deepEqual(leerEventos(recibido({ platform: "instagram" }), CUENTA), []);
+  assert.deepEqual(leerEventos(recibido({}, { event: "message.read" }), CUENTA), []);
+  assert.deepEqual(leerEventos(enviado({}, { account: { accountId: "acc2" } }), CUENTA), []);
+  // Sin cuenta configurada no entra nada (nunca debería pasar: config.ts la exige).
+  assert.deepEqual(leerEventos(recibido(), ""), []);
+});
+
+test("payload raro → [] sin lanzar", () => {
+  for (const payload of [
+    null,
+    undefined,
+    "x",
+    42,
+    [],
+    {},
+    { event: "message.received" },
+    recibido({}, { message: undefined }),
+    recibido({}, { message: "x" }),
+    recibido({ attachments: "x" }),
+    recibido({ attachments: [null] }),
+  ]) {
+    assert.doesNotThrow(() => leerEventos(payload, CUENTA));
+  }
+  assert.deepEqual(leerEventos(null, CUENTA), []);
+  assert.deepEqual(leerEventos(recibido({}, { message: undefined }), CUENTA), []);
+  // Un adjunto ilegible no deja de ser un adjunto.
+  const [e] = leerEventos(recibido({ attachments: [null] }), CUENTA);
+  assert.equal(e.tipo === "no_texto" && e.clase, "otro");
+});
+
+test("eco de la app", () => {
+  assert.deepEqual(leerEventos(enviado(), CUENTA), [
+    {
+      tipo: "eco",
+      id: "wamid.B",
+      numero: "50255551234",
+      conversacion: "conv1",
+      texto: "ya le escribo",
+      ts: TS_MS,
+    },
   ]);
+});
+
+test("eco con participantId «+50255551234» → numero 50255551234 (el mismo chat del cliente)", () => {
+  const [e] = leerEventos(enviado({}, { conversation: { participantId: "+50255551234" } }), CUENTA);
+  assert.equal(e.numero, "50255551234");
+  const [r] = leerEventos(recibido(), CUENTA);
+  assert.equal(e.numero, r.numero);
+});
+
+test("eco con participantId BSUID → numero = BSUID", () => {
+  const [e] = leerEventos(
+    enviado({}, { conversation: { participantId: "US.13491208655302741918" } }),
+    CUENTA,
+  );
+  assert.equal(e.numero, "US.13491208655302741918");
+  assert.equal("bsuid" in e, false);
+});
+
+test("eco sin participantId legible → []", () => {
+  for (const conversation of [undefined, {}, { participantId: "abc" }, { participantId: 5 }]) {
+    assert.deepEqual(leerEventos(enviado({}, { conversation }), CUENTA), []);
+  }
+});
+
+test("eco sin texto, o con metadata.unsupported → texto null", () => {
+  for (const mensaje of [
+    { text: null, attachments: [{ type: "image" }] },
+    { text: "" },
+    { metadata: { unsupported: { code: 131051 } } },
+  ]) {
+    const [e] = leerEventos(enviado(mensaje), CUENTA);
+    assert.equal(e.tipo, "eco");
+    assert.equal(e.tipo === "eco" && e.texto, null, JSON.stringify(mensaje));
+  }
+});
+
+test("sentVia api → [] (la respuesta del bot), también con source cloud_api", (t) => {
+  const avisos = t.mock.method(console, "warn", () => {});
+  assert.deepEqual(leerEventos(enviado({ sentVia: "api" }), CUENTA), []);
+  assert.deepEqual(leerEventos(enviado({ sentVia: "api", source: "cloud_api" }), CUENTA), []);
+  // Es lo esperado: no deja línea en el log.
+  assert.equal(avisos.mock.callCount(), 0);
+});
+
+test("sentVia human con source cloud_api → eco (Byron desde el panel de Zernio)", () => {
+  const [e] = leerEventos(enviado({ sentVia: "human", source: "cloud_api" }), CUENTA);
+  assert.equal(e.tipo, "eco");
+  assert.equal(e.numero, "50255551234");
+});
+
+test("meta_business_agent, broadcast o workflow → [] y una línea en el log sin texto ni número", (t) => {
+  const avisos: string[] = [];
+  t.mock.method(console, "warn", (...args: unknown[]) => {
+    avisos.push(args.map(String).join(" "));
+  });
+  for (const mensaje of [
+    { source: "meta_business_agent", sentVia: null },
+    { source: "cloud_api", sentVia: "broadcast" },
+    { source: "cloud_api", sentVia: "workflow" },
+  ]) {
+    assert.deepEqual(leerEventos(enviado(mensaje), CUENTA), []);
+  }
+  assert.equal(avisos.length, 3);
+  for (const a of avisos) {
+    assert.match(a, /^\[bot\] envío ajeno al bot en el número: source=\S+ sentVia=\S+$/);
+    assert.doesNotMatch(a, /5555|ya le escribo/);
+  }
 });
