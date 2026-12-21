@@ -54,14 +54,16 @@ function montar(extra: Partial<Dependencias> = {}, reloj: () => number = Date.no
   const datos = crearDatosMemoria();
   const almacen = crearAlmacenMemoria(candados, datos, reloj);
   const enviados: { numero: string; texto: string }[] = [];
+  const destinos: Parameters<Dependencias["enviar"]>[0][] = [];
   const turnos: ParamTurno[] = [];
   let siguiente = 0;
   let responder: (p: ParamTurno) => Promise<ResultadoTurno> = async () => respuestaTexto();
   const nuevasDeps = (): Dependencias => ({
     almacen: crearAlmacenMemoria(candados, datos, reloj),
     entorno,
-    enviar: async (numero, t) => {
-      enviados.push({ numero, texto: t });
+    enviar: async (destino, t) => {
+      enviados.push({ numero: destino.numero, texto: t });
+      destinos.push(destino);
       siguiente += 1;
       return `wamid.bot${siguiente}`;
     },
@@ -81,6 +83,7 @@ function montar(extra: Partial<Dependencias> = {}, reloj: () => number = Date.no
       return nuevasDeps();
     },
     enviados,
+    destinos,
     turnos,
     alResponder(f: (p: ParamTurno) => Promise<ResultadoTurno>) {
       responder = f;
@@ -526,7 +529,7 @@ test("un texto y el eco de Byron a la vez: el historial guarda los dos, el chat 
 
 test("un eco que llega durante el envío: lo de después del envío no devuelve el chat al bot", async () => {
   const m = montar({
-    enviar: async (numero) => {
+    enviar: async ({ numero }) => {
       await procesarEvento(
         { tipo: "eco", id: "e1", numero, texto: "Yo sigo", ts: AHORA.getTime() },
         m.deps,
@@ -602,7 +605,7 @@ const DIA = 24 * 60 * 60 * 1000;
 
 test("el eco del envío del bot que llega ANTES de que Meta responda no pasa el chat a Byron", async () => {
   const m = montar({
-    enviar: async (numero, t) => {
+    enviar: async ({ numero }, t) => {
       // Meta manda el eco (otro webhook) antes de devolver el id del envío.
       await procesarEvento(
         { tipo: "eco", id: "wamid.eco1", numero, texto: t, ts: AHORA.getTime() },
@@ -632,7 +635,7 @@ test("el eco del envío del bot que llega ANTES de que Meta responda no pasa el 
 test("el eco de la frase de espera no se guarda como mensaje de Byron ni cambia el motivo", async () => {
   let n = 0;
   const m = montar({
-    enviar: async (numero, t) => {
+    enviar: async ({ numero }, t) => {
       n += 1;
       await procesarEvento(
         { tipo: "eco", id: `wamid.eco${n}`, numero, texto: `  ${t}\n`, ts: AHORA.getTime() },
@@ -663,7 +666,7 @@ test("el eco de la frase de espera no se guarda como mensaje de Byron ni cambia 
 
 test("el eco de Byron con otro texto durante el envío sí le pasa el chat", async () => {
   const m = montar({
-    enviar: async (numero, t) => {
+    enviar: async ({ numero }, t) => {
       await procesarEvento(
         { tipo: "eco", id: "e-byron", numero, texto: "Yo le atiendo", ts: AHORA.getTime() },
         m.deps,
@@ -778,4 +781,76 @@ test("con lista de prueba, un cliente sin número visible queda fuera", async ()
   await procesarEvento(texto("m1", "hola", BSUID), m.deps);
   assert.equal(m.enviados.length, 0);
   assert.equal(await m.almacen.leerChat(BSUID), null);
+});
+
+test("un mensaje con conversacion la guarda en el resumen del chat", async () => {
+  const m = montar();
+  await procesarEvento({ ...texto("m1", "hola"), conversacion: "conv1" }, m.deps);
+  assert.equal((await m.almacen.leerChat(NUM))?.conversacion, "conv1");
+});
+
+test("la respuesta del bot se envía con la conversación del evento", async () => {
+  const m = montar();
+  await procesarEvento({ ...texto("m1", "hola"), conversacion: "conv1" }, m.deps);
+  assert.deepEqual(m.destinos, [{ numero: NUM, conversacion: "conv1" }]);
+});
+
+test("la frase de espera usa la conversación guardada aunque el evento no la traiga", async () => {
+  const m = montar();
+  await m.almacen.guardarChat(NUM, estado({ conversacion: "conv1" }), AHORA.getTime());
+  // Un pedido del carrito pasa el chat a Byron y manda la frase de espera.
+  await procesarEvento(texto("m1", `${PRIMERA_LINEA_PEDIDO}\n\n1x Algo — Q 10.00`), m.deps);
+  assert.deepEqual(
+    m.enviados.map((e) => e.texto),
+    [FRASE_ESPERA],
+  );
+  assert.deepEqual(m.destinos, [{ numero: NUM, conversacion: "conv1" }]);
+});
+
+test("una conversación nueva reemplaza a la guardada", async () => {
+  const m = montar();
+  await m.almacen.guardarChat(NUM, estado({ conversacion: "conv1" }), AHORA.getTime());
+  await procesarEvento({ ...texto("m1", "hola"), conversacion: "conv2" }, m.deps);
+  assert.equal((await m.almacen.leerChat(NUM))?.conversacion, "conv2");
+  assert.deepEqual(m.destinos, [{ numero: NUM, conversacion: "conv2" }]);
+});
+
+test("el eco también guarda la conversación", async () => {
+  const m = montar();
+  await procesarEvento(
+    {
+      tipo: "eco",
+      id: "e1",
+      numero: NUM,
+      texto: "Yo le atiendo",
+      ts: AHORA.getTime(),
+      conversacion: "conv1",
+    },
+    m.deps,
+  );
+  const e = await m.almacen.leerChat(NUM);
+  assert.equal(e?.dueno, "byron");
+  assert.equal(e?.conversacion, "conv1");
+});
+
+test("un BSUID sin conversación guardada no rompe el procesamiento", async () => {
+  const log = mock.method(console, "error", () => {});
+  try {
+    const m = montar({
+      enviar: async () => {
+        const error = new Error("un BSUID necesita la conversación");
+        error.name = "sin_conversacion";
+        throw error;
+      },
+    });
+    await procesarEvento(texto("m1", "hola", BSUID), m.deps);
+    assert.equal(m.turnos.length, 1);
+    assert.ok(log.mock.calls.length >= 1);
+    assert.ok(log.mock.calls.every((c) => !c.arguments.join(" ").includes(BSUID)));
+    // El candado quedó libre y el mensaje del cliente, guardado.
+    assert.equal((await m.almacen.leerHistorial(BSUID))[0]?.texto, "hola");
+    assert.equal(await m.almacen.tomarCandado(BSUID, 1000), true);
+  } finally {
+    log.mock.restore();
+  }
 });

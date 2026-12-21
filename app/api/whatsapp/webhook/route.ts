@@ -41,7 +41,7 @@ function dependenciasReales(inicio: number): (entorno: EntornoBot) => Dependenci
     // Uno por evento: el token del candado vive en la instancia (procesar.ts).
     almacen: crearAlmacenUpstash(),
     entorno,
-    enviar: (numero, texto) => enviarTexto({ numero }, texto, entorno),
+    enviar: (destino, texto) => enviarTexto(destino, texto, entorno),
     turno: async (e) =>
       responderTurno({
         ...e,

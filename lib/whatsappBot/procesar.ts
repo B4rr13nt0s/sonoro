@@ -104,8 +104,14 @@ const ETIQUETA_NO_TEXTO: Record<ClaseNoTexto, string> = {
 export interface Dependencias {
   almacen: Almacen;
   entorno: EntornoBot;
-  /** Envía un texto; devuelve el id del mensaje de Meta (o null). Lanza si falla. */
-  enviar: (numero: string, texto: string) => Promise<string | null>;
+  /**
+   * Envía un texto por la conversación de Zernio (o al número, si no hay);
+   * devuelve el id del mensaje (o null). Lanza si falla.
+   */
+  enviar: (
+    destino: { numero: string; conversacion?: string },
+    texto: string,
+  ) => Promise<string | null>;
   turno: (
     e: Omit<Parameters<typeof responderTurno>[0], "cliente" | "ctx" | "negocio">,
   ) => Promise<ResultadoTurno>;
@@ -203,9 +209,12 @@ async function enviarYRecordar(
   deps: Dependencias,
 ): Promise<boolean> {
   await deps.almacen.anotarEnvio(numero, huellaTexto(texto), VIDA_ENVIO_MS);
+  // Para entonces el evento ya guardó su conversación: cubre la respuesta, la
+  // frase de espera y el aviso. Un BSUID sin conversación lanza y cae abajo.
+  const conversacion = (await deps.almacen.leerChat(numero))?.conversacion;
   let id: string | null;
   try {
-    id = await deps.enviar(numero, texto);
+    id = await deps.enviar({ numero, conversacion }, texto);
   } catch (error) {
     const detalle =
       error instanceof Error ? `${error.name}: ${error.message}` : "error desconocido";
@@ -402,6 +411,8 @@ export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias)
       deps.ahora(),
       pidioFoto(await almacen.leerHistorial(numero)),
     );
+    // La conversación más reciente de Zernio: con ella se contesta.
+    if (evento.conversacion) r.estado.conversacion = evento.conversacion;
     // Todo evento es un mensaje y mueve el ancla de los 30 días, también el
     // que no entra al historial (el eco de una foto de Byron).
     await almacen.guardarChat(numero, r.estado, ts);
