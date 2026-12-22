@@ -350,6 +350,10 @@ test("dato: tras un número, la unidad es un filtro de la búsqueda, no una preg
     "amplificador de 1000 w rms",
     "quiero un amplificador 4 canales",
     "kit 4 awg",
+    // El número escrito con letras también: antes «doce pulgadas» se leía
+    // como la pregunta «¿cuántas pulgadas?» y la búsqueda caía a la parcial.
+    "subwoofer de doce pulgadas",
+    "amplificador de cuatro canales",
   ]) {
     assert.equal(dato(texto), "busqueda", texto);
   }
