@@ -534,7 +534,13 @@ test("instruccionesBot: el vehículo solo para instalar o si el cliente lo pide;
   assert.match(vehiculo, /no pregunte por él/);
   assert.match(vehiculo, /pero no el año, pida el año/);
   assert.match(vehiculo, /permítame consultarle a nuestro instalador/);
-  assert.match(vehiculo, /ninguno de nuestros equipos está pensado para usarse en moto/);
+  // Para moto, solo el receptor para Harley-Davidson (Byron, 22 de diciembre de 2026).
+  assert.match(
+    vehiculo,
+    /lo único que se ofrece es el receptor para Harley-Davidson \(código PMX-HD9813\)/,
+  );
+  assert.match(vehiculo, /solo a quien tiene una Harley-Davidson/);
+  assert.match(vehiculo, /no ofrezca ningún otro producto para una moto/);
   assert.match(seccion("# Instalación", "# Políticas"), /fotografía de la sección del vehículo/);
   // Recomendar ya no pide el vehículo.
   assert.doesNotMatch(seccion("# Recomendar", "# Vehículo del cliente"), /vehículo/);
