@@ -402,6 +402,8 @@ interface Termino {
   numero: boolean;
   /** Para un número: el número entero, sin otra cifra pegada («12» en `12"`, no en «mjm612»). */
   entero: RegExp | null;
+  /** Para el número que sigue a «stage»: el nivel de sistema que se escribió entero. */
+  sistema: RegExp | null;
   alternativas: readonly string[];
   /** Las medidas que esta también nombra (`MEDIDAS_COMERCIALES`): con `6"`, `6.5"` y `6.75"`. */
   equivalentes: readonly string[];
@@ -419,7 +421,7 @@ function terminosDe(textoCanonico: string, conFallback = true): Termino[] {
     .split(/\s+/)
     .filter(Boolean);
   const utiles = palabras.filter((p) => !PALABRAS_VACIAS.has(p));
-  return (utiles.length > 0 || !conFallback ? utiles : palabras).map((texto) => {
+  return (utiles.length > 0 || !conFallback ? utiles : palabras).map((texto, i, lista) => {
     const medida = ES_MEDIDA.test(texto);
     const numero = ES_NUMERO.test(texto);
     const r = medida || numero ? texto : raiz(texto);
@@ -437,6 +439,10 @@ function terminosDe(textoCanonico: string, conFallback = true): Termino[] {
             String.raw`(?:^|[^a-z0-9.])${texto.replace(".", "\\.")}(?![0-9]|\.[0-9]|x[0-9])`,
           )
         : null,
+      sistema:
+        numero && lista[i - 1] === "stage"
+          ? new RegExp(String.raw`\bstage\s*${texto.replace(".", "\\.")}(?![0-9]|\.[0-9])`)
+          : null,
       alternativas: sinonimosDe(r),
       // Solo la medida escrita con su unidad («6 pulgadas», «6”»): un 6 suelto
       // es también el de «Stage 6», y ese sigue yendo a lo más cercano.
@@ -478,6 +484,8 @@ function nivelExacto(e: Entrada, t: Termino): number {
     // tres cifras o más («612» encuentra MJM612): un «6» o un «12» metidos
     // en un código («MJP6», «MJM612») son ruido, y taparían que no hay
     // bocinas de 6".
+    // «stage 6»: el número es parte del nombre del sistema, no una medida.
+    if (t.sistema?.test(e.nombre)) return NIVEL_NOMBRE;
     if (t.entero?.test(e.nombreDeMedidas)) return NIVEL_NOMBRE;
     // El nivel de un sistema cuenta como un dato de ficha: se encuentra con
     // «stage 6», y no le gana a las bocinas en «bocinas 6».

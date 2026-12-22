@@ -129,6 +129,17 @@ test("«sistema stage 6» encuentra los sistemas Stage 6", () => {
   assert.ok(primero && nombreDice("stage 6")(primero), primero?.nombre ?? "sin resultados");
 });
 
+test('«stage 6», con o sin más palabras, da los sistemas Stage 6 y no bocinas de 6.5"', () => {
+  for (const consulta of ["stage 6", "tienen el stage 6?", "precio del stage 6"]) {
+    const r = buscar(productos, consulta, compararRelevancia);
+    assert.equal(r.modo, "exacta", consulta);
+    const [primero] = r.productos;
+    assert.ok(primero && nombreDice("stage 6")(primero), `${consulta}: ${primero?.nombre}`);
+    // No todos lo dicen en el nombre; el código de un Stage 6 termina en STG6.
+    for (const p of r.productos) assert.match(p.sku, /STG6$/, `${consulta}: ${p.nombre}`);
+  }
+});
+
 test("un código exacto sale primero", () => {
   assert.equal(buscar(productos, "MJP1244", compararRelevancia).productos[0]?.sku, "MJP1244");
 });
