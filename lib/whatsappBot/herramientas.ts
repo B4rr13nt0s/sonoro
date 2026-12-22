@@ -135,7 +135,8 @@ export const HERRAMIENTAS: BetaTool[] = [
       "que usa el sitio, y si necesitan una pieza o accesorios. `texto` es el vehículo como lo " +
       "escribió el cliente: marca, modelo, año y, si la hay, versión («Toyota Corolla 2012», " +
       "«civic 2010», «mazda 3 2015»). Si falta un dato devuelve `falta` (marca, modelo, año o versión) con " +
-      "las `opciones`: pregúntele al cliente y vuelva a llamarla con el texto completo. Si el " +
+      "las `opciones`: pregúntele al cliente y vuelva a llamarla con el texto completo (si lo que " +
+      "faltaba era la versión, ponga además su respuesta en `version`). Si el " +
       "vehículo no está en la guía devuelve `noEstaEnLaGuia`. Cada lista trae algunos productos; los " +
       "códigos de los demás que también caben vienen en `tambienCaben`. Solo cubre receptores y bocinas de " +
       "carro.",
@@ -145,8 +146,15 @@ export const HERRAMIENTAS: BetaTool[] = [
       additionalProperties: false,
       properties: {
         texto: { type: "string", description: "Marca, modelo, año y versión del vehículo." },
+        version: {
+          type: ["string", "null"],
+          description:
+            "Lo que el cliente dijo sobre la versión de su carro cuando se le preguntó cuál es " +
+            "(«2 puertas», «la de 8», «sin navegación»); null si no la ha dicho. Nunca lo que " +
+            "quiere comprar.",
+        },
       },
-      required: ["texto"],
+      required: ["texto", "version"],
     },
   },
   {
@@ -212,7 +220,10 @@ const BuscarSchema = z.strictObject({
 });
 const VerProductoSchema = z.strictObject({ sku: z.string().min(1).max(60) });
 const ListarMarcasSchema = z.strictObject({ categoria: opcional(z.string().max(60)) });
-const CompatibilidadSchema = z.strictObject({ texto: textoCorto.min(1) });
+const CompatibilidadSchema = z.strictObject({
+  texto: textoCorto.min(1),
+  version: textoCorto.nullable().optional(),
+});
 
 // ---------------------------------------------------------------------------
 // Salida
@@ -673,24 +684,59 @@ const palabrasDe = (texto: string) =>
 
 // Unen las palabras de un nombre («LX o Sport») y aparecen en cualquier frase:
 // no señalan ellas solas una versión.
-const ENLACES = new Set(["o", "u", "y", "a"]);
+const ENLACES = new Set(["o", "u", "y", "a", "en", "el", "la", "del"]);
+
+// En el texto libre van mezcladas con lo que el cliente quiere comprar («una
+// pantalla de 7», «bocinas con luz»): ahí ellas solas no dicen qué carro tiene.
+const DE_COMPRA = new Set([
+  "con",
+  "sin",
+  "radio",
+  "radios",
+  "pantalla",
+  "pulgadas",
+  "bocina",
+  "bocinas",
+  "audio",
+  "equipo",
+  "sistema",
+]);
+
+/** «con navegación» no es «Sin navegación de fábrica», ni «no trae pantalla» es «Con pantalla». */
+function contradice(escrito: readonly string[], nombre: readonly string[]): boolean {
+  return nombre.some((signo, i) => {
+    const que = nombre[i + 1];
+    if ((signo !== "con" && signo !== "sin") || que === undefined) return false;
+    const j = escrito.indexOf(que);
+    if (j === -1) return false;
+    const niega = escrito.slice(Math.max(0, j - 3), j).some((p) => p === "sin" || p === "no");
+    return niega !== (signo === "sin");
+  });
+}
 
 /**
- * La versión que nombra el texto, si señala a una sola. leerVehiculo no la
- * lee: se busca primero el nombre entero («LX o Sport») y, si no, una palabra
- * que solo esa versión tenga («LX»; «tablero» no, si todas lo dicen). Entre
- * varios nombres enteros gana el más específico: «Versión base, tablero
- * clásico» contiene a «Tablero clásico».
+ * La versión que señala lo escrito, si es una sola: primero el nombre entero
+ * («LX o Sport») y, si no, una palabra que solo esa versión tenga. Entre varios
+ * nombres enteros gana el más específico: «Versión base, tablero clásico»
+ * contiene a «Tablero clásico».
+ *
+ * `respuesta` es lo que el cliente contestó sobre su versión: ahí basta un
+ * número («la de 2») o una palabra. El texto libre trae además lo que quiere
+ * comprar, así que no cuentan cifras, letras sueltas ni DE_COMPRA, y si el
+ * modelo tiene una sola versión con nombre hace falta el nombre entero.
  */
-function versionNombrada<T extends { slug: string; nombre: string }>(
+function versionSenalada<T extends { slug: string; nombre: string }>(
   texto: string,
   versiones: readonly T[],
+  respuesta: boolean,
 ): T | null {
-  const escrito = new Set(palabrasDe(texto));
+  const escrito = palabrasDe(texto);
+  const dicho = new Set(escrito);
   const unica = (lista: T[]) => (lista.length === 1 ? lista[0] : null);
-  const enteras = versiones
+  const posibles = versiones
     .map((version) => ({ version, palabras: new Set(palabrasDe(version.nombre)) }))
-    .filter(({ palabras }) => palabras.size > 0 && [...palabras].every((p) => escrito.has(p)));
+    .filter((c) => c.palabras.size > 0 && !contradice(escrito, palabrasDe(c.version.nombre)));
+  const enteras = posibles.filter((c) => [...c.palabras].every((p) => dicho.has(p)));
   if (enteras.length > 0) {
     const contenida = (palabras: Set<string>) =>
       enteras.some(
@@ -698,13 +744,15 @@ function versionNombrada<T extends { slug: string; nombre: string }>(
       );
     return unica(enteras.filter((e) => !contenida(e.palabras)).map((e) => e.version));
   }
+  if (!respuesta && versiones.length === 1) return null;
   const deTodas = (p: string) =>
     versiones.length > 1 && versiones.every((o) => palabrasDe(o.nombre).includes(p));
-  return unica(
-    versiones.filter((o) =>
-      palabrasDe(o.nombre).some((p) => !ENLACES.has(p) && !deTodas(p) && escrito.has(p)),
-    ),
-  );
+  const senala = (p: string) =>
+    dicho.has(p) &&
+    !ENLACES.has(p) &&
+    !deTodas(p) &&
+    (respuesta || (p.length > 1 && !/^[\d.]+$/.test(p) && !DE_COMPRA.has(p)));
+  return unica(posibles.filter((c) => [...c.palabras].some(senala)).map((c) => c.version));
 }
 
 function compatibilidadVehiculo(
@@ -755,7 +803,9 @@ function compatibilidadVehiculo(
 
   let vehiculo = r.vehiculo;
   if (!vehiculo) {
-    const version = versionNombrada(input.texto, r.opciones.versiones);
+    const version =
+      (input.version ? versionSenalada(input.version, r.opciones.versiones, true) : null) ??
+      versionSenalada(input.texto, r.opciones.versiones, false);
     if (version) {
       vehiculo = resolverSeleccion(datos.vehiculos, { ...sel, version: version.slug }).vehiculo;
     }
