@@ -84,17 +84,17 @@ test("emparejarFotosConSkus: archivos de distintos sku no se mezclan", () => {
   assert.equal(porSku.get("MJP800.4")?.length, 1);
 });
 
-const BLOB = "https://x.public.blob.vercel-storage.com/productos";
-const urlBlob = (archivo: string) => `${BLOB}/${archivo}`;
+const BASE = "/fotos/productos";
+const urlDe = (archivo: string) => `${BASE}/${archivo}`;
 
 test("construirImagenes: toma la url de urlDe y arma el alt con nombre — vista", () => {
   const imagenes = construirImagenes(
     [{ sku: "SRX62", vista: "frontal", archivo: "SRX62_frontal.webp" }],
     "Subwoofer SRX 12",
-    urlBlob,
+    urlDe,
   );
   assert.deepEqual(imagenes, [
-    { url: `${BLOB}/SRX62_frontal.webp`, alt: "Subwoofer SRX 12 — frontal" },
+    { url: `${BASE}/SRX62_frontal.webp`, alt: "Subwoofer SRX 12 — frontal" },
   ]);
 });
 
@@ -105,10 +105,10 @@ test("construirImagenes: preserva el orden que le pasen (ya viene ordenado de em
       { sku: "SRX62", vista: "lateral", archivo: "SRX62_lateral.webp" },
     ],
     "Subwoofer SRX 12",
-    urlBlob,
+    urlDe,
   );
-  assert.equal(imagenes[0].url, `${BLOB}/SRX62_frontal.webp`);
-  assert.equal(imagenes[1].url, `${BLOB}/SRX62_lateral.webp`);
+  assert.equal(imagenes[0].url, `${BASE}/SRX62_frontal.webp`);
+  assert.equal(imagenes[1].url, `${BASE}/SRX62_lateral.webp`);
 });
 
 test("construirImagenes: una foto sin url (sin subir) no entra", () => {
@@ -118,11 +118,11 @@ test("construirImagenes: una foto sin url (sin subir) no entra", () => {
       { sku: "SRX62", vista: "lateral", archivo: "SRX62_lateral.webp" },
     ],
     "Subwoofer SRX 12",
-    (archivo) => (archivo === "SRX62_lateral.webp" ? urlBlob(archivo) : undefined),
+    (archivo) => (archivo === "SRX62_lateral.webp" ? urlDe(archivo) : undefined),
   );
   assert.deepEqual(
     imagenes.map((i) => i.url),
-    [`${BLOB}/SRX62_lateral.webp`],
+    [`${BASE}/SRX62_lateral.webp`],
   );
 });
 
@@ -217,7 +217,7 @@ test("construirImagenes: el alt lleva la vista legible, con su número", () => {
       { sku: "VR10", vista: "lateral2", archivo: "VR10_lateral2.webp" },
     ],
     "Subwoofer VR10",
-    urlBlob,
+    urlDe,
   );
   assert.deepEqual(
     imagenes.map((i) => i.alt),

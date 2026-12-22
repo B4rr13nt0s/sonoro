@@ -57,17 +57,18 @@ export function SiteFooter() {
           34 px de alto como el monograma que reemplaza; el ancho sale de la
           proporción del archivo (2480 × 680).
 
-          El PNG y no el SVG: en el SVG el wordmark sigue siendo <text> con
+          Una copia del PNG (`npm run fotos:logos`) y no el SVG: en el SVG el wordmark sigue siendo <text> con
           Bakbak One por nombre (CLAUDE.md § El logo: "antes de imprenta o
           bordado, convertir a curvas"), y el navegador lo dibuja con la
-          tipografía que tenga a mano — el logo salía con otra letra. El PNG
+          tipografía que tenga a mano — el logo salía con otra letra. La copia
           no depende de ninguna fuente instalada. */}
       <Link href="/" className="flex items-center">
         <Image
-          src="/logos/sonoro_v3/sonoro-lockup-negro.png"
+          src="/logos/sonoro_v3/sonoro-lockup-negro-372.webp"
           alt="Sonoro"
           width={124}
           height={34}
+          unoptimized
           className="h-[34px] w-auto"
         />
       </Link>

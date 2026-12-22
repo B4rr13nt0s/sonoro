@@ -4,6 +4,8 @@ import sharp from "sharp";
 import fs from "node:fs";
 import path from "node:path";
 
+import { escribirVariantes } from "./variantes.ts";
+
 // Los originales NO viven en public/: pesan 14 MB y no se sirven nunca, solo
 // alimentan a este script. Lo que se publica son las copias sin fondo.
 const ORIGEN = "assets/fotos_pagina_de_inicio";
@@ -300,12 +302,15 @@ fs.mkdirSync(DESTINO, { recursive: true });
       }
     }
 
-    const nombre = f.replace(/\.(png|jpe?g)$/i, ".webp");
-    await sharp(data, { raw: { width: W, height: H, channels: 4 } })
+    const nombre = f.replace(/\.(png|jpe?g)$/i, "");
+    const recortada = await sharp(data, { raw: { width: W, height: H, channels: 4 } })
       .extract({ left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 })
-      .webp({ quality: 90, alphaQuality: 100, effort: 6 })
-      .toFile(path.join(DESTINO, nombre));
-    const kb = Math.round(fs.statSync(path.join(DESTINO, nombre)).size / 1024);
-    console.log(nombre.padEnd(46), `${x1 - x0 + 1}x${y1 - y0 + 1}`, kb + " KB");
+      .png()
+      .toBuffer();
+    const bytes = await escribirVariantes(recortada, (ancho) =>
+      path.join(DESTINO, `${nombre}-${ancho}.webp`),
+    );
+    const kb = Math.round(bytes / 1024);
+    console.log(nombre.padEnd(46), `${x1 - x0 + 1}x${y1 - y0 + 1}`, kb + " KB en total");
   }
 })();

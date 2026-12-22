@@ -61,7 +61,7 @@ const MENSAJE_CONSULTA_EXISTENCIAS = "Hola Sonoro, quiero consultar disponibilid
 type SlugCategoria = (typeof CATEGORIAS_SITIO)[number]["slug"];
 
 // Las fotos de la portada viven en public/fotos_pagina_de_inicio/, con el
-// nombre SKU_pagina_de_inicio.webp. No pasan por el catálogo: ilustran la
+// nombre SKU_pagina_de_inicio-<ancho>.webp. No pasan por el catálogo: ilustran la
 // categoría, no venden un producto puntual.
 //
 // Son copias SIN FONDO —WebP con transparencia, recortadas al producto— para
@@ -71,7 +71,8 @@ type SlugCategoria = (typeof CATEGORIAS_SITIO)[number]["slug"];
 type Foto = { src: string; alt: string };
 
 const foto = (archivo: string, alt: string): Foto => ({
-  src: `/fotos_pagina_de_inicio/${archivo}`,
+  // La copia mayor; el navegador elige entre las tres (lib/catalog/fotos.ts).
+  src: `/fotos_pagina_de_inicio/${archivo.replace(".webp", "-1200.webp")}`,
   alt,
 });
 

@@ -52,7 +52,7 @@ if (!entrada) {
 
 // WebP q80: a un tercio del peso del jpg sin diferencia visible a 100 % (probado
 // con la fibra de carbono de la Focal, el peor caso). Pesa menos en cada
-// deployment de Vercel, donde public/productos/ viajaba completo (hoy las fotos viven en assets/productos/ y en Blob).
+// deployment de Vercel, donde public/productos/ viajaba completo (hoy viajan solo las copias reducidas de public/fotos/).
 async function webp(lienzo) {
   for (const q of [80, 76, 72, 68, 64]) {
     const buf = await lienzo

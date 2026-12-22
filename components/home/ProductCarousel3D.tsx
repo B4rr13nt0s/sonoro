@@ -256,7 +256,7 @@ export function ProductCarousel3D() {
           alto del cuadro —lo que mide el recorte—, así que en escritorio cae
           donde estaría el 3D. `alt` vacío a propósito: la categoría ya está
           escrita al lado, en el enlace, y un lector de pantalla la diría dos
-          veces. No pasa por /_next/image: ya es un WebP del tamaño justo. */}
+          veces. `unoptimized`: es un solo WebP, ya del tamaño justo. */}
       {canvasFallo || canvas === "sin-webgl" ? (
         <Image
           src={posterUrl(MODEL_IDS[index])}

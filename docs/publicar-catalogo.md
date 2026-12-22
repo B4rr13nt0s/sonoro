@@ -106,5 +106,5 @@ edita el archivo y vuelve a pegarlo en el libro.
 | «La cuenta de servicio no tiene acceso al libro» | Comparte el libro con el correo de la cuenta de servicio como lector (paso 2).                                                    |
 | La ejecución chocó al guardar en `main`           | Otro cambio entró al mismo tiempo. Vuelve a pulsar.                                                                                |
 
-Las fotos todavía no pasan por aquí: siguen en `assets/productos/` y `npm run fotos:subir` (CLAUDE.md §
+Las fotos todavía no pasan por aquí: siguen en `assets/productos/` y `npm run fotos:preparar` (CLAUDE.md §
 Pipeline de fotos).

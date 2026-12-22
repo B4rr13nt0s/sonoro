@@ -25,23 +25,27 @@
 //
 // Fotos (CLAUDE.md § Imágenes): assets/productos/ se escanea buscando
 // archivos "SKU_vista.ext" — lib/catalog/photos.ts hace el emparejamiento
-// puro, este archivo solo aporta el filesystem. La URL de cada foto sale de
-// data/fotos-blob.json (la escribe `npm run fotos:subir`): el build no
-// necesita token ni red hacia Blob.
+// puro, este archivo solo aporta el filesystem. Lo que se sirve son las copias
+// reducidas de public/fotos/ (las escribe `npm run fotos:preparar`).
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { CATEGORIAS_SITIO, perteneceACategoria } from "../lib/catalog/categorias.ts";
 import { construirConteos } from "../lib/catalog/conteos.ts";
 import { compararTexto } from "../lib/catalog/orden.ts";
-import { alertasDeFotos, compararConManifiesto } from "../lib/catalog/fotos-blob.ts";
+import {
+  alertasDeFotos,
+  CARPETA_FOTOS,
+  compararConCopias,
+  urlDeFoto,
+} from "../lib/catalog/fotos.ts";
 import { construirImagenes, emparejarFotosConSkus } from "../lib/catalog/photos.ts";
 import { ProductoSchema, type Producto } from "../lib/catalog/types.ts";
 import { formatQ } from "../lib/format/precio.ts";
 import { leerLibro, validarLibro, type LibroCrudo } from "./catalogo/contrato.ts";
-import { leerHashesDeFotos, leerManifiesto } from "./catalogo/fotos.ts";
+import { leerHashesDeFotos } from "./catalogo/fotos.ts";
 import {
   ampliarRegistro,
   detectarAlertas,
@@ -68,7 +72,7 @@ const RUTA_TAXONOMY = path.join(RAIZ, "data", "taxonomy.json");
 const RUTA_RETIRADOS = path.join(RAIZ, "data", "retirados.json");
 const RUTA_SKUS_PUBLICADOS = path.join(RAIZ, "data", "skus-publicados.json");
 const RUTA_FOTOS = path.join(RAIZ, "assets", "productos");
-const RUTA_FOTOS_BLOB = path.join(RAIZ, "data", "fotos-blob.json");
+const RUTA_COPIAS = path.join(RAIZ, "public", CARPETA_FOTOS);
 // Lee esto proxy.ts para el 410 de /producto/[slug] — un arreglo plano de
 // slugs en vez del catálogo completo, porque esa ruta corre en cada
 // petición y no tiene por qué resolver 10+ productos con specs completas
@@ -183,13 +187,16 @@ function main(): void {
   }
 
   // assets/productos/ puede no existir aún (repo fresco, antes de la primera
-  // foto) y el manifiesto puede estar vacío o ausente: los dos son el mismo
+  // foto) ni public/fotos/: los dos son el mismo
   // estado que "todavía no hay fotos", ya cubierto por imagenes: []. Los
   // archivos punto (.gitkeep, .DS_Store) son bookkeeping del filesystem, no
   // fotos con typo (leerHashesDeFotos los descarta).
   const hashesFotos = leerHashesDeFotos(RUTA_FOTOS);
-  const manifiestoFotos = leerManifiesto(RUTA_FOTOS_BLOB);
-  const diferenciasFotos = compararConManifiesto(hashesFotos, manifiestoFotos);
+  const diferenciasFotos = compararConCopias(
+    hashesFotos,
+    new Set(existsSync(RUTA_COPIAS) ? readdirSync(RUTA_COPIAS) : []),
+  );
+  const sinPreparar = new Set(diferenciasFotos.sinPreparar);
   const nombresFotos = [...hashesFotos.keys()];
   const skusValidos = new Set(productosValidos.map((p) => p.sku));
   // Una bocina abre con la frontal; un juego de componentes, con el juego entero.
@@ -207,7 +214,8 @@ function main(): void {
     producto.imagenes = construirImagenes(
       resultadoFotos.porSku.get(producto.sku) ?? [],
       producto.nombre,
-      (archivo) => manifiestoFotos[archivo]?.url,
+      (archivo) =>
+        sinPreparar.has(archivo) ? undefined : urlDeFoto(archivo, hashesFotos.get(archivo)!),
     );
   }
   const productosConFotos = productosValidos.filter((p) => p.imagenes.length > 0).length;
@@ -308,7 +316,7 @@ function main(): void {
   );
   console.log(
     `Fotos: ${productosConFotos} producto(s) con foto(s), ${resultadoFotos.ignorados.length} archivo(s) de assets/productos/ ignorado(s), ` +
-      `${diferenciasFotos.sinSubir.length} sin subir a Blob.`,
+      `${diferenciasFotos.sinPreparar.length} sin preparar.`,
   );
 
   // Toda fila rechazada bloquea el build (npm run build = import:catalog &&

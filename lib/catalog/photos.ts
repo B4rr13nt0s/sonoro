@@ -1,7 +1,6 @@
 // Empareja archivos de foto con productos por nombre de archivo — la mitad
 // pura y testeable del pipeline de fotos; scripts/import-catalog.ts aporta
-// el filesystem (los hashes de assets/productos/ y el manifiesto de Blob) y llama a estas
-// funciones. CLAUDE.md § Imágenes: "cuando lleguen las fotos, es solo un
+// el filesystem y llama a estas funciones. CLAUDE.md § Imágenes: "cuando lleguen las fotos, es solo un
 // cambio de datos, cero código" — por eso esto vive del lado del
 // importador, no de los componentes (ProductImage/ProductGallery ya leen
 // `imagenes` tal cual venga).
@@ -16,7 +15,7 @@ const EXTENSIONES_VALIDAS = new Set(["jpg", "jpeg", "png", "webp"]);
 
 /**
  * ¿El nombre parece una foto de producto («SKU_vista.ext» con una extensión
- * soportada)? Lo usa `npm run fotos:subir`: a un Blob PÚBLICO no debe llegar
+ * soportada)? Lo usa `npm run fotos:preparar`: a public/ no debe llegar
  * cualquier archivo que alguien haya dejado en assets/productos/ (un .psd, un
  * .zip, un .env). No comprueba que el sku exista: eso lo reporta el importador.
  */
@@ -148,8 +147,8 @@ export function vistaLegible(vista: string): string {
   return numero ? `${palabras} ${numero}` : palabras;
 }
 
-// `urlDe` da la URL de cada foto (hoy, la del manifiesto de Blob). Una foto
-// sin URL —todavía sin subir— no entra: sin ninguna, `imagenes` queda [] y
+// `urlDe` da la URL de cada foto. Una foto sin URL —todavía sin preparar
+// (`npm run fotos:preparar`)— no entra: sin ninguna, `imagenes` queda [] y
 // el componente dibuja el placeholder.
 export function construirImagenes(
   archivos: ArchivoFoto[],
