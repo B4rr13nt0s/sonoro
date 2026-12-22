@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 import { CarritoView } from "@/components/cart/CarritoView";
+import { catalogoParaCarrito } from "@/lib/cart/catalogo.ts";
+import { listAllProducts } from "@/lib/catalog/index.ts";
 import { metadataPagina } from "@/lib/seo/metadata.ts";
 
 // El carrito vive en localStorage — no hay nada que pre-renderizar por
@@ -16,6 +18,10 @@ export const metadata: Metadata = metadataPagina({
   noIndexar: true,
 });
 
-export default function CarritoPage() {
-  return <CarritoView />;
+// Es la única página que lleva el catálogo del carrito adentro
+// (lib/cart/catalogo.ts): el pedido se corrige contra él, y no puede depender
+// de una descarga que falle. Con los inactivos, para distinguir «ya no está a
+// la venta» de un sku que no existe.
+export default async function CarritoPage() {
+  return <CarritoView catalogo={catalogoParaCarrito(await listAllProducts())} />;
 }

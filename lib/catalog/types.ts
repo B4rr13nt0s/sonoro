@@ -288,7 +288,7 @@ export function parseOrden(
 //     pre-renderiza la página del producto inactivo, proxy.ts no tiene qué
 //     reescribir a 410 y la URL cae en un 404 genérico en vez de la
 //     página "ya no disponible".
-//   - CartProvider en app/layout.tsx: reconcile() (lib/cart/reconcile.ts)
+//   - app/carrito (la página y su catalogo.json): reconcile() (lib/cart/reconcile.ts)
 //     necesita distinguir "el sku ya no existe" de "el sku existe pero
 //     está inactivo" para reportarle al usuario la razón correcta por la
 //     que se quitó una línea de su carrito — con el catálogo ya filtrado,

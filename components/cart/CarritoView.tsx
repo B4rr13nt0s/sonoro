@@ -29,6 +29,7 @@ import {
   useCart,
   type CambioCarrito,
   type CartItem,
+  type CatalogoSku,
 } from "@/lib/cart/index.ts";
 import {
   buildOrderMessage,
@@ -39,13 +40,15 @@ import {
 import { buildQuoteLogRequest, sendQuoteLog } from "@/lib/quoteLog/index.ts";
 import { trackEvent } from "@/lib/analytics/track.ts";
 
-export function CarritoView() {
+export function CarritoView({ catalogo }: { catalogo: CatalogoSku[] }) {
   const {
     items,
     createdAt,
     subtotalCents,
     itemCount,
-    hydrated,
+    hydrated: carritoLeido,
+    catalogoListo,
+    recibirCatalogo,
     cambios,
     descartarCambios,
     disponibilidadPorSku,
@@ -55,6 +58,12 @@ export function CarritoView() {
     removeItem,
     clear,
   } = useCart();
+
+  // El catálogo que trae esta página corrige el carrito. Hasta que el contexto
+  // lo recibe no se muestra nada: un frame antes se vería —y se podría pedir—
+  // un precio viejo o un producto agotado.
+  useEffect(() => recibirCatalogo(catalogo), [catalogo, recibirCatalogo]);
+  const hydrated = carritoLeido && catalogoListo;
 
   // Los avisos salen UNA vez: al llegar a esta página se copian acá y se
   // descartan —descartarCambios() guarda el carrito corregido, y la

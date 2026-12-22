@@ -3,9 +3,9 @@
 // Provider + hook del carrito. Compone lib/cart/reducer.ts (mutaciones),
 // lib/cart/storage.ts (persistencia) y lib/cart/reconcile.ts (corrección
 // contra el catálogo actual, derivada en cada render) — pero no conoce
-// WhatsApp (CLAUDE.md § Modelo de conversión). `catalogo` lo trae un Server
-// Component (hoy app/layout.tsx) porque el adaptador de lib/catalog lee el
-// filesystem y no corre en el navegador — mismo patrón que /buscar.
+// WhatsApp (CLAUDE.md § Modelo de conversión). El catálogo llega
+// DESPUÉS de montar, y no como prop del layout: lo trae /carrito, o se baja
+// cuando hay algo en el carrito (./catalogo.ts explica por qué).
 //
 // Sin JSX (createElement en vez de <CartContext.Provider>) a propósito: así
 // el archivo es .ts, no .tsx, y lib/cart/context.test.ts puede importarlo
@@ -22,6 +22,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { bajarCatalogoCarrito } from "./catalogo.ts";
 import { cartReducer, type CartAction } from "./reducer.ts";
 import { reconcile, revisarEntrada, SIN_CAMBIOS, type CambioCarrito } from "./reconcile.ts";
 import {
@@ -83,9 +84,17 @@ type CartContextValue = {
   // durante SSR, así que el primer render del cliente es inevitablemente
   // vacío).
   hydrated: boolean;
+  // false hasta que llega el catálogo. Mientras tanto `items` es el carrito
+  // guardado SIN corregir: alcanza para el contador del nav, pero no para
+  // mostrar precios ni armar un pedido — /carrito espera a que sea true.
+  catalogoListo: boolean;
+  // /carrito entrega acá el catálogo que trae su página.
+  recibirCatalogo: (catalogo: CatalogoSku[]) => void;
   // Devuelve las unidades que de verdad entraron: 0 si no acepta el producto
   // —lo que reconcile() quitaría: agotado, inactivo, fuera del catálogo— o si
-  // la línea ya está en el tope de 99, y menos de las pedidas si lo toca. Con
+  // la línea ya está en el tope de 99, y menos de las pedidas si lo toca. Si el
+  // catálogo todavía no llegó, la línea entra: el botón ya viene deshabilitado
+  // en lo agotado, y si aun así no se puede vender, la quita reconcile(). Con
   // un booleano, 99 en el carrito + 5 decía «Has añadido 5» y lo medía así.
   addItem: (item: NuevoItem) => number;
   removeItem: (sku: string) => void;
@@ -202,12 +211,17 @@ class AlmacenCarrito {
 // cliente nunca vio el aviso de que se había ido, así que no hay nada que
 // desdecir.
 export function CartProvider({
-  catalogo,
+  catalogo: catalogoInicial,
+  cargarCatalogo = bajarCatalogoCarrito,
   children,
 }: {
-  catalogo: CatalogoSku[];
+  // Para quien ya lo tiene al montar. El layout NO lo pasa (./catalogo.ts).
+  catalogo?: CatalogoSku[];
+  cargarCatalogo?: () => Promise<CatalogoSku[]>;
   children: ReactNode;
 }) {
+  const [recibido, setRecibido] = useState<CatalogoSku[] | null>(null);
+  const catalogo = recibido ?? catalogoInicial ?? null;
   // Estado inicial vacío tanto en el server como en el primer render del
   // cliente — localStorage no existe en el server, así que hidratar ahí
   // produciría contenido distinto entre ambos. El carrito real llega en el
@@ -247,22 +261,43 @@ export function CartProvider({
     return () => window.removeEventListener("storage", alCambiarEnOtraPestaña);
   }, [almacen]);
 
+  // Un carrito vacío no tiene nada que corregir: quien no ha agregado nada no
+  // baja el catálogo. Si falla, el contador sigue mostrando lo guardado y se
+  // vuelve a intentar en la próxima carga; /carrito no depende de esto.
+  const faltaCatalogo = hydrated && catalogo === null && guardado.items.length > 0;
+  useEffect(() => {
+    if (!faltaCatalogo) return;
+    let vigente = true;
+    cargarCatalogo().then(
+      (bajado) => {
+        if (vigente) setRecibido(bajado);
+      },
+      () => {},
+    );
+    return () => {
+      vigente = false;
+    };
+  }, [faltaCatalogo, cargarCatalogo]);
+
   // Lo que se muestra: el guardado corregido contra el catálogo. Antes de
-  // hidratar no hay nada que corregir ni que avisar.
+  // hidratar, o de que llegue el catálogo, no hay nada que corregir ni avisar.
   const { cart, cambios } = useMemo(
-    () => (hydrated ? reconcile(guardado, catalogo) : { cart: guardado, cambios: SIN_CAMBIOS }),
+    () =>
+      hydrated && catalogo
+        ? reconcile(guardado, catalogo)
+        : { cart: guardado, cambios: SIN_CAMBIOS },
     [guardado, catalogo, hydrated],
   );
 
   const disponibilidadPorSku = useMemo(
-    () => Object.fromEntries(catalogo.map((p) => [p.sku, p.disponibilidad])),
+    () => Object.fromEntries((catalogo ?? []).map((p) => [p.sku, p.disponibilidad])),
     [catalogo],
   );
 
   const slugPorSku = useMemo(
     () =>
       Object.fromEntries(
-        catalogo.flatMap((p): [string, string][] => (p.slug ? [[p.sku, p.slug]] : [])),
+        (catalogo ?? []).flatMap((p): [string, string][] => (p.slug ? [[p.sku, p.slug]] : [])),
       ),
     [catalogo],
   );
@@ -270,16 +305,20 @@ export function CartProvider({
   const fotoPorSku = useMemo(
     () =>
       Object.fromEntries(
-        catalogo.flatMap((p): [string, string][] => (p.foto ? [[p.sku, p.foto]] : [])),
+        (catalogo ?? []).flatMap((p): [string, string][] => (p.foto ? [[p.sku, p.foto]] : [])),
       ),
     [catalogo],
   );
 
-  const catalogoPorSku = useMemo(() => new Map(catalogo.map((p) => [p.sku, p])), [catalogo]);
+  const catalogoPorSku = useMemo(
+    () => (catalogo ? new Map(catalogo.map((p) => [p.sku, p])) : null),
+    [catalogo],
+  );
 
   // Corrige lo guardado AHORA, no el carrito del último render: entre ese
   // render y la llamada pudo entrar un cambio.
   const descartarCambios = useCallback(() => {
+    if (!catalogo) return;
     // Un carrito que escribió otra pestaña ya viene corregido contra el
     // catálogo de ella: la corrección de ESTA pestaña se aplica en memoria pero
     // no se guarda (ver `#deOtraPestaña`), así no hay bucle entre pestañas. Sí
@@ -300,7 +339,7 @@ export function CartProvider({
   // igual al aplicar lo pendiente, y solo el número del aviso sale de más.
   const addItem = useCallback(
     (item: NuevoItem) => {
-      if ("motivo" in revisarEntrada(catalogoPorSku.get(item.sku))) return 0;
+      if (catalogoPorSku && "motivo" in revisarEntrada(catalogoPorSku.get(item.sku))) return 0;
       const enCarrito = almacen.leer().guardado.items.find((i) => i.sku === item.sku)?.qty ?? 0;
       const agregadas = Math.min(MAX_CANTIDAD_POR_LINEA, enCarrito + item.qty) - enCarrito;
       if (agregadas <= 0) return 0;
@@ -332,6 +371,8 @@ export function CartProvider({
     slugPorSku,
     fotoPorSku,
     hydrated,
+    catalogoListo: catalogo !== null,
+    recibirCatalogo: setRecibido,
     addItem,
     ...acciones,
   };

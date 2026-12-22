@@ -27,9 +27,9 @@ export const listCategories = adapter.listCategories;
 //
 // Pide primero TODO en una página: con el adaptador estático sale en una
 // vuelta. (Con páginas de 24 hacía 14 llamadas por catálogo, y cada una
-// volvía a filtrar los 320 productos, en cada página del sitio: app/layout.tsx
-// la usa.) Si el adaptador topa el tamaño, las páginas siguientes se piden con
-// el tamaño que él devolvió —el único con el que su desplazamiento cuadra—.
+// volvía a filtrar los 320 productos.) Si el adaptador topa el tamaño, las
+// páginas siguientes se piden con el tamaño que él devolvió —el único con el
+// que su desplazamiento cuadra—.
 //
 // Y si una página llega vacía antes de completar el total, LANZA: devolver
 // una lista incompleta en silencio haría que reconcile() quitara del carrito
