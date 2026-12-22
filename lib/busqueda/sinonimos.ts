@@ -251,3 +251,25 @@ export const USO_PALABRAS: Readonly<Record<string, "carro" | "marino" | "motorsp
   cuatrimotos: "motorsports",
   todoterreno: "motorsports",
 };
+
+/**
+ * Cómo se dice una medida en la calle y cómo la publica el fabricante (diciembre
+ * de 2026, hoja «Chat»): quien escribe «bocinas de 6 pulgadas» o «bocina 6”
+ * memphis» busca las de 6.5" (o 6.75"), y «de 5» son las de 5.25". El catálogo
+ * no trae bocinas de 6" ni de 5", así que antes caían a lo más cercano y
+ * mezclaban las de 5.25" con las de 6.5". Vale solo para la medida escrita
+ * con su unidad (`6"`): un 6 suelto es también el de «Stage 6», y «bocinas 6»
+ * sigue mostrando lo más cercano. No es una
+ * equivalencia de montaje (el selector de vehículos sigue sin tenerlas): solo
+ * dice qué se buscó, y la búsqueda lo avisa («Tamaño 6" leído como 6.5"»).
+ * Las claves y los valores van en la forma de `canonizar`.
+ */
+export const MEDIDAS_COMERCIALES: Readonly<Record<string, readonly string[]>> = {
+  '5"': ['5.25"'],
+  '6"': ['6.5"', '6.75"'],
+};
+
+/** Las medidas que una medida escrita también nombra (`6"` → `6.5"`, `6.75"`). */
+export function medidasComercialesDe(medida: string): readonly string[] {
+  return Object.hasOwn(MEDIDAS_COMERCIALES, medida) ? MEDIDAS_COMERCIALES[medida] : [];
+}

@@ -248,8 +248,8 @@ test("la palabra que nombra la categoría pesa más que la que solo aparece en l
 });
 
 test("una palabra que el catálogo trae tal cual no se corrige: «bocina» no es «bobina»", () => {
-  // COR dice «doble bobina» en sus claves; no hay bocinas de 6".
-  const r = buscar([COR, BOC], "bocinas de 6 pulgadas");
+  // COR dice «doble bobina» en sus claves; no hay bocinas de 7".
+  const r = buscar([COR, BOC], "bocinas de 7 pulgadas");
   assert.equal(r.modo, "cercana");
   assert.deepEqual(skus(r), ["MJP6"]);
   // Lo que nadie trae sigue corrigiéndose.
@@ -285,7 +285,9 @@ const BOC8 = bocina('8"', "A8");
 const BOCINAS = [BOC525, BOC, BOC69, BOC8];
 
 test("cercana: sin la medida pedida, la más cercana de arriba y la de abajo", () => {
-  const r = buscar(BOCINAS, "bocinas de 6 pulgadas");
+  // Un número suelto junto a la palabra se lee como pulgadas. (Con la unidad,
+  // «6 pulgadas» es la medida comercial de 6.5": ver abajo.)
+  const r = buscar(BOCINAS, "bocinas 6");
   assert.equal(r.modo, "cercana");
   assert.equal(r.cercania, 'Ninguno es de 6". Los más cercanos son de 5.25" y 6.5".');
   // Primero la más cercana: 6.5" está a media pulgada, 5.25" a tres cuartos.
@@ -293,11 +295,62 @@ test("cercana: sin la medida pedida, la más cercana de arriba y la de abajo", (
     r.productos.map((p) => p.sku),
     ["MJP6", "A525"],
   );
-  // Un número suelto junto a la palabra se lee como pulgadas.
-  assert.deepEqual(
-    buscar(BOCINAS, "bocinas 6").productos.map((p) => p.sku),
-    ["MJP6", "A525"],
-  );
+  const siete = buscar(BOCINAS, "bocinas de 7 pulgadas");
+  assert.equal(siete.modo, "cercana");
+  assert.equal(siete.cercania, 'Ninguno es de 7". Los más cercanos son de 6.5" y 8".');
+});
+
+test('medida comercial: «6 pulgadas» son las de 6.5", y se avisa', () => {
+  for (const consulta of ["bocinas de 6 pulgadas", "bocina 6” memphis", "bocinas 6 in"]) {
+    const r = buscar(BOCINAS, consulta);
+    assert.equal(r.modo, "exacta", consulta);
+    assert.deepEqual(skus(r), ["MJP6"], consulta);
+    assert.deepEqual(r.aplicados, ['Tamaño 6" leído como 6.5"'], consulta);
+    assert.equal(r.cercania, null, consulta);
+  }
+  // «de 5» son las de 5.25".
+  const cinco = buscar(BOCINAS, "bocinas de 5 pulgadas");
+  assert.deepEqual(skus(cinco), ["A525"]);
+  assert.deepEqual(cinco.aplicados, ['Tamaño 5" leído como 5.25"']);
+  // Escrita tal cual, sin aviso. Y una 6x9" sigue siendo otra medida.
+  assert.deepEqual(buscar(BOCINAS, "bocinas de 6.5 pulgadas").aplicados, []);
+  assert.ok(!buscar(BOCINAS, "bocinas de 6 pulgadas").productos.some((p) => p.sku === "A69"));
+});
+
+test('medida comercial: si hay de 6" tal cual, también salen, y el aviso nombra solo lo que entró', () => {
+  // El catálogo no trae bocinas de 6", y por eso `medida` no lo acepta.
+  const de6 = producto('Bocinas coaxiales de 6" A6', "X", "A6", {
+    categoria: "Bocinas",
+    pulgadas: 6,
+    claves: '6"',
+  });
+  const r = buscar([de6, BOC, BOC525], "bocinas de 6 pulgadas");
+  assert.deepEqual(skus(r), ["A6", "MJP6"]);
+  assert.deepEqual(r.aplicados, ['Tamaño 6" leído como 6.5"']);
+  assert.deepEqual(buscar([de6], "bocinas de 6 pulgadas").aplicados, []);
+});
+
+test("categoría nombrada: los de esa categoría antes que un accesorio que la menciona", () => {
+  // El nombre del alza trae la consulta entera («bocinas de 6.5"»), y antes
+  // salía primero; la rejilla empataba con el subwoofer.
+  const alza = producto('Alza para bocinas de 6.5"', "KBT", "KSM-8", {
+    categoria: "Accesorios",
+    precioCents: 15000,
+    destacado: true,
+  });
+  const rejilla = producto('Rejilla para subwoofer de 12" PRXG12', "Memphis", "PRXG12", {
+    categoria: "Accesorios",
+    destacado: true,
+  });
+  const sub = producto('Subwoofer Power Reference de 12" PRX12FT', "Memphis", "PRX12FT", {
+    pulgadas: 12,
+    claves: clavesDeAtributos({ medida: '12"' }),
+  });
+  const porSku = (r: { productos: ProductoBuscable[] }) => r.productos.map((p) => p.sku);
+  assert.deepEqual(porSku(buscar([alza, BOC], 'bocinas de 6.5"')), ["MJP6", "KSM-8"]);
+  assert.deepEqual(porSku(buscar([rejilla, sub], "subwoofer 12 memphis")), ["PRX12FT", "PRXG12"]);
+  // Un código escrito sigue mandando.
+  assert.deepEqual(porSku(buscar([alza, BOC], "KSM-8"))[0], "KSM-8");
 });
 
 test("cercana: una 6x9 es otra medida; sale con «6x9», no con «6»", () => {
@@ -344,7 +397,7 @@ test("cercana: potencia", () => {
 });
 
 test("cercana: con dos datos que faltan no se adivina cuál soltar", () => {
-  const r = buscar(BOCINAS, "bocinas 6 pulgadas menos de 100");
+  const r = buscar(BOCINAS, "bocinas 7 pulgadas menos de 100");
   assert.notEqual(r.modo, "cercana");
   assert.equal(r.cercania, null);
 });
@@ -703,6 +756,51 @@ test("interpretar: rangos con «a» y unidad al final, sin «de/entre» al frent
       consulta,
     );
   }
+});
+
+test("interpretar: «alrededor de Q 1,250» es un rango de ±20 %", () => {
+  const casos: [string, string, number, number][] = [
+    ["bocina de 6.5 pulgadas alrededor de q1250", "precio", 1000, 1500],
+    ["bocinas aproximadamente 1000 quetzales", "precio", 800, 1200],
+    ["bocinas como de 1000", "precio", 800, 1200],
+    ["sub cerca de Q 2,000", "precio", 1600, 2400],
+    ["amplificador de unos 500 w", "potencia", 400, 600],
+  ];
+  for (const [consulta, campo, min, max] of casos) {
+    const { restricciones, resto } = interpretar(normalizar(consulta));
+    assert.equal(restricciones.length, 1, consulta);
+    assert.deepEqual(
+      [restricciones[0].campo, restricciones[0].min, restricciones[0].max],
+      [campo, min, max],
+      consulta,
+    );
+    assert.doesNotMatch(resto, /alrededor|aproximadamente|cerca|unos|como/, consulta);
+  }
+  // «como máximo» sigue siendo una cota, y una medida aproximada se queda como texto.
+  const maximo = interpretar(normalizar("bocinas como maximo 1000")).restricciones;
+  assert.deepEqual([maximo[0]?.min, maximo[0]?.max], [undefined, 1000]);
+  assert.deepEqual(interpretar(normalizar("unos 6 pulgadas")).restricciones, []);
+  // Y la búsqueda deja de caer a la parcial.
+  const caras = producto('Bocinas de 6.5" CARA', "X", "CARA", {
+    categoria: "Bocinas",
+    precioCents: 500000,
+    pulgadas: 6.5,
+    claves: '6.5"',
+  });
+  const media = producto('Bocinas de 6.5" MEDIA', "X", "MEDIA", {
+    categoria: "Bocinas",
+    precioCents: 125000,
+    pulgadas: 6.5,
+    claves: '6.5"',
+  });
+  const r = buscar([caras, media], "bocina de 6.5 pulgadas alrededor de q1250");
+  assert.equal(r.modo, "exacta");
+  assert.deepEqual(skus(r), ["MEDIA"]);
+  // formatQ separa la Q con un espacio duro.
+  assert.deepEqual(
+    r.aplicados.map((a) => a.replace(/\u00A0/g, " ")),
+    ["Precio entre Q 1,000.00 y Q 1,500.00"],
+  );
 });
 
 test("interpretar: «a» y «y» entre números sin unidad no son un rango", () => {
