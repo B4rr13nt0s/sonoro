@@ -77,6 +77,12 @@ export function canonizar(texto: string): string {
       // 6 por 9 → 6x9: solo las ovaladas que existen («2 por 1» no es una medida).
       .replace(OVALADA_CON_POR, "$1x$2")
       .replace(/[”“″]/g, '"')
+      // 6 1/2, 5 1/4, 6-3/4 y «6 y medio»: medidas de bocina escritas como
+      // fracción. «7/8"» solo, sin entero delante, se queda como está.
+      .replace(FRACCION_DE_PULGADA, (_, entero: string, fraccion: string) => {
+        return `${Number(entero) + FRACCIONES[fraccion]}"`;
+      })
+      .replace(Y_MEDIO, '$1.5"')
       // 1,600 → 1600 (miles) y 6,5 → 6.5 (decimal)
       .replace(/(\d),(\d{3})(?!\d)/g, "$1$2")
       .replace(/(\d),(\d)/g, "$1.$2")
@@ -92,7 +98,7 @@ export function canonizar(texto: string): string {
         /(?<![\d.x])(\d+(?:\.\d+)?)\s*(?:"|''|pulgadas?|pulg\.?|plg|inch(?:es)?|in(?![a-z]))/g,
         '$1"',
       )
-      .replace(/(\d+)\s*(?:ohms?|ω)(?![a-z])/g, "$1ohm")
+      .replace(/(\d+)\s*(?:ohms?|ohmios?|ω)(?![a-z])/g, "$1ohm")
       .replace(/(\d+)\s*(?:w|watts?|vatios?)(?![a-z0-9])/g, "$1w")
       .replace(/(\d+)\s*(?:canales|canal|ch)(?![a-z0-9])/g, "$1ch canales")
       .replace(/(\d+(?:\.\d+)?)\s*mm(?![a-z])/g, "$1mm")
@@ -102,6 +108,17 @@ export function canonizar(texto: string): string {
       .replace(/(\d+)\s*awg/g, "$1awg")
   );
 }
+
+const COMILLA_O_PULGADAS = String.raw`(?:\s*(?:"|''|pulgadas?|pulg\.?|plg|in(?![a-z])))?`;
+const FRACCIONES: Readonly<Record<string, number>> = { "1/2": 0.5, "1/4": 0.25, "3/4": 0.75 };
+const FRACCION_DE_PULGADA = new RegExp(
+  String.raw`(?<![\w./])([3-9]|1[0-5])[\s-]+(1\/2|1\/4|3\/4)(?![\w/])${COMILLA_O_PULGADAS}`,
+  "g",
+);
+const Y_MEDIO = new RegExp(
+  String.raw`(?<![\w./])([3-9])\s+y\s+medi[oa](?![a-z])${COMILLA_O_PULGADAS}`,
+  "g",
+);
 
 // Los números que se escriben con letras delante de una unidad. «un»/«una»
 // solo valen así: «un din», «una vía», «un canal».
@@ -610,8 +627,8 @@ const RANGO_CON_GUION = new RegExp(
 // Menos y más, con y sin el número incluido: «hasta 1000» llega a 1000;
 // «menos de 1000» no.
 const MAXIMO_EXCLUYE =
-  "menos de|menos que|menor a|menor que|bajo|debajo de|por debajo de|inferior a";
-const MAXIMO_INCLUYE = "hasta|maximo|como maximo|no mas de|a lo mucho";
+  "menos de|menos que|menor a|menor que|menor de|bajo|debajo de|por debajo de|abajo de|inferior a";
+const MAXIMO_INCLUYE = "hasta|maximo|maximo de|como maximo|como maximo de|no mas de|a lo mucho";
 const MINIMO_EXCLUYE = "mas de|mas que|mayor a|mayor que|arriba de|por encima de|superior a|sobre";
 const MINIMO_INCLUYE = "desde|minimo|como minimo|al menos|a partir de";
 
@@ -633,6 +650,53 @@ const MARGEN_APROXIMADO = 0.2;
 // Sin unidad ni «Q», un número es un precio, pero solo de Q 50 para arriba:
 // debajo de eso es casi seguro otra cosa («menos de 12»).
 const PRECIO_MINIMO_SIN_UNIDAD = 50;
+
+// «Que no cueste más de 1500» es un tope, no un mínimo: la negación se lleva a
+// la forma que COMPARACION ya entiende antes de leer los números. «No, más de
+// 1500» (con coma) no es una negación.
+const NEGACION = String.raw`\b(?:no|sin)\s+(?:(?:me|que|quiero|queremos|puedo|deseo|sea|sean|cueste|cuesten|valga|salga|gaste|gastar|pagar)\s+){0,3}`;
+const ANTES_DEL_NUMERO = String.raw`(?=\s+q?\.?\s*\d)`;
+const NEGADOS: readonly [RegExp, string][] = [
+  [
+    new RegExp(
+      String.raw`${NEGACION}(?:mas\s+(?:de|que)|mayor\s+(?:a|que|de)|arriba\s+de)${ANTES_DEL_NUMERO}`,
+      "g",
+    ),
+    "no mas de",
+  ],
+  [
+    new RegExp(
+      String.raw`${NEGACION}(?:pase|pasen|pasar|pasarme|pasarse|supere|superen|exceda|excedan)(?:\s+(?:de|los|las))?${ANTES_DEL_NUMERO}`,
+      "g",
+    ),
+    "no mas de",
+  ],
+  [
+    new RegExp(
+      String.raw`${NEGACION}(?:menos\s+(?:de|que)|menor\s+(?:a|que|de))${ANTES_DEL_NUMERO}`,
+      "g",
+    ),
+    "como minimo",
+  ],
+];
+// «1500 o menos», «500 W para arriba»: la comparación va después del número.
+const COMPARACION_DETRAS = new RegExp(
+  String.raw`(?<![\w.-])((?:q\.?\s*)?\d+(?:\.\d+)?(?:\s*(?:w|"|ch(?:\s+canales)?|quetzales?))?)\s+(o menos|para abajo|o mas|para arriba)\b`,
+  "g",
+);
+
+// «Tengo 1500», «mi presupuesto es de Q 1500»: un tope. No «tengo 1500 watts».
+const PRESUPUESTO =
+  /\b(?:tengo|(?:mi )?presupuesto(?: es| son)?(?: de)?)\s+(?=(?:q\.?\s*)?\d{3,}(?![\d.]*\s*(?:w|ch|"|x|canal)))/g;
+
+function ordenarComparaciones(texto: string): string {
+  const sinPresupuesto = texto.replace(PRESUPUESTO, "hasta ");
+  return NEGADOS.reduce((t, [patron, forma]) => t.replace(patron, forma), sinPresupuesto).replace(
+    COMPARACION_DETRAS,
+    (_, numero: string, cual: string) =>
+      `${cual === "o menos" || cual === "para abajo" ? "hasta" : "desde"} ${numero}`,
+  );
+}
 
 type Grupos = Record<string, string | undefined>;
 
@@ -703,7 +767,7 @@ export interface Interpretacion {
  * queda en `resto` y se busca como texto, como siempre.
  */
 export function interpretar(consultaNormalizada: string): Interpretacion {
-  let texto = canonizar(consultaNormalizada);
+  let texto = ordenarComparaciones(canonizar(consultaNormalizada));
   const hayPotencia = /\b(?:potencia|rms|vatios?|watts?)\b/.test(texto);
   const restricciones: Restriccion[] = [];
 
