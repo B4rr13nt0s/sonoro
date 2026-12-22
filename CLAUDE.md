@@ -67,6 +67,7 @@ Una línea bajo pedido lleva al final la misma marca que su etiqueta: `1x Tweete
 - **Lo agotado no se agrega al carrito.** En la ficha y en `/comparar`, el botón «Agregar al carrito» de un producto agotado queda gris, deshabilitado y dice «Agotado» (`claseBotonInactivo` en `components/ui/boton.ts`, el mismo gris de la confirmación «Has añadido…»); la ficha esconde además el selector de cantidad. Una línea que ya estaba en el carrito y se agotó después **se quita al abrirlo** (`reconcile`, tipo `eliminado_agotado`), con su aviso: «Se quitó X del carrito: está agotado.» Hasta que `/carrito` la quita, la línea sigue en `localStorage` pero fuera de todo lo que se muestra, se cuenta y se pide; si el producto vuelve a estar disponible antes, reaparece — el cliente nunca vio el aviso de que se había ido. Borrarla antes, sin aviso, obligaría a volver a guardar los avisos aparte.
 - **Máximo 99 unidades por línea** (`MAX_CANTIDAD_POR_LINEA`), aplicado en el reducer y no solo en la interfaz.
 - El número va en `NEXT_PUBLIC_WHATSAPP_NUMBER`. Nunca incrustado en el código.
+- **El catálogo del carrito no va en el layout** (diciembre de 2026, `lib/cart/catalogo.ts`). `app/layout.tsx` se lo pasaba a `CartProvider`, y todo lo que un layout le pasa a un componente cliente queda escrito en CADA página, varias veces por página (HTML, `.rsc` y segmentos): 84 MB de cada publicación. Ahora lo trae `/carrito` en su propia página —ahí se arma el pedido, y no puede depender de una descarga que falle—, y el resto del sitio lo baja de `/carrito/catalogo.json` **solo si hay algo en el carrito**, para que el contador del nav no cuente lo que ya no se vende. Mientras no llega (`catalogoListo` en `false`) el contador muestra lo guardado sin corregir, `addItem` acepta la línea y `/carrito` no muestra nada. `e2e/carrito-catalogo.spec.ts` falla si la lista vuelve a las páginas. No pasar listas del catálogo desde el layout.
 - **El estado del carrito no conoce WhatsApp.** WhatsApp es un consumidor del carrito, igual que lo será el checkout en el futuro.
 
 **Estructura del ítem** (diseñada como si ya hubiera pagos):
@@ -267,6 +268,7 @@ Antes de imprenta o bordado, convertir el texto de los SVG a curvas.
 /legal/privacidad
 /legal/garantias
 /chat/catalogo.json                 Catálogo del chat (estático, noindex)
+/carrito/catalogo.json              Catálogo mínimo del carrito (estático, noindex)
 /buscar/vehiculos.json              Datos del selector de vehículos (estático, noindex)
 /api/chat-log                      Registro anónimo del chat (siempre 204)
 /admin                             Administrador (contraseña, noindex; no se enlaza): lleva a /admin/cotizador

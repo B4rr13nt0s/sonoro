@@ -1,0 +1,118 @@
+// El catálogo del carrito no va en cada página (lib/cart/catalogo.ts): lo trae
+// /carrito, y el resto lo baja solo si hay algo en el carrito.
+import { readFileSync } from "node:fs";
+
+import { expect, test, type Page } from "@playwright/test";
+
+import { formatQ } from "../lib/format/precio.ts";
+
+const CATALOGO = JSON.parse(readFileSync("data/catalog.json", "utf-8")) as {
+  sku: string;
+  slug: string;
+  nombre: string;
+  precioCents: number;
+  activo: boolean;
+  disponibilidad: string;
+}[];
+const VENDIBLES = CATALOGO.filter((p) => p.activo && p.disponibilidad === "disponible");
+const PRODUCTO = VENDIBLES[0];
+const RUTA = "/carrito/catalogo.json";
+const PRECIO_VIEJO = PRODUCTO.precioCents + 10000;
+
+// Un carrito de antes: un precio que cambió y un producto que ya no existe.
+async function conCarritoViejo(page: Page) {
+  const fecha = "2026-01-01T00:00:00.000Z";
+  const linea = (sku: string, nombreSnapshot: string, unitPriceCents: number) => ({
+    sku,
+    qty: 1,
+    unitPriceCents,
+    currency: "GTQ",
+    nombreSnapshot,
+    imagenSnapshot: null,
+    addedAt: fecha,
+  });
+  await page.goto("/legal/terminos");
+  await page.evaluate(
+    (carrito) => localStorage.setItem("sonoro:cart", carrito),
+    JSON.stringify({
+      schemaVersion: 1,
+      items: [
+        linea(PRODUCTO.sku, PRODUCTO.nombre, PRECIO_VIEJO),
+        linea("NO-EXISTE-1", "Producto retirado", 50000),
+      ],
+      createdAt: fecha,
+      updatedAt: fecha,
+    }),
+  );
+}
+
+async function esperarCarritoCorregido(page: Page) {
+  await expect(
+    page.getByText(
+      `El precio de ${PRODUCTO.nombre} cambió de ${formatQ(PRECIO_VIEJO)} a ${formatQ(PRODUCTO.precioCents)}.`,
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Se quitó Producto retirado del carrito: ya no está a la venta."),
+  ).toBeVisible();
+  const href = await page.getByRole("link", { name: "Pedir por WhatsApp" }).getAttribute("href");
+  const mensaje = new URL(href ?? "").searchParams.get("text") ?? "";
+  expect(mensaje).toContain(formatQ(PRODUCTO.precioCents));
+  expect(mensaje).not.toContain(formatQ(PRECIO_VIEJO));
+  expect(mensaje).not.toContain("Producto retirado");
+}
+
+test("ninguna página lleva el catálogo del carrito, salvo /carrito", async ({ request }) => {
+  // La ficha de un producto no tiene por qué nombrar los slugs de todos los
+  // demás: antes los traía los 300 y pico.
+  const slugsEn = (html: string) => CATALOGO.filter((p) => html.includes(p.slug)).length;
+  for (const ruta of [`/producto/${PRODUCTO.slug}`, "/nosotros", "/marcas", "/legal/terminos"]) {
+    expect(slugsEn(await (await request.get(ruta)).text()), ruta).toBeLessThan(30);
+  }
+  expect(slugsEn(await (await request.get("/carrito")).text())).toBe(CATALOGO.length);
+});
+
+test("con el carrito vacío no se baja el catálogo; al agregar, una vez", async ({ page }) => {
+  const pedidos: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname === RUTA) pedidos.push(r.url());
+  });
+  await page.goto(`/producto/${PRODUCTO.slug}`);
+  const boton = page.getByRole("button", { name: "Agregar al carrito" });
+  await expect(boton).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(pedidos).toHaveLength(0);
+
+  const respuesta = page.waitForResponse((r) => new URL(r.url()).pathname === RUTA);
+  await boton.click();
+  await expect(page.getByRole("button", { name: /^Has añadido 1/ })).toBeVisible();
+  const recibida = await respuesta;
+  expect(recibida.status()).toBe(200);
+  expect(recibida.headers()["x-robots-tag"]).toBe("noindex");
+  await expect(page.getByRole("link", { name: /^Carrito\s*1$/ }).first()).toBeVisible();
+  expect(pedidos).toHaveLength(1);
+});
+
+test("el contador del nav descuenta lo que ya no se vende", async ({ page }) => {
+  await conCarritoViejo(page);
+  await page.goto("/nosotros");
+  await expect(page.getByRole("link", { name: /^Carrito\s*1$/ }).first()).toBeVisible();
+});
+
+test("/carrito corrige y avisa aunque la descarga del catálogo falle", async ({ page }) => {
+  await page.route(`**${RUTA}`, (r) => r.abort());
+  await conCarritoViejo(page);
+  await page.goto("/carrito");
+  await esperarCarritoCorregido(page);
+});
+
+test("llegar a /carrito desde el nav, sin recargar, también corrige", async ({ page }) => {
+  await page.route(`**${RUTA}`, (r) => r.abort());
+  await conCarritoViejo(page);
+  await page.goto("/nosotros");
+  // Sin catálogo, el contador muestra lo guardado.
+  const enlace = page.getByRole("link", { name: /^Carrito\s*2$/ }).first();
+  await enlace.click();
+  await expect(page).toHaveURL(/\/carrito$/);
+  await esperarCarritoCorregido(page);
+});

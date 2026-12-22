@@ -6,8 +6,6 @@ import { LanzadorChat } from "@/components/chat/LanzadorChat";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { CartProvider } from "@/lib/cart/index.ts";
-import type { CatalogoSku } from "@/lib/cart/index.ts";
-import { listAllProducts } from "@/lib/catalog/index.ts";
 import { chatHabilitado } from "@/lib/chat/bandera.ts";
 import type { Contexto } from "@/lib/chat/tipos.ts";
 import { SUFIJO_TITULO } from "@/lib/seo/metadata.ts";
@@ -77,27 +75,7 @@ function contactoDelNegocio(): Contexto["contacto"] {
   };
 }
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  // CartProvider corre en el navegador y no puede leer el catálogo (el
-  // adaptador de lib/catalog usa el filesystem) — este Server Component se
-  // lo trae una vez, igual que /buscar hace con SearchExperience, y le pasa
-  // solo lo que reconcile() necesita, no el Producto completo.
-  const productos = await listAllProducts();
-  // Solo lo que necesita reconcile() del carrito, no el Producto completo.
-  //
-  // Llevaba también `categoria`, que era lo único que usaba
-  // ComparadorProvider; salió junto con los accesos al comparador (ver abajo).
-  // Si el comparador vuelve, hay que devolver ese campo y su tipo
-  // CatalogoComparable, o el provider no compila.
-  const catalogo = productos.map((p) => ({
-    sku: p.sku,
-    slug: p.slug,
-    foto: p.imagenes[0]?.url,
-    activo: p.activo,
-    disponibilidad: p.disponibilidad,
-    precioCents: p.precioCents,
-  })) satisfies CatalogoSku[];
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
@@ -114,8 +92,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             alrededor de esto, <BarraComparador /> al final, y los
             <CompararToggle /> de components/catalog/ProductCard.tsx y
             app/producto/[slug]/page.tsx. Nada de components/comparador/ ni de
-            lib/comparador/ se tocó. */}
-        <CartProvider catalogo={catalogo}>
+            lib/comparador/ se tocó. ComparadorProvider necesita un catálogo con
+            `categoria` (CatalogoComparable): que lo reciba como el carrito
+            (lib/cart/catalogo.ts), no desde este layout. */}
+        {/* Sin el catálogo: lo que se le pase a un Client Component desde este
+            layout queda escrito en TODAS las páginas, varias veces por página
+            (lib/cart/catalogo.ts). */}
+        <CartProvider>
           {/* Saltar al contenido: invisible hasta que el teclado lo enfoca.
               El nav lleva ocho categorías más marcas, nosotros, buscar y
               carrito — sin esto, quien navega con teclado o lector de

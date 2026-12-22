@@ -47,10 +47,9 @@ export function crearCarritoVacio(now: string): Cart {
 }
 
 // Vista mínima del catálogo que necesita reconcile() (./reconcile.ts) — no
-// el Producto completo de lib/catalog. Un Server Component (hoy
-// app/layout.tsx) la arma desde lib/catalog y se la pasa a CartProvider,
-// porque el adaptador de catálogo lee el filesystem y no corre en el
-// navegador (mismo patrón que /buscar con SearchExperience).
+// el Producto completo de lib/catalog. La arma catalogoParaCarrito()
+// (./catalogo.ts) en el servidor, porque el adaptador de catálogo lee el
+// filesystem y no corre en el navegador.
 export type CatalogoSku = {
   sku: string;
   // Para que /carrito enlace cada línea a su ficha. Opcional: reconcile() no
