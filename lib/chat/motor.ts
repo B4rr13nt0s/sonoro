@@ -290,6 +290,10 @@ function productosDeBase(
   productos: readonly ProductoBuscable[],
 ): { lista: ProductoBuscable[]; resultado: ResultadoBusqueda | null } {
   if (base.tipo === "texto") {
+    // Sin nada escrito (la consulta era solo una marca, ya quitada): todo.
+    if (base.consulta.trim() === "") {
+      return { lista: [...productos].sort(compararRelevancia), resultado: null };
+    }
     const resultado = buscar(productos, base.consulta, compararRelevancia);
     return { lista: resultado.productos, resultado };
   }
@@ -480,7 +484,7 @@ function responderSeguimiento(
   if (!busqueda) return saludo(estado);
   if (productos === null) return sinCatalogo(estado);
 
-  const nueva = aplicarCambios(busqueda, cambios);
+  const nueva = aplicarCambios(busqueda, cambios, marcas);
   const { lista, acotada, resultado } = listaDe(nueva, productos, marcas);
   const visible = visibleDe(nueva.base);
   const consultaBase = nueva.base.tipo === "texto" ? nueva.base.consulta : null;

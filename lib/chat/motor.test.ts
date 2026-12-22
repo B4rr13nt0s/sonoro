@@ -1235,3 +1235,28 @@ test("referencia sin dueño: con otra cosa al lado sigue siendo una búsqueda", 
     assert.ok(!textos(r.bloques).includes(TEXTO_PEDIR_PRODUCTO), t);
   }
 });
+
+test("conversación real: cambiar de marca muestra la otra, y 6 pulgadas incluye las de 6.5", async () => {
+  const { MARCAS, PRODUCTOS_ACTIVOS } = await import("../../pruebas/datos.ts");
+  const { tarjetasBuscables } = await import("../catalog/buscables.ts");
+  const productos = tarjetasBuscables(PRODUCTOS_ACTIVOS);
+  const marcaDeSku = new Map(productos.map((p) => [p.sku, p.marca]));
+  const contexto: Contexto = { productos, marcas: MARCAS, contacto: {} };
+  const conversar = (...textos: string[]) => {
+    let estado: Estado = ESTADO_INICIAL;
+    let bloques: Bloque[] = [];
+    for (const texto of textos) {
+      ({ estado, bloques } = responder(estado, { tipo: "texto", texto }, contexto));
+    }
+    const lista = bloques.find((b) => b.tipo === "productos");
+    return lista?.tipo === "productos" ? lista : null;
+  };
+  const otra = conversar("bocinas memphis", "y rockford?");
+  assert.ok(otra, "no mostró productos");
+  assert.ok(otra.skus.every((s) => marcaDeSku.get(s) === "Rockford Fosgate"));
+  const sin = conversar("bocinas memphis", "quita la marca");
+  assert.ok(sin, "no mostró productos");
+  assert.ok(sin.total > (conversar("bocinas memphis")?.total ?? 0));
+  assert.ok((conversar("memphis", "y rockford?")?.total ?? 0) > 0);
+  assert.ok((conversar("bocinas", "6 pulgadas")?.total ?? 0) > 0);
+});
