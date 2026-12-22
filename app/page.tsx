@@ -96,7 +96,7 @@ type TarjetaCategoria = Bloque & {
 
 const TARJETAS_CATEGORIA: Record<SlugCategoria, TarjetaCategoria> = {
   bocinas: {
-    descripcion: 'Coaxiales y de componentes, de 4" a 6×9".',
+    descripcion: 'Coaxiales y de componentes, de 3.5" a 8" y 6×9".',
     area: "lg:col-start-1 lg:col-span-2 lg:row-start-1 lg:row-span-2",
     columnas: 2,
     fotos: [
