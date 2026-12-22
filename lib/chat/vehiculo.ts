@@ -121,6 +121,40 @@ function nombraMarca(escrito: readonly string[], m: Modelo): boolean {
   );
 }
 
+/** Los modelos cuyo nombre aparece en lo escrito. */
+function candidatosDe(
+  escrito: readonly string[],
+  modelos: readonly Modelo[],
+  ambiguos: ReadonlySet<string>,
+  anio: number | undefined,
+): Modelo[] {
+  return modelos.filter((m) => {
+    const calza = contiene(escrito, m.palabrasModelo) || contieneCompacto(escrito, m.compacto);
+    if (!calza) return false;
+    const marcaEscrita = nombraMarca(escrito, m);
+    // Un nombre que también es un producto («fit») necesita marca o año.
+    if (ambiguos.has(m.modeloSlug) && anio === undefined && !marcaEscrita) return false;
+    // Un modelo que es solo un número («80», «911», «4000») necesita su marca:
+    // sin ella, «bocinas de 80 watts» o «bocinas 90 db» abrían «Audi 80».
+    return !/^\d+$/.test(m.compacto) || marcaEscrita;
+  });
+}
+
+const loTuvo = (m: Modelo, anio: number, vehiculos: readonly Vehiculo[]): boolean =>
+  vehiculos.some(
+    (v) =>
+      v.marcaSlug === m.marcaSlug &&
+      v.modeloSlug === m.modeloSlug &&
+      v.desde <= anio &&
+      anio <= v.hasta,
+  );
+
+/** Los de nombre más largo: «cr v» antes que «v». */
+function losMasLargos(candidatos: readonly Modelo[]): Modelo[] {
+  const largo = Math.max(...candidatos.map((m) => m.compacto.length));
+  return candidatos.filter((m) => m.compacto.length === largo);
+}
+
 /**
  * De los modelos cuyo nombre aparece en lo escrito, el que el cliente quiso
  * decir: el de la marca que escribió, y entre esos el de nombre más largo
@@ -137,21 +171,38 @@ function elegirModelo(
 ): Modelo | null {
   if (candidatos.length === 0) return null;
   const conMarca = candidatos.filter((m) => nombraMarca(escrito, m));
-  let grupo = conMarca.length > 0 ? conMarca : candidatos;
-  const largo = Math.max(...grupo.map((m) => m.compacto.length));
-  grupo = grupo.filter((m) => m.compacto.length === largo);
+  const grupo = losMasLargos(conMarca.length > 0 ? conMarca : candidatos);
   if (new Set(grupo.map((m) => m.marcaSlug)).size === 1) return grupo[0];
   if (anio === undefined) return null;
-  const queLoTuvieron = grupo.filter((m) =>
-    vehiculos.some(
-      (v) =>
-        v.marcaSlug === m.marcaSlug &&
-        v.modeloSlug === m.modeloSlug &&
-        v.desde <= anio &&
-        anio <= v.hasta,
-    ),
-  );
+  const queLoTuvieron = grupo.filter((m) => loTuvo(m, anio, vehiculos));
   return queLoTuvieron.length === 1 ? queLoTuvieron[0] : null;
+}
+
+/**
+ * Las marcas entre las que duda un nombre de modelo escrito sin marca
+ * («Sprinter 2008»: Dodge o Mercedes-Benz), cuando ni el año lo decide; las
+ * que lo tuvieron ese año, si alguna. `null` si no hay duda, o si se escribió
+ * una marca que no lo hace.
+ */
+export function marcasEnDuda(
+  texto: string,
+  vehiculos: readonly Vehiculo[],
+  ambiguos: ReadonlySet<string>,
+  anioActual: number = new Date().getFullYear(),
+): { modelo: string; marcas: string[] } | null {
+  const escrito = palabras(texto);
+  const anio = leerAnio(escrito, anioActual);
+  const modelos = modelosDe(vehiculos);
+  const candidatos = candidatosDe(escrito, modelos, ambiguos, anio);
+  if (candidatos.length === 0 || modelos.some((m) => nombraMarca(escrito, m))) return null;
+  if (elegirModelo(candidatos, escrito, vehiculos, anio)) return null;
+  const grupo = losMasLargos(candidatos);
+  const delAnio = anio === undefined ? grupo : grupo.filter((m) => loTuvo(m, anio, vehiculos));
+  const filas = (delAnio.length > 0 ? delAnio : grupo).flatMap(
+    (m) =>
+      vehiculos.find((v) => v.marcaSlug === m.marcaSlug && v.modeloSlug === m.modeloSlug) ?? [],
+  );
+  return filas.length === 0 ? null : { modelo: filas[0].modelo, marcas: filas.map((v) => v.marca) };
 }
 
 /**
@@ -172,18 +223,7 @@ export function leerVehiculo(
   const modelos = modelosDe(vehiculos);
   const conAnio = (sel: Seleccion): Seleccion => (anio === undefined ? sel : { ...sel, anio });
 
-  const candidatos: Modelo[] = [];
-  for (const m of modelos) {
-    const calza = contiene(escrito, m.palabrasModelo) || contieneCompacto(escrito, m.compacto);
-    if (!calza) continue;
-    const marcaEscrita = nombraMarca(escrito, m);
-    // Un nombre que también es un producto («fit») necesita marca o año.
-    if (ambiguos.has(m.modeloSlug) && anio === undefined && !marcaEscrita) continue;
-    // Un modelo que es solo un número («80», «911», «4000») necesita su marca:
-    // sin ella, «bocinas de 80 watts» o «bocinas 90 db» abrían «Audi 80».
-    if (/^\d+$/.test(m.compacto) && !marcaEscrita) continue;
-    candidatos.push(m);
-  }
+  const candidatos = candidatosDe(escrito, modelos, ambiguos, anio);
   const elegido = elegirModelo(candidatos, escrito, vehiculos, anio);
   if (elegido) return conAnio({ marca: elegido.marcaSlug, modelo: elegido.modeloSlug });
   // Un nombre compartido por varias marcas («pickup», «lancer») que ni la

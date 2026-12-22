@@ -519,3 +519,71 @@ test("precios y preciosProducto coinciden con lo que muestra cada resultado", as
 test("cargarContextoBot lee los datos publicados y se memoriza", async () => {
   assert.equal(await cargarContextoBot(), await cargarContextoBot());
 });
+
+test("compatibilidad_vehiculo: cada versión de la guía, escrita tal cual, se reconoce", async () => {
+  const filas = ctx.datosVehiculos.vehiculos;
+  const vistos = new Set<string>();
+  const fallos: string[] = [];
+  for (const v of filas) {
+    for (let anio = v.desde; anio <= v.hasta; anio += 1) {
+      const carro = `${v.marca} ${v.modelo} ${anio}`;
+      if (vistos.has(carro)) continue;
+      vistos.add(carro);
+      const versiones = [
+        ...new Set(
+          filas
+            .filter((o) => o.marca === v.marca && o.modelo === v.modelo)
+            .filter((o) => o.desde <= anio && anio <= o.hasta)
+            .flatMap((o) => (o.version ? [o.version] : [])),
+        ),
+      ];
+      // Con una sola no hay nada que elegir: la prueba es entre varias.
+      if (versiones.length < 2) continue;
+      for (const version of versiones) {
+        const r = await correr("compatibilidad_vehiculo", { texto: `${carro} ${version}` });
+        if (r.json.vehiculo !== `${carro} ${version}`) fallos.push(`${carro} ${version}`);
+      }
+    }
+  }
+  assert.deepEqual(fallos, []);
+});
+
+test("compatibilidad_vehiculo: la versión dicha con otras palabras", async () => {
+  for (const [texto, vehiculo] of [
+    ["Ford Explorer 2000 de 4 puertas", "Ford Explorer 2000 4 puertas"],
+    ["F-150 2016 pantalla de 8 pulgadas", 'Ford F-150 2016 Con pantalla de 8"'],
+    ["Nissan Versa 2023 la de 7 pulgadas", 'Nissan Versa 2023 Con pantalla de 7"'],
+  ]) {
+    const r = await correr("compatibilidad_vehiculo", { texto });
+    assert.equal(r.json.vehiculo, vehiculo, texto);
+  }
+});
+
+test("compatibilidad_vehiculo: un modelo que hacen varias marcas pide la marca", async () => {
+  for (const [texto, modelo] of [
+    ["Sprinter 2008", "Sprinter"],
+    ["tengo un pickup 2008", "Pickup"],
+  ]) {
+    const r = await correr("compatibilidad_vehiculo", { texto });
+    assert.equal(r.json.noEstaEnLaGuia, undefined, texto);
+    assert.equal(r.json.falta, "marca", texto);
+    assert.equal(r.json.vehiculo, modelo, texto);
+    assert.ok((r.json.opciones as string[]).length > 1, texto);
+  }
+  // Con una marca que no lo hace, sí es un carro que la guía no trae.
+  const r = await correr("compatibilidad_vehiculo", { texto: "Chevrolet Sprinter 2008" });
+  assert.equal(r.json.noEstaEnLaGuia, true);
+});
+
+test("compatibilidad_vehiculo: la DMH-A5650BT lleva su nota de 1-DIN con pantalla de 2-DIN", async () => {
+  // Toyota Corolla 1995: acepta un receptor de 1 DIN.
+  const r = await correr("compatibilidad_vehiculo", { texto: "Toyota Corolla 1995" });
+  const receptores = [
+    ...(r.json.receptores as { sku: string; nota?: string }[]),
+    ...(r.json.tambienCaben as { sku: string; nota?: string }[]),
+  ];
+  const radio = receptores.find((x) => x.sku === "DMH-A5650BT");
+  assert.ok(radio, "la DMH-A5650BT no salió en Corolla 1995");
+  assert.match(radio.nota ?? "", /1-DIN.*2-DIN/);
+  assert.equal(receptores.filter((x) => x.nota).length, 1);
+});
