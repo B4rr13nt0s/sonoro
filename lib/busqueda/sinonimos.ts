@@ -49,6 +49,9 @@ export const SINONIMOS: Readonly<Record<string, readonly string[]>> = {
   antivibracion: ["insonorizacion"],
   ruido: ["insonorizacion"],
   silenciador: ["insonorizacion"],
+  // «lámina insonorizante»: la palabra sale en un solo nombre, y sin esto
+  // «insonorizante» encontraba ese y ninguno de los otros seis.
+  insonorizante: ["insonorizacion"],
   // Kits y cables
   cableado: ["cable", "kit"],
   // Potencia en puente (la hoja escribe «… @ 4 Ω puente»)

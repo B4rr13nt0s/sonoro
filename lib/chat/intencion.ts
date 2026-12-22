@@ -7,7 +7,7 @@
 // mayúsculas). Todo se compara por palabras o frases enteras, nunca por pedazos
 // de palabra: «pagos» no coincide dentro de «mapagos».
 
-import { normalizar, raiz } from "../busqueda/busqueda.ts";
+import { esNumeroConLetras, normalizar, raiz } from "../busqueda/busqueda.ts";
 import { sinonimosDe } from "../busqueda/sinonimos.ts";
 import { CATEGORIAS_SITIO } from "../catalog/categorias.ts";
 // Las fórmulas de saludo que abren un mensaje y se quitan antes de buscar.
@@ -449,8 +449,11 @@ function detectarDato(texto: string): Extract<Intencion, { tipo: "dato" }> | nul
   }
   quitarAlInicio(originales, normalizadas, APERTURAS);
 
+  // «doce pulgadas» y «cuatro canales» también van tras un número.
   const trasNumero = (i: number) =>
-    [normalizadas[i - 1], normalizadas[i - 2]].some((p) => p !== undefined && /^\d/.test(p));
+    [normalizadas[i - 1], normalizadas[i - 2]].some(
+      (p) => p !== undefined && (/^\d/.test(p) || esNumeroConLetras(p)),
+    );
   const usadas = new Set<number>();
   for (const { campo, palabras } of VOCABULARIO_DATOS) {
     for (const frase of palabras) {

@@ -165,6 +165,31 @@ test("canonizar: las maneras de escribir una medida llegan a una sola", () => {
   assert.equal(canonizar("8 mm"), "8mm");
 });
 
+test("canonizar: números con letras delante de su unidad, y «6 por 9»", () => {
+  assert.equal(canonizar("cuatro canales"), "4ch canales");
+  assert.equal(canonizar("doce pulgadas"), '12"');
+  assert.equal(canonizar("dos ohms"), "2ohm");
+  assert.equal(canonizar("radio de un din"), "radio de 1din");
+  assert.equal(canonizar("seis por nueve"), '6x9"');
+  assert.equal(canonizar("6 por 9"), '6x9"');
+  assert.equal(canonizar("cinco por siete"), '5x7"');
+  // Sin unidad detrás, la palabra se queda: «un subwoofer», «dos bocinas».
+  assert.equal(canonizar("un subwoofer"), "un subwoofer");
+  assert.equal(canonizar("dos bocinas"), "dos bocinas");
+  assert.equal(canonizar("2 por 1"), "2 por 1");
+});
+
+test("kits: la capacidad recomendada se filtra como potencia", () => {
+  const kit = (sku: string, capacidad_w: number) =>
+    producto(`Kit de instalación calibre 4 ${sku}`, "KBT", sku, {
+      categoria: "Kits",
+      ...numerosDeAtributos({ calibre_awg: 4, capacidad_w }),
+    });
+  const kits = [kit("K12", 1200), kit("K20", 2000), kit("K25", 2500)];
+  assert.deepEqual(skus(buscar(kits, "kit para mas de 1500 w")), ["K20", "K25"]);
+  assert.deepEqual(skus(buscar(kits, "kit de unos 2000 watts")), ["K20"]);
+});
+
 test("medidas: «12 pulgadas», «2 ohm», «500w», «4 canales», «clase d»", () => {
   assert.deepEqual(skus(buscar(CATALOGO, "12 pulgadas")), ["COR2-124D"]);
   assert.deepEqual(skus(buscar(CATALOGO, 'subwoofer 10"')), ["MM1024"]);

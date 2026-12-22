@@ -15,7 +15,9 @@ import { buscar, type ProductoBuscable } from "./busqueda.ts";
 
 const PRIMEROS = 5;
 
-const productos = tarjetasBuscables(await listAllProducts({ activo: true }));
+const activos = await listAllProducts({ activo: true });
+const productos = tarjetasBuscables(activos);
+const crudos = new Map(activos.map((p) => [p.sku, p]));
 
 const enCategoria =
   (categoria: string) =>
@@ -216,6 +218,123 @@ for (const { consulta, categoria, cumple, aviso } of DEL_CHAT) {
     // Ningún producto de la categoría que cumple queda fuera, y todos van antes
     // que lo de otras categorías (accesorios, cajones).
     const esperados = productos.filter((p) => enCategoria(categoria)(p) && cumple(p));
+    const primeros = r.productos
+      .slice(0, esperados.length)
+      .map((p) => p.sku)
+      .sort();
+    assert.deepEqual(primeros, esperados.map((p) => p.sku).sort());
+  });
+}
+
+// Marca y el dato que define a cada categoría (diciembre de 2026): los
+// primeros son de la categoría y cumplen, y no queda fuera ninguno que cumpla.
+const conDato =
+  (campo: string, valor: unknown) =>
+  (p: ProductoBuscable): boolean =>
+    (crudos.get(p.sku)?.atributos as Record<string, unknown> | undefined)?.[campo] === valor;
+const POR_CATEGORIA: {
+  consulta: string;
+  categoria: string;
+  cumple: (p: ProductoBuscable) => boolean;
+}[] = [
+  {
+    consulta: "sub de 12 pulgadas rockford",
+    categoria: "Subwoofers",
+    cumple: y((p) => p.marca === "Rockford Fosgate", conDato("medida", '12"')),
+  },
+  {
+    consulta: "subwoofer de doce pulgadas",
+    categoria: "Subwoofers",
+    cumple: conDato("medida", '12"'),
+  },
+  {
+    consulta: "subwoofer 12 4 ohms memphis",
+    categoria: "Subwoofers",
+    cumple: y(esMemphis, conDato("medida", '12"'), conDato("impedancia_ohm", 4)),
+  },
+  {
+    consulta: "subwoofer de 10 dos ohms",
+    categoria: "Subwoofers",
+    cumple: y(conDato("medida", '10"'), conDato("impedancia_ohm", 2)),
+  },
+  {
+    consulta: "bajo de 10 cerwin vega",
+    categoria: "Subwoofers",
+    cumple: y((p) => p.marca === "Cerwin Vega", conDato("medida", '10"')),
+  },
+  {
+    consulta: "amplificador 4 canales kbt",
+    categoria: "Amplificadores",
+    cumple: y((p) => p.marca === "KBT", conDato("canales", 4)),
+  },
+  {
+    consulta: "amplificador cuatro canales",
+    categoria: "Amplificadores",
+    cumple: conDato("canales", 4),
+  },
+  {
+    consulta: "amplificador de dos canales",
+    categoria: "Amplificadores",
+    cumple: conDato("canales", 2),
+  },
+  {
+    consulta: "planta monoblock memphis",
+    categoria: "Amplificadores",
+    cumple: y(esMemphis, conDato("canales", 1)),
+  },
+  {
+    consulta: "amplificador 1500 watts",
+    categoria: "Amplificadores",
+    cumple: (p) => p.potenciaW === 1500,
+  },
+  {
+    consulta: "radio pioneer 2 din",
+    categoria: "Receptores",
+    cumple: y((p) => p.marca === "Pioneer", conDato("formato", "2-din")),
+  },
+  { consulta: "radio de un din", categoria: "Receptores", cumple: conDato("formato", "1-din") },
+  {
+    consulta: "pantalla con android auto",
+    categoria: "Receptores",
+    cumple: conDato("android_auto", true),
+  },
+  {
+    consulta: "pantalla 9 pulgadas pioneer",
+    categoria: "Receptores",
+    cumple: y((p) => p.marca === "Pioneer", conDato("pantalla_pulg", 9)),
+  },
+  { consulta: "ecualizador 7 bandas", categoria: "Ecualizadores", cumple: conDato("bandas", 7) },
+  {
+    consulta: "ecualizador cerwin vega",
+    categoria: "Ecualizadores",
+    cumple: (p) => p.marca === "Cerwin Vega",
+  },
+  { consulta: "kit 4 awg", categoria: "Kits", cumple: conDato("calibre_awg", 4) },
+  {
+    consulta: "kit para mas de 1500 w",
+    categoria: "Kits",
+    cumple: (p) => (p.potenciaW ?? 0) > 1500,
+  },
+  { consulta: "insonorizante", categoria: "Insonorización", cumple: () => true },
+  {
+    consulta: "bocinas seis por nueve rockford",
+    categoria: "Bocinas",
+    cumple: y((p) => p.marca === "Rockford Fosgate", conDato("medida", '6x9"')),
+  },
+  { consulta: "bocinas de seis pulgadas", categoria: "Bocinas", cumple: de65 },
+  {
+    consulta: "tweeter rockford",
+    categoria: "Bocinas",
+    cumple: y((p) => p.marca === "Rockford Fosgate", conDato("configuracion", "tweeter")),
+  },
+];
+
+for (const { consulta, categoria, cumple } of POR_CATEGORIA) {
+  test(`«${consulta}»: todos los de ${categoria} que cumplen, y primero`, () => {
+    const r = buscar(productos, consulta, compararRelevancia);
+    assert.equal(r.modo, "exacta");
+    const esperados = productos.filter((p) => enCategoria(categoria)(p) && cumple(p));
+    assert.ok(esperados.length > 0, "el catálogo no tiene ninguno: revisar el caso");
     const primeros = r.productos
       .slice(0, esperados.length)
       .map((p) => p.sku)

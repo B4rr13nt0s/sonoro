@@ -67,6 +67,15 @@ export function normalizar(texto: string): string {
 export function canonizar(texto: string): string {
   return (
     texto
+      // «cuatro canales», «doce pulgadas», «un din», «seis por nueve»: el
+      // número escrito con letras, solo delante de su unidad o de otro número
+      // de ovalada. Antes «amplificador de dos canales» caía a la parcial.
+      .replace(NUMERO_CON_LETRAS, (_, palabra: string, resto: string) => {
+        return `${NUMEROS_CON_LETRAS[palabra]}${resto}`;
+      })
+      .replace(SEGUNDO_DE_OVALADA, (_, palabra: string) => `por ${NUMEROS_CON_LETRAS[palabra]}`)
+      // 6 por 9 → 6x9: solo las ovaladas que existen («2 por 1» no es una medida).
+      .replace(OVALADA_CON_POR, "$1x$2")
       .replace(/[”“″]/g, '"')
       // 1,600 → 1600 (miles) y 6,5 → 6.5 (decimal)
       .replace(/(\d),(\d{3})(?!\d)/g, "$1$2")
@@ -93,6 +102,39 @@ export function canonizar(texto: string): string {
       .replace(/(\d+)\s*awg/g, "$1awg")
   );
 }
+
+// Los números que se escriben con letras delante de una unidad. «un»/«una»
+// solo valen así: «un din», «una vía», «un canal».
+const NUMEROS_CON_LETRAS: Readonly<Record<string, string>> = {
+  un: "1",
+  una: "1",
+  uno: "1",
+  dos: "2",
+  tres: "3",
+  cuatro: "4",
+  cinco: "5",
+  seis: "6",
+  siete: "7",
+  ocho: "8",
+  nueve: "9",
+  diez: "10",
+  doce: "12",
+  quince: "15",
+};
+const UNIDADES_DESPUES_DE_NUMERO = String.raw`canal(?:es)?|pulgadas?|pulg|ohms?|ohmios?|din|vias?|bandas?|watts?|vatios?|por\s+(?:\d+|seis|siete|nueve|diez)`;
+const NUMERO_CON_LETRAS = new RegExp(
+  String.raw`\b(${Object.keys(NUMEROS_CON_LETRAS).join("|")})(\s+(?:${UNIDADES_DESPUES_DE_NUMERO})\b)`,
+  "g",
+);
+/** «doce», «cuatro», «un»: un número escrito con letras (el chat lo trata como cifra ante una unidad). */
+export function esNumeroConLetras(palabra: string): boolean {
+  return Object.hasOwn(NUMEROS_CON_LETRAS, palabra);
+}
+
+// El segundo número de una ovalada escrita con letras: «por nueve».
+const SEGUNDO_DE_OVALADA = /\bpor\s+(seis|siete|ocho|nueve|diez)\b/g;
+// Tras pasar las letras a cifras: «6 por 9», «seis por nueve» → 6x9.
+const OVALADA_CON_POR = /(?<![\w.])(4|5|6)\s+por\s+(6|7|8|9|10)(?![\w.])/g;
 
 // Una palabra de la consulta que es una medida con unidad: se compara como
 // palabra entera, no como pedazo de otra (`500w` no es `1500w`).
@@ -170,7 +212,8 @@ function pulgadasDeMedida(medida: string): number | undefined {
  * 8 a 10 pulgadas». Solo viajan los que existen:
  *
  *   potenciaW  la mayor potencia RMS publicada (en un amplificador de varias
- *              cargas, la más alta de cualquier canal).
+ *              cargas, la más alta de cualquier canal); en un kit, la
+ *              capacidad recomendada.
  *   pulgadas   la medida nominal (`pulgadasDeMedida`); en un receptor, la
  *              pantalla. Una 6x9" no lleva.
  *   canales    los de un amplificador o un ecualizador.
@@ -189,6 +232,9 @@ export function numerosDeAtributos(
     const vatios = [...p.matchAll(/(\d[\d,.]*)\s*W/g)].map((m) => Number(m[1].replace(/,/g, "")));
     if (vatios.length > 0) potencia = Math.max(...vatios);
   }
+  // Un kit de instalación no tiene potencia RMS pero sí la que aguanta: con
+  // ella «kit para más de 1500 W» o «kit de unos 2000 W» filtran por el dato.
+  if (potencia === undefined && a.capacidad_w) potencia = a.capacidad_w;
   if (potencia !== undefined && potencia > 0) numeros.potenciaW = potencia;
 
   if (a.medida) {
