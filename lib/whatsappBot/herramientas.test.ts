@@ -630,3 +630,104 @@ test("compatibilidad_vehiculo: una sola versión con nombre no se elige por una 
     "Toyota Yaris 2008 Con radio estándar",
   );
 });
+
+test("compatibilidad_vehiculo: la versión que el cliente niega no se elige", async () => {
+  // Contestó cuál NO es: con dos versiones queda la otra, o se vuelve a preguntar.
+  for (const [texto, version, negada] of [
+    ["Kia Sorento 2003", "no es EX", "Kia Sorento 2003 EX"],
+    ["Ford F-150 2016", "la de 4, no la de 8", 'Ford F-150 2016 Con pantalla de 8"'],
+    ["Honda CR-V 2017", "no es la LX", "Honda CR-V 2017 LX"],
+    ["Ford F-150 2013", "no es la base", "Ford F-150 2013 Versión base, tablero clásico"],
+  ]) {
+    assert.notEqual((await compat(texto, version)).vehiculo, negada, `${texto} | ${version}`);
+  }
+  assert.equal(
+    (await compat("Ford F-150 2016", "la de 4.3, no la de 8")).vehiculo,
+    'Ford F-150 2016 Con pantalla de 4.3"',
+  );
+  // «no, es la LX» no niega: la coma separa.
+  assert.equal((await compat("Honda CR-V 2017", "no, es la LX")).vehiculo, "Honda CR-V 2017 LX");
+});
+
+test("compatibilidad_vehiculo: con una sola versión con nombre, la respuesta la nombra entera", async () => {
+  for (const [texto, version] of [
+    ["Ford Explorer 1995", "es la de 2 puertas"],
+    ["Honda Pilot 2003", "el radio esta abajo"],
+    ["Audi A3 2006", "es un radio normal"],
+    ["Honda Civic 2016", "ni LX ni Sport, es EX"],
+  ]) {
+    assert.equal((await compat(texto, version)).falta, "versión", `${texto} | ${version}`);
+  }
+  assert.equal(
+    (await compat("Ford Explorer 1995", "la de 4 puertas")).vehiculo,
+    "Ford Explorer 1995 4 puertas",
+  );
+  // «LX o Sport» son dos: basta que diga la suya.
+  assert.equal((await compat("Honda Civic 2016", "es LX")).vehiculo, "Honda Civic 2016 LX o Sport");
+});
+
+test("compatibilidad_vehiculo: lo que quiere comprar no elige versión aunque cubra su nombre", async () => {
+  for (const texto of [
+    "quiero una pantalla touch para mi Ford Super Duty 2013",
+    "quiero cambiar el radio de mi Ford Ranger 2019 con una pantalla de 8 pulgadas",
+    "Ford F-150 2016, quiero una pantalla de 8 con bluetooth",
+    "un radio sin pantalla para mi Ford Super Duty 2017",
+    "que bocinas le quedan a mi Nissan Pathfinder 2003",
+  ]) {
+    assert.equal((await compat(texto)).falta, "versión", texto);
+  }
+});
+
+test("compatibilidad_vehiculo: «le» y «se» después del carro no son las versiones LE y SE", async () => {
+  for (const [texto, version] of [
+    ["mi Nissan Pathfinder 2003 se le puede poner pantalla?", null],
+    ["a mi Nissan Pathfinder 2003 le quedan bocinas 6.5?", null],
+    ["Nissan Pathfinder 2003 se escucha mal", null],
+    ["Nissan Pathfinder 2003", "que se yo"],
+    ["Nissan Pathfinder 2003", "se ve como la normal"],
+  ] as const) {
+    assert.equal((await compat(texto, version)).falta, "versión", `${texto} | ${version}`);
+  }
+  for (const [texto, version] of [
+    ["Nissan Pathfinder 2003 SE", null],
+    ["Nissan Pathfinder 2003 la SE", null],
+    ["Nissan Pathfinder 2003", "es la SE"],
+    ["Nissan Pathfinder 2003", "SE"],
+  ] as const) {
+    assert.equal(
+      (await compat(texto, version)).vehiculo,
+      "Nissan Pathfinder 2003 SE",
+      `${texto} | ${version}`,
+    );
+  }
+});
+
+test("compatibilidad_vehiculo: con una sola versión, una respuesta natural la nombra", async () => {
+  for (const [carro, version, esperada] of [
+    ["Dodge Ram 2013", "no tiene pantalla", "Sin pantalla"],
+    ["Dodge Durango 2014", "sin pantalla", 'Sin pantalla de 8.4"'],
+    ["Dodge Durango 2014", "no tiene la pantalla de 8.4", 'Sin pantalla de 8.4"'],
+    ["Jeep Cherokee 2018", "es la latitude", "Latitude 2WD"],
+    ["Nissan Armada 2004", "si, tiene dos zonas", "Con clima de dos zonas"],
+    ["Ford Taurus 1996", "si, controles giratorios", "Con controles de clima giratorios"],
+    ["Ford Explorer 1995", "la de cuatro puertas", "4 puertas"],
+  ]) {
+    assert.equal(
+      (await compat(carro, version)).vehiculo,
+      `${carro} ${esperada}`,
+      `${carro} | ${version}`,
+    );
+  }
+});
+
+test("compatibilidad_vehiculo: «version», un color o «doble din» no eligen versión", async () => {
+  for (const [texto, version] of [
+    ["Ford F-150 2009", "tiene version full, no la base"],
+    ["Ford F-150 2009", "es la version XL"],
+    ["Ford F-150 2009", "otra version"],
+    ["Chevrolet Sonic 2014 negro", null],
+    ["Suzuki Equator 2010 doble din", null],
+  ] as const) {
+    assert.equal((await compat(texto, version)).falta, "versión", `${texto} | ${version}`);
+  }
+});
