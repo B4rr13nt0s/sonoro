@@ -47,6 +47,7 @@ import { formatQ } from "../lib/format/precio.ts";
 import { leerLibro, validarLibro, type LibroCrudo } from "./catalogo/contrato.ts";
 import { leerHashesDeFotos } from "./catalogo/fotos.ts";
 import {
+  alertasDeUsos,
   ampliarRegistro,
   detectarAlertas,
   retiradosEnElLibro,
@@ -237,6 +238,7 @@ function main(): void {
     ),
     ...resultadoFotos.ignorados,
     ...alertasDeFotos(diferenciasFotos),
+    ...alertasDeUsos(productosValidos),
   ];
   alertas.forEach((alerta) => console.warn(`⚠ ALERTA: ${alerta}`));
 

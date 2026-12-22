@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { perteneceACategoria } from "../categorias.ts";
-import { escalaFotoCatalogo } from "../escala-foto.ts";
+import { conEscalaFoto } from "../escala-foto.ts";
 import { compararPrecioAsc, compararPrecioDesc, compararRelevancia } from "../orden.ts";
 import { PAGE_SIZE_DEFECTO } from "../paginacion.ts";
 import {
@@ -51,17 +51,8 @@ async function leerJson(ruta: string): Promise<unknown> {
   return JSON.parse(await readFile(ruta, "utf-8"));
 }
 
-// A cada producto se le agrega `escalaFoto`, derivada de su categoría y su
-// medida (lib/catalog/escala-foto.ts): no está en catalog.json.
 const cargarProductos = enCache(async () =>
-  CatalogoSchema.parse(await leerJson(RUTA_CATALOG)).map((producto): Producto => {
-    const escalaFoto = escalaFotoCatalogo({
-      categoria: producto.categoria,
-      medida: producto.atributos?.medida,
-      configuracion: producto.atributos?.configuracion,
-    });
-    return escalaFoto === undefined ? producto : { ...producto, escalaFoto };
-  }),
+  CatalogoSchema.parse(await leerJson(RUTA_CATALOG)).map(conEscalaFoto),
 );
 const cargarBrands = enCache(async () => BrandsSchema.parse(await leerJson(RUTA_BRANDS)));
 const cargarCategorias = enCache(async () => CategoriasSchema.parse(await leerJson(RUTA_TAXONOMY)));

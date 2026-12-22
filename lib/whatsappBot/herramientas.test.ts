@@ -1,19 +1,19 @@
-// Las herramientas del bot contra el catálogo REAL (data/catalog.json y
-// data/vehiculos.json), como lib/chat/conversaciones.test.ts: se comprueban
+// Las herramientas del bot contra la copia fija del catálogo y de la guía
+// (pruebas/datos.ts), como lib/chat/conversaciones.test.ts: se comprueban
 // cualidades de lo que sale —marca, categoría, uso, formato— y no skus, que
 // cambian con el libro.
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { listAllProducts, listBrands } from "../catalog/index.ts";
+import { MARCAS, PRODUCTOS_ACTIVOS, TODOS_LOS_PRODUCTOS, VEHICULOS } from "../../pruebas/datos.ts";
 import { perteneceACategoria } from "../catalog/categorias.ts";
 import { ORDEN_MARCAS, ordenarMarcas } from "../catalog/marcas.ts";
-import { cargarContextoBot } from "./catalogo.ts";
+import { armarContextoBot, cargarContextoBot } from "./catalogo.ts";
 import { ejecutarHerramienta, fonetica, HERRAMIENTAS, resolverMarca } from "./herramientas.ts";
 import { preciosEnTexto } from "./seguridad.ts";
 
-const ctx = await cargarContextoBot();
-const activos = await listAllProducts({ activo: true });
+const ctx = armarContextoBot(TODOS_LOS_PRODUCTOS, VEHICULOS, MARCAS);
+const activos = PRODUCTOS_ACTIVOS;
 const porSku = new Map(activos.map((p) => [p.sku, p]));
 
 interface ProductoSalida {
@@ -353,9 +353,7 @@ test("listar_marcas: exactamente las marcas con subwoofers activos, en ORDEN_MAR
   const conSubs = new Set(
     activos.filter((p) => perteneceACategoria(p, "Subwoofers")).map((p) => p.marca),
   );
-  const esperadas = ordenarMarcas((await listBrands()).filter((m) => conSubs.has(m.nombre))).map(
-    (m) => m.nombre,
-  );
+  const esperadas = ordenarMarcas(MARCAS.filter((m) => conSubs.has(m.nombre))).map((m) => m.nombre);
   assert.ok(esperadas.length > 1);
   assert.deepEqual(nombres, esperadas);
   // Y el orden es el del negocio: Memphis, la primera de ORDEN_MARCAS, abre.
@@ -366,7 +364,7 @@ test("listar_marcas: exactamente las marcas con subwoofers activos, en ORDEN_MAR
 
 test("listar_marcas: sin categoría, todas", async () => {
   const r = await correr("listar_marcas", { categoria: null });
-  assert.equal((r.json.marcas as unknown[]).length, (await listBrands()).length);
+  assert.equal((r.json.marcas as unknown[]).length, MARCAS.length);
 });
 
 test("compatibilidad_vehiculo: «corolla 2012» → grupos de bocinas", async () => {
@@ -518,6 +516,6 @@ test("precios y preciosProducto coinciden con lo que muestra cada resultado", as
   assert.ok(!tope.preciosProducto.includes(123450));
 });
 
-test("cargarContextoBot se memoriza", async () => {
-  assert.equal(await cargarContextoBot(), ctx);
+test("cargarContextoBot lee los datos publicados y se memoriza", async () => {
+  assert.equal(await cargarContextoBot(), await cargarContextoBot());
 });

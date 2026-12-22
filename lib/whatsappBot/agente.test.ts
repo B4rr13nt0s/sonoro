@@ -21,12 +21,13 @@ import {
 } from "../politicas.ts";
 import { responderTurno, type ClienteClaude, type PreciosDelChat } from "./agente.ts";
 import type { EntradaHistorial } from "./almacen.ts";
-import { cargarContextoBot } from "./catalogo.ts";
+import { MARCAS, TODOS_LOS_PRODUCTOS, VEHICULOS } from "../../pruebas/datos.ts";
+import { armarContextoBot } from "./catalogo.ts";
 import type { ConfigBot } from "./config.ts";
 import { ejecutarHerramienta, HERRAMIENTAS } from "./herramientas.ts";
 import { datosNegocio, instruccionesBot, type DatosNegocio } from "./instrucciones.ts";
 
-const ctx = await cargarContextoBot();
+const ctx = armarContextoBot(TODOS_LOS_PRODUCTOS, VEHICULOS, MARCAS);
 
 // Lo que el agente escribe en console.error, para revisarlo y no ensuciar la salida.
 const registro: string[] = [];

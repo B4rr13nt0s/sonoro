@@ -20,6 +20,8 @@
 // interpola en línea recta; fuera de los extremos se queda en el del extremo.
 // Los tamaños que el negocio no nombró (3.5", 4.5", 6.75"…) caen entre los dos
 // vecinos en vez de saltar de un escalón al siguiente.
+import type { Producto } from "./types.ts";
+
 const CURVA: readonly (readonly [number, number])[] = [
   [1, 0.45], // tweeters de 1" o menos: 45 %...
   [3.5, 0.65], // ...hasta 65 % justo antes de las de 4"
@@ -106,4 +108,14 @@ export function escalaFotoCatalogo(producto: {
   if (pulgadas === undefined) return undefined;
   const escala = Math.min(1, interpolar(pulgadas) + suplementoDeMedida(medida));
   return Math.round(escala * 1000) / 1000;
+}
+
+/** El producto como lo entrega el adaptador: `escalaFoto` no está en catalog.json. */
+export function conEscalaFoto(producto: Producto): Producto {
+  const escalaFoto = escalaFotoCatalogo({
+    categoria: producto.categoria,
+    medida: producto.atributos?.medida,
+    configuracion: producto.atributos?.configuracion,
+  });
+  return escalaFoto === undefined ? producto : { ...producto, escalaFoto };
 }

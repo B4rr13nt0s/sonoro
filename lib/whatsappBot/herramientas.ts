@@ -14,7 +14,6 @@ import { z } from "zod";
 import { buscar, distancia, normalizar, type ProductoBuscable } from "../busqueda/busqueda.ts";
 import { sinonimosDe } from "../busqueda/sinonimos.ts";
 import { CATEGORIAS_SITIO, perteneceACategoria } from "../catalog/categorias.ts";
-import { listBrands } from "../catalog/index.ts";
 import { ordenarMarcas } from "../catalog/marcas.ts";
 import { compararRelevancia } from "../catalog/orden.ts";
 import type { Disponibilidad, ProductoTarjeta, Spec } from "../catalog/types.ts";
@@ -597,11 +596,8 @@ function verProducto(input: z.infer<typeof VerProductoSchema>, ctx: ContextoBot)
 // listar_marcas
 // ---------------------------------------------------------------------------
 
-async function listarMarcas(
-  input: z.infer<typeof ListarMarcasSchema>,
-  ctx: ContextoBot,
-): Promise<Ejecucion> {
-  const marcas = ordenarMarcas(await listBrands());
+function listarMarcas(input: z.infer<typeof ListarMarcasSchema>, ctx: ContextoBot): Ejecucion {
+  const marcas = ordenarMarcas(ctx.marcas);
   if (input.categoria === null) {
     return new Salida().cerrar({
       marcas: marcas.map((m) => ({ nombre: m.nombre, productos: m.cantidadProductos })),
@@ -802,7 +798,7 @@ export async function ejecutarHerramienta(
       }
       case "listar_marcas": {
         const v = validar(ListarMarcasSchema, input);
-        return typeof v === "string" ? error(v) : await listarMarcas(v, ctx);
+        return typeof v === "string" ? error(v) : listarMarcas(v, ctx);
       }
       case "compatibilidad_vehiculo": {
         const v = validar(CompatibilidadSchema, input);

@@ -1,23 +1,20 @@
-// Conversaciones típicas contra el catálogo REAL (data/catalog.json), como
+// Conversaciones típicas contra la copia fija del catálogo (pruebas/datos.ts), como
 // lib/busqueda/consultas.test.ts: se comprueban cualidades de lo que sale
 // —categoría, medida, marca, orden— y no skus, que cambian con el libro.
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 
 import type { ProductoBuscable } from "../busqueda/busqueda.ts";
 import { tarjetasBuscables } from "../catalog/buscables.ts";
 import { perteneceACategoria } from "../catalog/categorias.ts";
-import type { Producto } from "../catalog/types.ts";
 import { armarDatosVehiculos } from "../vehiculos/datos.ts";
-import type { Vehiculo } from "../vehiculos/types.ts";
-import { listAllProducts, listBrands } from "../catalog/index.ts";
+import { MARCAS, PRODUCTOS_ACTIVOS, TODOS_LOS_PRODUCTOS, VEHICULOS } from "../../pruebas/datos.ts";
 import { ESTADO_INICIAL, responder } from "./motor.ts";
 import { crearContexto } from "./panel.ts";
 import type { Bloque } from "./tipos.ts";
 
-const todos = await listAllProducts({ activo: true });
-const marcas = (await listBrands()).map((m) => ({ nombre: m.nombre, slug: m.slug }));
+const todos = PRODUCTOS_ACTIVOS;
+const marcas = MARCAS.map((m) => ({ nombre: m.nombre, slug: m.slug }));
 const contexto = crearContexto(
   {
     productos: tarjetasBuscables(todos),
@@ -26,11 +23,7 @@ const contexto = crearContexto(
   },
   // Los vehículos reales también, como en el panel: ninguna de estas
   // conversaciones debe caer en «¿qué le queda a mi carro?» sin pedirlo.
-  armarDatosVehiculos(
-    (JSON.parse(readFileSync("data/vehiculos.json", "utf-8")) as { vehiculos: Vehiculo[] })
-      .vehiculos,
-    JSON.parse(readFileSync("data/catalog.json", "utf-8")) as Producto[],
-  ),
+  armarDatosVehiculos(VEHICULOS, TODOS_LOS_PRODUCTOS),
   {},
 );
 const porSku = new Map((contexto.productos ?? []).map((p) => [p.sku, p]));
