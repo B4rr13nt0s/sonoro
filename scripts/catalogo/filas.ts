@@ -15,7 +15,7 @@ import {
   type Spec,
   type Uso,
 } from "../../lib/catalog/types.ts";
-import { precioACents } from "../precio.ts";
+import { precioACents, textoDePrecio } from "../precio.ts";
 import { esVacia, separarCategorias, type Celda, type FilaCruda } from "./contrato.ts";
 import { ErrorDeFormato, leerDimensiones, leerPotenciaPorCarga } from "./formatos.ts";
 import { MAX_SPECS_LIBRES, type CampoHoja, type DefHoja } from "./hojas.ts";
@@ -245,9 +245,9 @@ export function normalizarFila(fila: FilaCruda, def: DefHoja): ResultadoFila {
   let precioCents: number;
   let precioAntesCents: number | undefined;
   try {
-    precioCents = precioACents(String(base.precio));
+    precioCents = precioACents(textoDePrecio(base.precio));
     precioAntesCents =
-      base.precio_antes === undefined ? undefined : precioACents(String(base.precio_antes));
+      base.precio_antes === undefined ? undefined : precioACents(textoDePrecio(base.precio_antes));
   } catch (error) {
     return { ok: false, motivo: (error as Error).message };
   }

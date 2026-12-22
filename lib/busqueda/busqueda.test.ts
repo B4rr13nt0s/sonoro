@@ -975,3 +975,43 @@ test("las palabras de pregunta no son palabras del producto: «es» no coincide 
   // Solas, siguen siendo lo único que se escribió y se buscan como siempre.
   assert.ok(buscar([COR, SUB2, AMP], "es").productos.length > 0);
 });
+
+const tope = (q: string) => {
+  const [r] = interpretar(q).restricciones;
+  return r ? { campo: r.campo, min: r.min, max: r.max } : null;
+};
+
+test("interpretar: un tope dicho en negativo o al final es un máximo", () => {
+  for (const q of [
+    "subwoofer que no cueste mas de 1500",
+    "no quiero gastar mas de 1500 en un subwoofer",
+    "no mas que 1500",
+    "que no pase de 1500",
+    "sin pasarme de 1500",
+    "no mayor a 1500",
+    "menor de 1500",
+    "abajo de 1500",
+    "maximo de 1500",
+    "1500 o menos",
+    "q1500 para abajo",
+  ]) {
+    assert.deepEqual(tope(q), { campo: "precio", min: undefined, max: 1500 }, q);
+  }
+  for (const q of ["no menos de 1500", "que no cueste menos de 1500", "1500 o mas"]) {
+    assert.deepEqual(tope(q), { campo: "precio", min: 1500, max: undefined }, q);
+  }
+  assert.deepEqual(tope("500 w para arriba"), { campo: "potencia", min: 500, max: undefined });
+  // «no, más de 1500» sigue siendo un mínimo.
+  assert.deepEqual(tope("no, mas de 1500"), { campo: "precio", min: 1500, max: undefined });
+});
+
+test("canonizar: ohmios y fracciones de pulgada", () => {
+  assert.equal(canonizar("sub 4 ohmios"), "sub 4ohm");
+  assert.equal(canonizar("bocinas 6 1/2"), 'bocinas 6.5"');
+  assert.equal(canonizar("bocinas 6-1/2 pulgadas"), 'bocinas 6.5"');
+  assert.equal(canonizar("bocinas 6 3/4"), 'bocinas 6.75"');
+  assert.equal(canonizar('bocinas 5 1/4"'), 'bocinas 5.25"');
+  assert.equal(canonizar("las de 6 y medio"), 'las de 6.5"');
+  assert.equal(canonizar('tweeter 7/8"'), 'tweeter 7/8"');
+  assert.equal(canonizar('tweeter 3/4"'), 'tweeter 3/4"');
+});

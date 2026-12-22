@@ -549,13 +549,13 @@ test("compatibilidad_vehiculo: cada versión de la guía, escrita tal cual, se r
 });
 
 test("compatibilidad_vehiculo: la versión dicha con otras palabras", async () => {
-  for (const [texto, vehiculo] of [
-    ["Ford Explorer 2000 de 4 puertas", "Ford Explorer 2000 4 puertas"],
-    ["F-150 2016 pantalla de 8 pulgadas", 'Ford F-150 2016 Con pantalla de 8"'],
-    ["Nissan Versa 2023 la de 7 pulgadas", 'Nissan Versa 2023 Con pantalla de 7"'],
+  for (const [texto, version, vehiculo] of [
+    ["Ford Explorer 2000 de 4 puertas", null, "Ford Explorer 2000 4 puertas"],
+    ["F-150 2016", "pantalla de 8 pulgadas", 'Ford F-150 2016 Con pantalla de 8"'],
+    ["Nissan Versa 2023", "la de 7 pulgadas", 'Nissan Versa 2023 Con pantalla de 7"'],
   ]) {
-    const r = await correr("compatibilidad_vehiculo", { texto });
-    assert.equal(r.json.vehiculo, vehiculo, texto);
+    const r = await correr("compatibilidad_vehiculo", { texto, version });
+    assert.equal(r.json.vehiculo, vehiculo, texto ?? "");
   }
 });
 
@@ -586,4 +586,47 @@ test("compatibilidad_vehiculo: la DMH-A5650BT lleva su nota de 1-DIN con pantall
   assert.ok(radio, "la DMH-A5650BT no salió en Corolla 1995");
   assert.match(radio.nota ?? "", /1-DIN.*2-DIN/);
   assert.equal(receptores.filter((x) => x.nota).length, 1);
+});
+
+const compat = async (texto: string, version: string | null = null) => {
+  const r = await correr("compatibilidad_vehiculo", { texto, version });
+  return r.json as { vehiculo?: string; falta?: string };
+};
+
+test("compatibilidad_vehiculo: un número o una palabra de lo que quiere comprar no elige versión", async () => {
+  for (const texto of [
+    "4 bocinas para Ford Explorer 2001",
+    "Ford Explorer 2001, quiero 2 bocinas",
+    "Nissan Versa 2024 quiero una pantalla de 7 pulgadas",
+    "Ford F-150 2016 radio de 8 pulgadas",
+  ]) {
+    assert.equal((await compat(texto)).falta, "versión", texto);
+  }
+});
+
+test("compatibilidad_vehiculo: la versión contestada aparte vale aunque sea solo un número", async () => {
+  assert.equal(
+    (await compat("Ford Explorer 2001", "la de 2")).vehiculo,
+    "Ford Explorer 2001 2 puertas",
+  );
+  assert.equal(
+    (await compat("Ford Explorer 2001 4 puertas")).vehiculo,
+    "Ford Explorer 2001 4 puertas",
+  );
+});
+
+test("compatibilidad_vehiculo: una sola versión con nombre no se elige por una palabra suelta ni al revés", async () => {
+  // «Sin navegación de fábrica»: quien dice que SÍ la trae no es esa versión.
+  assert.equal((await compat("Toyota Camry 2002 con navegacion")).falta, "versión");
+  assert.equal((await compat("Toyota Camry 2002", "con navegación")).falta, "versión");
+  assert.equal(
+    (await compat("Toyota Camry 2002", "sin navegación")).vehiculo,
+    "Toyota Camry 2002 Sin navegación de fábrica",
+  );
+  // «Con radio estándar»: «radio» es lo que pregunta, no su versión.
+  assert.equal((await compat("que radio le queda a mi Toyota Yaris 2008")).falta, "versión");
+  assert.equal(
+    (await compat("Toyota Yaris 2008", "la estándar")).vehiculo,
+    "Toyota Yaris 2008 Con radio estándar",
+  );
 });

@@ -222,3 +222,23 @@ test("revisarRespuesta: tras muchas consultas, un precio inventado no pasa por s
     );
   }
 });
+
+test("«un día» o «una semana» solo son un plazo cuando lo dicen", () => {
+  const permitidos: PreciosPermitidos = { productos: new Set(), otros: new Set() };
+  for (const texto of [
+    "Para un reclamo, pase un día a la tienda dentro del horario.",
+    `Puede presentar su reclamo un día que le quede bien, ${GARANTIA_PLAZO.toLowerCase()}`,
+    "Para la garantía y la instalación, acordamos un día y una hora.",
+  ]) {
+    assert.equal(revisarRespuesta(texto, permitidos), null, texto);
+  }
+  for (const texto of [
+    "La garantía es de un día.",
+    "Tiene un día para reclamar.",
+    "El reclamo se atiende en una semana.",
+    "Damos una semana de garantía.",
+    "La garantía es de 30 días.",
+  ]) {
+    assert.notEqual(revisarRespuesta(texto, permitidos), null, texto);
+  }
+});

@@ -43,9 +43,17 @@ export function preciosEnTexto(texto: string): number[] {
 
 const NUMERO_O_PALABRA = String.raw`(?:\d+|un|una|uno|dos|tres|cuatro|cinco|seis|doce|dieciocho|veinticuatro|treinta y seis)`;
 // «6 meses» es el único plazo de garantía confirmado (GARANTIA_PLAZO).
+// «Un día» y «una semana» son además habla corriente («pase un día a la
+// tienda»): solo cuentan como plazo tras una preposición o un «tiene», o
+// seguidos de «de garantía» o «para reclamar».
+const DIA_SEMANA = String.raw`(?:un|una)\s+(?:d[ií]a|semana)`;
+const ANTES_DE_PLAZO = String.raw`(?<![\p{L}])(?:de|por|en|hasta|durante|dentro\s+de|tiene|tienen|hay|son)\s+`;
 const PLAZO =
-  String.raw`(?:(?!(?:6|seis)\s+meses(?![\p{L}]))${NUMERO_O_PALABRA}\s+` +
-  String.raw`(?:d[ií]as?|semanas?|mes|meses|año|años|anos)|de\s+por\s+vida|vitalici[oa])`;
+  String.raw`(?:(?!(?:6|seis)\s+meses(?![\p{L}]))(?!${DIA_SEMANA}(?![\p{L}]))${NUMERO_O_PALABRA}\s+` +
+  String.raw`(?:d[ií]as?|semanas?|mes|meses|año|años|anos)` +
+  String.raw`|(?<=${ANTES_DE_PLAZO})${DIA_SEMANA}` +
+  String.raw`|${DIA_SEMANA}(?=\s+(?:de\s+garant|para\s+reclam))` +
+  String.raw`|de\s+por\s+vida|vitalici[oa])`;
 
 /**
  * Lo que el bot no puede prometer: un plazo de garantía o de reclamo que no
@@ -58,6 +66,7 @@ export const PROMESAS_PROHIBIDAS: RegExp[] = [
     "iu",
   ),
   new RegExp(String.raw`(?<![\p{L}\p{N}])${PLAZO}\s+de\s+garant[ií]a`, "iu"),
+  new RegExp(String.raw`(?<![\p{L}\p{N}])${PLAZO}\s+para\s+reclam`, "iu"),
   /(?<![\p{L}])hoy\s+mismo(?![\p{L}])/iu,
   /(?<![\p{L}])(?:le|te|les)\s+avis(?:o|amos|ar[ée]|aremos)(?![\p{L}])/iu,
   /(?<![\p{L}])(?:le|te|les)\s+escrib(?:o|imos|ir[ée]|iremos)\s+mañana(?![\p{L}])/iu,

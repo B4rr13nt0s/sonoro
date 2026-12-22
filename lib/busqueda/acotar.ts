@@ -7,6 +7,7 @@ import { CATEGORIAS_SITIO, perteneceACategoria } from "../catalog/categorias.ts"
 import { ordenarMarcas } from "../catalog/marcas.ts";
 import { formatQ } from "../format/precio.ts";
 import type { ProductoBuscable } from "./busqueda.ts";
+import { medidasComercialesDe } from "./sinonimos.ts";
 
 /**
  * Lo que se eligió para acotar. El precio va en centavos; `min` no incluye y
@@ -60,7 +61,11 @@ function cumple(producto: ProductoBuscable, acote: Acote, marcas: readonly Marca
       return !!categoria && perteneceACategoria(producto, categoria.nombre);
     }
     case "medida":
-      return producto.pulgadas === acote.pulgadas;
+      // «6 pulgadas» son las de 6.5", como en la búsqueda.
+      return (
+        producto.pulgadas === acote.pulgadas ||
+        medidasComercialesDe(`${acote.pulgadas}"`).includes(`${producto.pulgadas}"`)
+      );
     case "canales":
       return producto.canales === acote.canales;
     case "marca":

@@ -51,7 +51,9 @@ function volver(aviso: ClaveAviso | null): never {
  * Byron; cualquier otro id no hace nada y se avisa. No le envía nada al cliente.
  */
 export async function devolverAlBot(chat: string): Promise<void> {
-  if (!(await haySesion())) return;
+  // Sin sesión (venció, o se salió en otra pestaña) se vuelve a la contraseña:
+  // un `return` dejaba el botón mudo.
+  if (!(await haySesion())) redirect(RUTA);
   const secreto = contrasenaAdmin();
   const almacen = almacenDelBot();
   if (secreto === null || almacen === null || typeof chat !== "string") volver("almacen");
@@ -73,7 +75,7 @@ export async function devolverAlBot(chat: string): Promise<void> {
 
 /** El interruptor de emergencia: con el bot pausado, ningún chat se contesta. */
 export async function cambiarPausa(pausado: boolean): Promise<void> {
-  if (!(await haySesion())) return;
+  if (!(await haySesion())) redirect(RUTA);
   const almacen = almacenDelBot();
   if (almacen === null || typeof pausado !== "boolean") volver("almacen");
   try {

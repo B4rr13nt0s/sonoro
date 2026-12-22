@@ -20,6 +20,7 @@
 // palabras que nombran una categoría de uso («marino», «utv», «carro») y las
 // comparaciones con número («menos de Q 1,000», «más de 500 W», «de 8 a 10
 // pulgadas») dejan de ser texto y pasan a ser FILTROS sobre el dato.
+import { CATEGORIAS_SITIO } from "../catalog/categorias.ts";
 import { formatQ } from "../format/precio.ts";
 import type { Atributos, ProductoTarjeta, Spec, Uso } from "../catalog/types.ts";
 import {
@@ -77,6 +78,12 @@ export function canonizar(texto: string): string {
       // 6 por 9 → 6x9: solo las ovaladas que existen («2 por 1» no es una medida).
       .replace(OVALADA_CON_POR, "$1x$2")
       .replace(/[”“″]/g, '"')
+      // 6 1/2, 5 1/4, 6-3/4 y «6 y medio»: medidas de bocina escritas como
+      // fracción. «7/8"» solo, sin entero delante, se queda como está.
+      .replace(FRACCION_DE_PULGADA, (_, entero: string, fraccion: string) => {
+        return `${Number(entero) + FRACCIONES[fraccion]}"`;
+      })
+      .replace(Y_MEDIO, '$1.5"')
       // 1,600 → 1600 (miles) y 6,5 → 6.5 (decimal)
       .replace(/(\d),(\d{3})(?!\d)/g, "$1$2")
       .replace(/(\d),(\d)/g, "$1.$2")
@@ -84,7 +91,7 @@ export function canonizar(texto: string): string {
       // o «R2-250X1» no son medidas, y alterarlos hacía que el código tecleado
       // nunca coincidiera con el del producto.
       .replace(
-        /(?<![\w.-])(\d+)\s*x\s*(\d+)\s*(?:"|''|pulgadas?|pulg\.?|in(?![a-z]))?(?![\w-])/g,
+        /(?<![\w.-])(\d{1,2})\s*x\s*(\d{1,2})\s*(?:"|''|pulgadas?|pulg\.?|in(?![a-z]))?(?![\w-])/g,
         '$1x$2"',
       )
       // 12", 12 pulgadas, 12in, 6.5 pulg
@@ -92,7 +99,7 @@ export function canonizar(texto: string): string {
         /(?<![\d.x])(\d+(?:\.\d+)?)\s*(?:"|''|pulgadas?|pulg\.?|plg|inch(?:es)?|in(?![a-z]))/g,
         '$1"',
       )
-      .replace(/(\d+)\s*(?:ohms?|ω)(?![a-z])/g, "$1ohm")
+      .replace(/(\d+)\s*(?:ohms?|ohmios?|ω)(?![a-z])/g, "$1ohm")
       .replace(/(\d+)\s*(?:w|watts?|vatios?)(?![a-z0-9])/g, "$1w")
       .replace(/(\d+)\s*(?:canales|canal|ch)(?![a-z0-9])/g, "$1ch canales")
       .replace(/(\d+(?:\.\d+)?)\s*mm(?![a-z])/g, "$1mm")
@@ -102,6 +109,17 @@ export function canonizar(texto: string): string {
       .replace(/(\d+)\s*awg/g, "$1awg")
   );
 }
+
+const COMILLA_O_PULGADAS = String.raw`(?:\s*(?:"|''|pulgadas?|pulg\.?|plg|in(?![a-z])))?`;
+const FRACCIONES: Readonly<Record<string, number>> = { "1/2": 0.5, "1/4": 0.25, "3/4": 0.75 };
+const FRACCION_DE_PULGADA = new RegExp(
+  String.raw`(?<![\w./])([3-9]|1[0-5])[\s-]+(1\/2|1\/4|3\/4)(?![\w/])${COMILLA_O_PULGADAS}`,
+  "g",
+);
+const Y_MEDIO = new RegExp(
+  String.raw`(?<![\w./])([3-9])\s+y\s+medi[oa](?![a-z])${COMILLA_O_PULGADAS}`,
+  "g",
+);
 
 // Los números que se escriben con letras delante de una unidad. «un»/«una»
 // solo valen así: «un din», «una vía», «un canal».
@@ -310,6 +328,8 @@ interface Entrada {
   nombreDeMedidas: string;
   marca: string;
   sku: string;
+  /** El sku sin separadores: «pmx3». */
+  skuCompacto: string;
   /** Nombre, marca y código. */
   principal: string;
   /** Lo mismo sin la marca: un sinónimo corto («bt») no debe coincidir con «KBT». */
@@ -330,6 +350,28 @@ const SEPARADORES = /[\s,()/;:]+/;
 const NO_LETRAS = /[^a-z]+/;
 
 const NIVEL_DE_SISTEMA = /\bstage\s*\d+\b/g;
+
+// Un código sin lo que cambia al teclearlo: espacios, puntos, guiones y la
+// comilla que `canonizar` le pone a «750x1».
+const compactarCodigo = (texto: string) => texto.replace(/[\s."'-]+/g, "");
+const PALABRAS_DE_UN_CODIGO = 4;
+
+/**
+ * Los tramos de la consulta que pueden ser un código tecleado de otra forma:
+ * «cuánto cuesta el PMX 3» trae «pmx3». Con letras y números, y de 4 o más,
+ * para que «12» o «sub» no cuenten.
+ */
+function codigosEn(consulta: string): Set<string> {
+  const palabras = consulta.split(" ").map((p) => p.replace(PUNTUACION_DE_BORDE, ""));
+  const codigos = new Set<string>();
+  for (let i = 0; i < palabras.length; i++) {
+    for (let j = i + 1; j <= Math.min(palabras.length, i + PALABRAS_DE_UN_CODIGO); j++) {
+      const codigo = compactarCodigo(palabras.slice(i, j).join(""));
+      if (codigo.length >= 4 && /[a-z]/.test(codigo) && /\d/.test(codigo)) codigos.add(codigo);
+    }
+  }
+  return codigos;
+}
 
 const entradas = new WeakMap<ProductoBuscable, Entrada>();
 
@@ -363,6 +405,7 @@ function entradaDe(producto: ProductoBuscable): Entrada {
     nombreDeMedidas: nombreSinCodigo.replace(NIVEL_DE_SISTEMA, "stage"),
     marca,
     sku,
+    skuCompacto: compactarCodigo(sku),
     principal,
     principalSinMarca: `${nombre} ${codigos}`,
     extra,
@@ -562,6 +605,53 @@ const PUNTAJE_POR_NIVEL: Readonly<Record<number, number>> = {
   [NIVEL_APROXIMADO]: 17,
 };
 
+const CATEGORIAS_DEL_SITIO: ReadonlySet<string> = new Set(
+  CATEGORIAS_SITIO.map((c) => raiz(normalizar(c.nombre))),
+);
+
+/** El producto ES lo que nombra la palabra: en su nombre o en su categoría propia. */
+function esDeEseTipo(e: Entrada, t: Termino): boolean {
+  const categoria = raiz(normalizar(e.producto.categoria));
+  return e.nombre.includes(t.raiz) || categoria === t.raiz || t.alternativas.includes(categoria);
+}
+
+/**
+ * Para «X para Y», los productos que son X, cuando ninguno de los que nombran
+ * las dos cosas lo es. `null` si la consulta no tiene esa forma o no hace falta.
+ */
+function loPedido(
+  lista: readonly Entrada[],
+  consulta: string,
+  terminos: readonly Termino[],
+  exactos: readonly Puntuado[],
+): Puntuado[] | null {
+  const corte = consulta.indexOf(" para ");
+  if (corte <= 0) return null;
+  const pedido = compilar(consulta.slice(0, corte)).terminos;
+  const palabrasPedidas = pedido.filter((t) => !t.medida && !t.numero);
+  if (palabrasPedidas.length === 0) return null;
+  // Lo de después tiene que ser otro tipo de producto. «Bocinas para can am
+  // maverick» nombra el vehículo, y ahí lo que manda es la consulta entera.
+  const despues = compilar(consulta.slice(corte + " para ".length)).terminos;
+  const nombraCategoria = despues.some(
+    (t) =>
+      CATEGORIAS_DEL_SITIO.has(t.raiz) || t.alternativas.some((a) => CATEGORIAS_DEL_SITIO.has(a)),
+  );
+  if (!nombraCategoria) return null;
+  const esLoPedido = (e: Entrada) =>
+    palabrasPedidas.every((t) => esDeEseTipo(e, t)) && pedido.every((t) => nivelExacto(e, t) > 0);
+  if (exactos.some((x) => esLoPedido(entradaDe(x.producto)))) return null;
+  const delTipo = lista.filter(esLoPedido).map((e) => ({
+    producto: e.producto,
+    puntaje:
+      (PUNTAJE_POR_NIVEL[nivelDeProducto(e, pedido, nivelExacto)] ?? 0) + afinidad(e, terminos),
+  }));
+  return delTipo.length > 0 ? delTipo : null;
+}
+
+// Por encima de cualquier frase, nivel o bono de categoría.
+const PUNTAJE_CODIGO = 1000;
+
 /** Cuánto pesa la consulta ENTERA como frase en el sku, el nombre o la marca. */
 function puntajeDeFrase(e: Entrada, frase: string): number {
   // `frase` ya viene canonizada (`interpretar`) y sin lo que fue filtro.
@@ -610,8 +700,8 @@ const RANGO_CON_GUION = new RegExp(
 // Menos y más, con y sin el número incluido: «hasta 1000» llega a 1000;
 // «menos de 1000» no.
 const MAXIMO_EXCLUYE =
-  "menos de|menos que|menor a|menor que|bajo|debajo de|por debajo de|inferior a";
-const MAXIMO_INCLUYE = "hasta|maximo|como maximo|no mas de|a lo mucho";
+  "menos de|menos que|menor a|menor que|menor de|bajo|debajo de|por debajo de|abajo de|inferior a";
+const MAXIMO_INCLUYE = "hasta|maximo|maximo de|como maximo|como maximo de|no mas de|a lo mucho";
 const MINIMO_EXCLUYE = "mas de|mas que|mayor a|mayor que|arriba de|por encima de|superior a|sobre";
 const MINIMO_INCLUYE = "desde|minimo|como minimo|al menos|a partir de";
 
@@ -633,6 +723,53 @@ const MARGEN_APROXIMADO = 0.2;
 // Sin unidad ni «Q», un número es un precio, pero solo de Q 50 para arriba:
 // debajo de eso es casi seguro otra cosa («menos de 12»).
 const PRECIO_MINIMO_SIN_UNIDAD = 50;
+
+// «Que no cueste más de 1500» es un tope, no un mínimo: la negación se lleva a
+// la forma que COMPARACION ya entiende antes de leer los números. «No, más de
+// 1500» (con coma) no es una negación.
+const NEGACION = String.raw`\b(?:no|sin)\s+(?:(?:me|que|quiero|queremos|puedo|deseo|sea|sean|cueste|cuesten|valga|salga|gaste|gastar|pagar)\s+){0,3}`;
+const ANTES_DEL_NUMERO = String.raw`(?=\s+q?\.?\s*\d)`;
+const NEGADOS: readonly [RegExp, string][] = [
+  [
+    new RegExp(
+      String.raw`${NEGACION}(?:mas\s+(?:de|que)|mayor\s+(?:a|que|de)|arriba\s+de)${ANTES_DEL_NUMERO}`,
+      "g",
+    ),
+    "no mas de",
+  ],
+  [
+    new RegExp(
+      String.raw`${NEGACION}(?:pase|pasen|pasar|pasarme|pasarse|supere|superen|exceda|excedan)(?:\s+(?:de|los|las))?${ANTES_DEL_NUMERO}`,
+      "g",
+    ),
+    "no mas de",
+  ],
+  [
+    new RegExp(
+      String.raw`${NEGACION}(?:menos\s+(?:de|que)|menor\s+(?:a|que|de))${ANTES_DEL_NUMERO}`,
+      "g",
+    ),
+    "como minimo",
+  ],
+];
+// «1500 o menos», «500 W para arriba»: la comparación va después del número.
+const COMPARACION_DETRAS = new RegExp(
+  String.raw`(?<![\w.-])((?:q\.?\s*)?\d+(?:\.\d+)?(?:\s*(?:w|"|ch(?:\s+canales)?|quetzales?))?)\s+(o menos|para abajo|o mas|para arriba)\b`,
+  "g",
+);
+
+// «Tengo 1500», «mi presupuesto es de Q 1500»: un tope. No «tengo 1500 watts».
+const PRESUPUESTO =
+  /\b(?:tengo|(?:mi )?presupuesto(?: es| son)?(?: de)?)\s+(?=(?:q\.?\s*)?\d{3,}(?![\d.]*\s*(?:w|ch|"|x|canal)))/g;
+
+function ordenarComparaciones(texto: string): string {
+  const sinPresupuesto = texto.replace(PRESUPUESTO, "hasta ");
+  return NEGADOS.reduce((t, [patron, forma]) => t.replace(patron, forma), sinPresupuesto).replace(
+    COMPARACION_DETRAS,
+    (_, numero: string, cual: string) =>
+      `${cual === "o menos" || cual === "para abajo" ? "hasta" : "desde"} ${numero}`,
+  );
+}
 
 type Grupos = Record<string, string | undefined>;
 
@@ -703,7 +840,7 @@ export interface Interpretacion {
  * queda en `resto` y se busca como texto, como siempre.
  */
 export function interpretar(consultaNormalizada: string): Interpretacion {
-  let texto = canonizar(consultaNormalizada);
+  let texto = ordenarComparaciones(canonizar(consultaNormalizada));
   const hayPotencia = /\b(?:potencia|rms|vatios?|watts?)\b/.test(texto);
   const restricciones: Restriccion[] = [];
 
@@ -1232,21 +1369,41 @@ export function buscar(
   }
 
   const exactos: Puntuado[] = [];
+  const codigos = codigosEn(normalizada);
   let mejorNivel = 0;
   for (const e of lista) {
-    const nivel = nivelDeProducto(e, terminos, nivelExacto);
+    // El código de ESTE producto, escrito con otros separadores: va primero.
+    const esElCodigo = codigos.has(e.skuCompacto);
+    const nivel = esElCodigo ? NIVEL_MARCA_O_CODIGO : nivelDeProducto(e, terminos, nivelExacto);
     if (nivel > mejorNivel) mejorNivel = nivel;
     if (nivel > 0) {
       exactos.push({
         producto: e.producto,
-        puntaje:
-          Math.max(
-            puntajeDeFrase(e, c.resto),
-            (PUNTAJE_POR_NIVEL[nivel] ?? 0) + afinidad(e, terminos),
-          ) + (enCategoriaNombrada(e, terminos) ? BONO_CATEGORIA_NOMBRADA : 0),
+        // Entre «T1650» y «T1650-S» gana el que explica más de lo escrito.
+        puntaje: esElCodigo
+          ? PUNTAJE_CODIGO + e.skuCompacto.length
+          : Math.max(
+              puntajeDeFrase(e, c.resto),
+              (PUNTAJE_POR_NIVEL[nivel] ?? 0) + afinidad(e, terminos),
+            ) + (enCategoriaNombrada(e, terminos) ? BONO_CATEGORIA_NOMBRADA : 0),
       });
     }
   }
+  // «amplificador para subwoofer» pide un amplificador: si nada de lo que
+  // nombra las dos cosas lo es, manda lo que va antes de «para» y el resto
+  // solo ordena.
+  const delTipo = loPedido(lista, normalizada, terminos, exactos);
+  if (delTipo) {
+    return {
+      productos: ordenar(delTipo, desempate),
+      modo: "exacta",
+      correccion: null,
+      aplicados,
+      usos,
+      cercania: null,
+    };
+  }
+
   // Si lo único que coincide con todo lo hace por las specs («bocinas 6»: un
   // adaptador de 6 canales cuya ficha dice «salidas de bocina»), y falta una
   // medida o un rango, lo más cercano dice mejor lo que hay. `cercana` no

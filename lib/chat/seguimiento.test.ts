@@ -211,3 +211,33 @@ test("revisión I3: los canales escritos en la base pasan a acote", () => {
   assert.equal(nueva.base.tipo === "texto" && nueva.base.consulta, "amplificador de");
   assert.equal(sinMedidas("amplificador de 4 canales"), "amplificador de");
 });
+
+test("seguimiento: «alguno más barato», «cuánto cuesta el más barato» y un presupuesto suelto", () => {
+  for (const texto of ["alguno mas barato?", "cuanto cuesta el mas barato", "el mas barato"]) {
+    assert.deepEqual(seg(texto), [{ tipo: "orden", orden: "precio_asc" }], texto);
+  }
+  for (const texto of ["tengo 1500", "mi presupuesto es de q1500"]) {
+    assert.deepEqual(
+      seg(texto),
+      [{ tipo: "acote", acote: { campo: "precio", max: 150000 } }],
+      texto,
+    );
+  }
+  // Sin un cambio, «cuánto cuesta» sigue siendo otra pregunta.
+  assert.equal(seg("cuanto cuesta"), null);
+  assert.equal(seg("tengo 1500 watts"), null);
+});
+
+test("aplicarCambios: cambiar o quitar la marca la saca también de lo escrito", () => {
+  const memphis: BusquedaAcotable = {
+    base: { tipo: "texto", consulta: "bocinas memphis", visible: "bocinas memphis" },
+    acotes: [],
+  };
+  for (const cambio of [
+    { tipo: "acote", acote: { campo: "marca", slug: "rockford-fosgate" } },
+    { tipo: "quitar", campo: "marca" },
+  ] as Cambio[]) {
+    const b = aplicarCambios(memphis, [cambio], MARCAS);
+    assert.equal(b.base.tipo === "texto" && b.base.consulta, "bocinas", cambio.tipo);
+  }
+});

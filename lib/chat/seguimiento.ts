@@ -67,6 +67,19 @@ const RELLENO = new Set([
   "porfa",
   "pulgadas",
   "pulgada",
+  // «¿alguno más barato?», «cuánto cuesta el más barato».
+  "algun",
+  "alguno",
+  "alguna",
+  "algunos",
+  "algunas",
+  "algo",
+  "uno",
+  "cuanto",
+  "cuesta",
+  "cuestan",
+  "vale",
+  "valen",
 ]);
 
 // Frases enteras, de la más larga a la más corta dentro de cada grupo, en el
@@ -222,6 +235,18 @@ function esMedida(palabra: string): boolean {
   return n > 0 && n <= MAX_SUELTO;
 }
 
+/** La consulta sin las palabras de marca («bocinas memphis» → «bocinas»). */
+function sinMarca(consulta: string, marcas: readonly Marca[]): string {
+  const palabras = normalizar(consulta).split(/\s+/).filter(Boolean);
+  const quedan: string[] = [];
+  for (let k = 0; k < palabras.length; k++) {
+    const marca = marcaDe(palabras, k, marcas);
+    if (marca) k += marca.largo - 1;
+    else quedan.push(palabras[k]);
+  }
+  return quedan.join(" ");
+}
+
 /**
  * La consulta sin sus medidas ni canales escritos («sub 12» → «sub»,
  * «amplificador de 4 canales» → «amplificador de»), para pasarlos a acote.
@@ -246,6 +271,7 @@ function medidaEscrita(consulta: string): number | null {
 export function aplicarCambios(
   busqueda: BusquedaAcotable,
   cambios: readonly Cambio[],
+  marcas: readonly Marca[] = [],
 ): BusquedaAcotable {
   const pagina = busqueda.pagina ?? 0;
   let { base, acotes, orden } = busqueda;
@@ -254,7 +280,19 @@ export function aplicarCambios(
     if (c.tipo === "mas") paginaNueva = pagina + 1;
     else if (c.tipo === "orden") orden = c.orden;
     else if (c.tipo === "quitar") acotes = c.campo ? acotes.filter((a) => a.campo !== c.campo) : [];
-    else {
+    // La marca escrita en la consulta exigiría las dos («bocinas memphis» y
+    // «¿y Rockford?») o seguiría puesta tras «quita la marca».
+    const cambiaMarca =
+      (c.tipo === "quitar" && c.campo === "marca") ||
+      (c.tipo === "acote" && c.acote.campo === "marca");
+    if (cambiaMarca && base.tipo === "texto") {
+      base = {
+        ...base,
+        consulta: sinMarca(base.consulta, marcas),
+        visible: sinMarca(base.visible, marcas),
+      };
+    }
+    if (c.tipo === "acote") {
       acotes = [...acotes.filter((a) => a.campo !== c.acote.campo), c.acote];
       // La medida que venía escrita en la consulta pasa a acote: si se quedara,
       // «y de 10?» sobre «sub 12» buscaría 12 Y 10.
