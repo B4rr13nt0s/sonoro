@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import type { ProductoBuscable } from "../busqueda/busqueda.ts";
 import { UMBRAL_ENVIO_GRATIS_CENTS } from "../cart/envio.ts";
 import { formatQ } from "../format/precio.ts";
+import { GARANTIA_TERCEROS } from "../politicas.ts";
 import { buildAvailabilityInquiryMessage } from "../whatsapp/message.ts";
 import {
   ESTADO_INICIAL,
@@ -347,7 +348,8 @@ test("garantía: alcance, plazo, exclusiones y enlace", () => {
   const bloques = bloquesDeTema("garantia", CONTEXTO.contacto);
   const enlace = bloques.flatMap((b) => (b.tipo === "texto" && b.enlace ? [b.enlace] : []));
   assert.deepEqual(enlace, [{ etiqueta: "Garantías", href: "/legal/garantias" }]);
-  assert.equal(textos(bloques).length, 3);
+  assert.equal(textos(bloques).length, 4);
+  assert.ok(textos(bloques).includes(GARANTIA_TERCEROS));
 });
 
 test("cuotas: una sola frase con las condiciones", () => {
