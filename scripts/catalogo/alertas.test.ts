@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+import { TODOS_LOS_PRODUCTOS } from "../../pruebas/datos.ts";
 import {
+  alertasDeUsos,
   ampliarRegistro,
   detectarAlertas,
   retiradosEnElLibro,
@@ -147,4 +149,28 @@ test("data/retirados.json: ningún retirado sigue en el catálogo publicado", ()
       );
     }
   }
+});
+
+test("alertasDeUsos: avisa si un título nombra un uso sin productos, y al revés", () => {
+  const de = (categoria: string, uso?: ("carro" | "marino" | "motorsports")[], activo = true) => ({
+    categoria,
+    uso,
+    activo,
+  });
+  // El título de Subwoofers promete lancha y UTV; el de Accesorios, solo carro.
+  const alertas = alertasDeUsos([
+    de("Subwoofers", ["carro", "motorsports"]),
+    de("Subwoofers", ["marino"], false),
+    de("Accesorios", ["marino"]),
+  ]);
+  assert.ok(
+    alertas.some((a) => a.includes("Subwoofers") && a.includes("«marino»")),
+    alertas.join("\n"),
+  );
+  assert.ok(!alertas.some((a) => a.includes("Subwoofers") && a.includes("«motorsports»")));
+  assert.ok(alertas.some((a) => a.includes("Accesorios") && a.includes("«marino»")));
+});
+
+test("alertasDeUsos: sin avisos cuando los títulos y el catálogo coinciden", () => {
+  assert.deepEqual(alertasDeUsos(TODOS_LOS_PRODUCTOS), []);
 });

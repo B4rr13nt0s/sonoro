@@ -78,45 +78,40 @@ test("revisarRespuesta: un precio inventado se corrige nombrándolo", () => {
 });
 
 test("revisarRespuesta: sumas de 2 a 4 permitidos, y su cuota, pasan", () => {
+  // Los sumandos van escritos en el mensaje.
+  const de = (total: string) => `${formatQ(245000)} y ${formatQ(118000)}: ${total}.`;
   const suma = 245000 + 118000;
-  assert.equal(revisarRespuesta(`Los dos suman ${formatQ(suma)}.`, permitidos), null);
-  assert.equal(revisarRespuesta(`Le quedaría en ${lineaCuota(suma)}.`, permitidos), null);
-  assert.equal(revisarRespuesta(`Dos unidades: ${formatQ(2 * 118000)}.`, permitidos), null);
+  assert.equal(revisarRespuesta(de(`suman ${formatQ(suma)}`), permitidos), null);
+  assert.equal(revisarRespuesta(de(`le quedaría en ${lineaCuota(suma)}`), permitidos), null);
+  assert.equal(revisarRespuesta(de(`dos unidades, ${formatQ(2 * 118000)}`), permitidos), null);
   const cuatro = 245000 + 118000 * 3;
-  assert.equal(revisarRespuesta(`Total ${formatQ(cuatro)}.`, permitidos), null);
+  assert.equal(revisarRespuesta(de(`total ${formatQ(cuatro)}`), permitidos), null);
   assert.equal(
-    revisarRespuesta(`Cuota ${formatQ(calcularCuotaCents(cuatro, 6))}.`, permitidos),
+    revisarRespuesta(de(`cuota ${formatQ(calcularCuotaCents(cuatro, 6))}`), permitidos),
     null,
   );
   // Cinco ya no: no es una suma que la red admita.
-  assert.ok(revisarRespuesta(`Total ${formatQ(245000 + 118000 * 4)}.`, permitidos));
+  assert.ok(revisarRespuesta(de(`total ${formatQ(245000 + 118000 * 4)}`), permitidos));
 });
 
 test("revisarRespuesta: solo los precios de producto se suman; tope, cuota y precio antes no", () => {
   // Dos productos de Q 1,000.00 y Q 500.00, y un tope de búsqueda de Q 2,350.00.
-  // (Con el tope de Q 2,000.00 del ejemplo, Q 3,000.00 seguiría pasando como
-  // 3 × Q 1,000.00: tres unidades del mismo producto son una suma válida.)
   const p: PreciosPermitidos = {
     productos: new Set([100000, 50000]),
     otros: new Set([235000, calcularCuotaCents(100000, 6), 120000]),
   };
-  assert.equal(revisarRespuesta(`Juntos: ${formatQ(150000)}.`, p), null);
+  const de = (total: string) => `${formatQ(100000)} y ${formatQ(50000)}. ${total}.`;
+  assert.equal(revisarRespuesta(de(`Juntos: ${formatQ(150000)}`), p), null);
   assert.equal(revisarRespuesta(`Tope: ${formatQ(235000)}.`, p), null);
   assert.equal(revisarRespuesta(`Antes: ${formatQ(120000)}.`, p), null);
-  assert.equal(revisarRespuesta(`${lineaCuota(150000)}.`, p), null);
+  assert.equal(revisarRespuesta(de(`${lineaCuota(150000)}`), p), null);
   // 1,000 + 2,350 (el tope) no es una suma de productos.
-  const r = revisarRespuesta(`Total: ${formatQ(335000)}.`, p);
+  const r = revisarRespuesta(de(`Total: ${formatQ(335000)}`), p);
   assert.ok(r);
   assert.match(r, /3,350\.00/);
   // Ni precio + precio antes, ni precio + cuota.
-  assert.ok(revisarRespuesta(`Total: ${formatQ(220000)}.`, p));
-  assert.ok(revisarRespuesta(`Total: ${formatQ(100000 + calcularCuotaCents(100000, 6))}.`, p));
-  // Con el tope de Q 2,000.00, Q 3,000.00 pasa por 3 × Q 1,000.00, no por el tope.
-  const conTope2000: PreciosPermitidos = {
-    productos: new Set([100000, 50000]),
-    otros: new Set([200000]),
-  };
-  assert.equal(revisarRespuesta(`Tres: ${formatQ(300000)}.`, conTope2000), null);
+  assert.ok(revisarRespuesta(de(`Total: ${formatQ(220000)}`), p));
+  assert.ok(revisarRespuesta(de(`Total: ${formatQ(100000 + calcularCuotaCents(100000, 6))}`), p));
 });
 
 test("revisarRespuesta: el umbral de envío gratis está permitido", () => {
@@ -171,10 +166,59 @@ test("revisarRespuesta: promesas prohibidas", () => {
   );
 });
 
+test("revisarRespuesta: plazos en días o semanas, y descuentos dichos con otra palabra", () => {
+  for (const texto of [
+    "La garantía es de 30 días.",
+    "Tiene dos semanas de garantía.",
+    "Los reclamos se aceptan hasta 15 días después de la compra.",
+    "Tiene garantía de por vida.",
+    "La garantía es vitalicia.",
+    "Le hacemos una rebaja.",
+    "Se lo podemos rebajar un poco.",
+    "Le damos un precio especial.",
+    "Llevando dos le sale 10% menos.",
+    "Pagando hoy es un 10 por ciento menos.",
+  ]) {
+    assert.ok(revisarRespuesta(texto, permitidos), texto);
+  }
+  for (const texto of [
+    "Por transferencia se le podría hacer una rebaja.",
+    "Tiene garantía por desperfecto de fábrica. El envío tarda según el departamento.",
+    "Los días de atención son de lunes a sábado.",
+  ]) {
+    assert.equal(revisarRespuesta(texto, permitidos), null, texto);
+  }
+});
+
 test("revisarRespuesta: más largo que el tope → corrección", () => {
   assert.equal(LARGO_MAXIMO, 1500);
   const r = revisarRespuesta("a".repeat(1600), permitidos);
   assert.ok(r);
   assert.match(r, /1,?500|corto/i);
   assert.equal(revisarRespuesta("a".repeat(1500), permitidos), null);
+});
+
+test("revisarRespuesta: un total vale solo si los precios que suma están en el mensaje", () => {
+  assert.ok(revisarRespuesta(`Los dos suman ${formatQ(245000 + 118000)}.`, permitidos));
+  assert.equal(
+    revisarRespuesta(
+      `Uno vale ${formatQ(245000)} y el otro ${formatQ(118000)}: juntos ${formatQ(363000)}.`,
+      permitidos,
+    ),
+    null,
+  );
+});
+
+test("revisarRespuesta: tras muchas consultas, un precio inventado no pasa por ser una suma", () => {
+  // 100 productos de Q 100.00 a Q 2,575.00: casi todo monto es suma de algunos.
+  const muchos: PreciosPermitidos = {
+    productos: new Set(Array.from({ length: 100 }, (_, i) => 10000 + i * 2500)),
+    otros: new Set(),
+  };
+  for (const inventado of [310000, 505000, 777500]) {
+    assert.ok(
+      revisarRespuesta(`Ese equipo está en ${formatQ(inventado)}.`, muchos),
+      `${inventado}`,
+    );
+  }
 });

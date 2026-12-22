@@ -8,10 +8,11 @@ on:
   workflow_dispatch:
 
 # Compartida con «Publicar vehículos»: dos pulsaciones se publican en orden y
-# no chocan en el push.
+# no chocan en el push. Con `queue: max` las que esperan no se cancelan entre
+# sí (sin eso GitHub deja una sola en espera).
 concurrency:
   group: publicar-datos
-  cancel-in-progress: false
+  queue: max
 
 # Solo estos procesos escriben en el repo; el CI sigue en solo lectura.
 permissions:

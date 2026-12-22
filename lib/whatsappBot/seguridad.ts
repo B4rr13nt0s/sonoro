@@ -1,7 +1,7 @@
 // La red de seguridad del bot (spec § Red de seguridad): antes de enviar, el
 // texto de Claude se revisa en código. Todo precio («Q …», «GTQ …», «…
 // quetzales») tiene que venir de una herramienta —o ser una suma de precios
-// de producto, o una cuota—, el mensaje no
+// de producto escritos en el mismo mensaje, o una cuota—, el mensaje no
 // puede pasar del tope y no puede prometer lo que el negocio no definió. Es
 // una red, no el control principal: lo principal son las instrucciones.
 //
@@ -43,7 +43,9 @@ export function preciosEnTexto(texto: string): number[] {
 
 const NUMERO_O_PALABRA = String.raw`(?:\d+|un|una|uno|dos|tres|cuatro|cinco|seis|doce|dieciocho|veinticuatro|treinta y seis)`;
 // «6 meses» es el único plazo de garantía confirmado (GARANTIA_PLAZO).
-const PLAZO = String.raw`(?!(?:6|seis)\s+meses(?![\p{L}]))${NUMERO_O_PALABRA}\s+(?:mes|meses|año|años|anos)`;
+const PLAZO =
+  String.raw`(?:(?!(?:6|seis)\s+meses(?![\p{L}]))${NUMERO_O_PALABRA}\s+` +
+  String.raw`(?:d[ií]as?|semanas?|mes|meses|año|años|anos)|de\s+por\s+vida|vitalici[oa])`;
 
 /**
  * Lo que el bot no puede prometer: un plazo de garantía o de reclamo que no
@@ -62,7 +64,10 @@ export const PROMESAS_PROHIBIDAS: RegExp[] = [
   /(?<![\p{L}])mañana\s+(?:le|te|les)\s+escrib/iu,
 ];
 
-const DESCUENTO = /(?<![\p{L}])descuentos?(?![\p{L}])/iu;
+// Un descuento dicho de cualquier forma: «descuento», «rebaja», «precio
+// especial» o «10% menos».
+const DESCUENTO =
+  /(?<![\p{L}])(?:descuentos?|rebaj\p{L}*|precios?\s+especial(?:es)?)(?![\p{L}])|\d\s*(?:%|por\s+ciento)\s+(?:de\s+)?menos(?![\p{L}])/iu;
 const PORCENTAJE = /\d\s*%|(?<![\p{L}])por\s+ciento(?![\p{L}])/iu;
 
 /**
@@ -94,22 +99,26 @@ export interface PreciosPermitidos {
 
 /**
  * Los valores admitidos: cualquier permitido suelto (de producto u otro), las
- * sumas de 2 a 4 precios DE PRODUCTO (con repetición: dos unidades del mismo
- * producto) y el umbral del envío gratis; más la cuota de 6 de cualquiera de
- * ellos. Una cuota, un precio antes o un tope no se suman: «precio + tope» no
- * es el total de nada. Las sumas no se enumeran —con 100 precios las de
- * cuatro serían millones—: se guardan las de dos, y las de tres y cuatro se
- * comprueban contra ellas.
+ * sumas de 2 a 4 precios DE PRODUCTO escritos en el mismo mensaje (con
+ * repetición: dos unidades del mismo producto) y el umbral del envío gratis;
+ * más la cuota de 6 de cualquiera de ellos. Una cuota, un precio antes o un
+ * tope no se suman: «precio + tope» no es el total de nada.
+ *
+ * Los sumandos tienen que estar en el mensaje: con los de toda la conversación,
+ * tras tres consultas casi cualquier monto era suma de cuatro de ellos y un
+ * precio inventado pasaba. Las sumas de tres y cuatro se comprueban contra las
+ * de dos.
  */
 class Permitidos {
   private readonly sueltos: ReadonlySet<number>;
   private readonly base: number[];
   private readonly pares = new Set<number>();
 
-  constructor({ productos, otros }: PreciosPermitidos) {
+  constructor({ productos, otros }: PreciosPermitidos, escritos: ReadonlySet<number>) {
     const valido = (x: number) => Number.isSafeInteger(x) && x > 0;
-    this.base = [...productos].filter(valido);
-    this.sueltos = new Set([...this.base, ...[...otros].filter(valido)]);
+    const deProducto = [...productos].filter(valido);
+    this.base = deProducto.filter((p) => escritos.has(p));
+    this.sueltos = new Set([...deProducto, ...[...otros].filter(valido)]);
     for (let i = 0; i < this.base.length; i += 1) {
       for (let j = i; j < this.base.length; j += 1) this.pares.add(this.base[i] + this.base[j]);
     }
@@ -153,14 +162,14 @@ export function revisarRespuesta(texto: string, permitidos: PreciosPermitidos): 
 
   const precios = preciosEnTexto(texto);
   if (precios.length > 0) {
-    const red = new Permitidos(permitidos);
+    const red = new Permitidos(permitidos, new Set(precios));
     const dudosos = [...new Set(precios.filter((p) => !red.admite(p)))];
     if (dudosos.length > 0) {
       problemas.push(
         `Estos precios no salieron de ninguna herramienta: ${dudosos.map(formatQ).join(", ")}. ` +
-          "Use solo precios, precios antes y cuotas que devolvieron las herramientas, sumas de " +
-          "precios de producto y sus cuotas, " +
-          "o consulte de nuevo el producto con una herramienta.",
+          "Use solo precios, precios antes y cuotas que devolvieron las herramientas, o sumas de " +
+          "precios de producto y sus cuotas escribiendo en el mismo mensaje el precio de cada " +
+          "producto que suma, o consulte de nuevo el producto con una herramienta.",
       );
     }
   }

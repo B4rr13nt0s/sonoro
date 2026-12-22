@@ -5,7 +5,9 @@
 // Lógica pura, fuera de scripts/import-catalog.ts para poder probarla: ese
 // archivo corre main() al importarse.
 
+import { CATEGORIAS_SITIO } from "../../lib/catalog/categorias.ts";
 import type { Retirado } from "../../lib/catalog/retirados.ts";
+import { textosCategoria } from "../../lib/seo/textos.ts";
 
 /** Lo que las alertas miran de cada producto. `Producto` lo cumple. */
 export type ProductoAlertable = { sku: string; slug: string; nombre: string };
@@ -136,4 +138,43 @@ export function retiradosEnElLibro(
 /** Registro ordenado por puntos de código y sin repetidos: el diff de Git solo muestra altas. */
 export function ampliarRegistro(registro: readonly string[], nuevos: readonly string[]): string[] {
   return [...new Set([...registro, ...nuevos])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/**
+ * `lib/seo/textos.ts` dice a mano qué categorías tienen equipo para lancha o
+ * UTV. Si el catálogo deja de coincidir (o empieza a tenerlo), el título de la
+ * página miente: se avisa, sin frenar la publicación, porque se arregla en el
+ * código y no en la hoja.
+ */
+export function alertasDeUsos(
+  productos: readonly {
+    categoria: string;
+    categoriasSecundarias?: readonly string[];
+    uso?: readonly string[];
+    activo: boolean;
+  }[],
+): string[] {
+  const alertas: string[] = [];
+  for (const { slug, nombre } of CATEGORIAS_SITIO) {
+    const reales = new Set(
+      productos
+        .filter(
+          (p) => p.activo && [p.categoria, ...(p.categoriasSecundarias ?? [])].includes(nombre),
+        )
+        .flatMap((p) => p.uso ?? ["carro"]),
+    );
+    const { titulo } = textosCategoria({ slug, nombre, total: 1, marcas: [], page: 1 });
+    for (const [uso, nombrado] of [
+      ["marino", /lancha/.test(titulo)],
+      ["motorsports", /UTV|moto/.test(titulo)],
+    ] as const) {
+      if (nombrado === reales.has(uso)) continue;
+      alertas.push(
+        nombrado
+          ? `el título de ${nombre} nombra el uso «${uso}», pero ningún producto activo lo tiene (lib/seo/textos.ts)`
+          : `${nombre} tiene productos de uso «${uso}» y su título no lo nombra (lib/seo/textos.ts)`,
+      );
+    }
+  }
+  return alertas;
 }

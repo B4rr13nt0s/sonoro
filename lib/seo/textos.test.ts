@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 
+import { TODOS_LOS_PRODUCTOS } from "../../pruebas/datos.ts";
 import { CATEGORIAS_SITIO } from "../catalog/categorias.ts";
 import {
   masFrecuentes,
@@ -101,12 +101,9 @@ test("tituloMarcas: singular y plural", () => {
 });
 
 test("textosCategoria: los usos que nombra existen en la columna `uso` del catálogo", () => {
-  const catalogo: {
-    categoria: string;
-    categoriasSecundarias?: string[];
-    uso?: string[];
-    activo: boolean;
-  }[] = JSON.parse(readFileSync(new URL("../../data/catalog.json", import.meta.url), "utf-8"));
+  // Sobre los datos fijos; la deriva del catálogo publicado la avisa el
+  // importador (`alertasDeUsos`, scripts/catalogo/alertas.ts).
+  const catalogo = TODOS_LOS_PRODUCTOS;
 
   for (const { slug, nombre } of CATEGORIAS_SITIO) {
     const usosReales = new Set(

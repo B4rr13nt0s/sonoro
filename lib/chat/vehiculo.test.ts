@@ -1,11 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import type { ProductoBuscable } from "../busqueda/busqueda.ts";
 import { tarjetasBuscables } from "../catalog/buscables.ts";
-import type { Producto } from "../catalog/types.ts";
-import type { Vehiculo } from "../vehiculos/types.ts";
 import {
   etiquetaGeneracion,
   excluyeVehiculo,
@@ -14,10 +11,8 @@ import {
   nombresAmbiguos,
   tieneFraseVehiculo,
 } from "./vehiculo.ts";
+import { PRODUCTOS_ACTIVOS, VEHICULOS } from "../../pruebas/datos.ts";
 
-const VEHICULOS = (
-  JSON.parse(readFileSync("data/vehiculos.json", "utf-8")) as { vehiculos: Vehiculo[] }
-).vehiculos;
 const AMBIGUOS = new Set(["fit", "protege"]);
 
 function leer(texto: string) {
@@ -158,9 +153,8 @@ test("excluyeVehiculo: otra categoría o un uso marino o de motorsports", () => 
   }
 });
 
-test("nombresAmbiguos con el catálogo real del chat", () => {
-  const catalogo = JSON.parse(readFileSync("data/catalog.json", "utf-8")) as Producto[];
-  const ambiguos = nombresAmbiguos(VEHICULOS, tarjetasBuscables(catalogo.filter((p) => p.activo)));
+test("nombresAmbiguos con el catálogo del chat", () => {
+  const ambiguos = nombresAmbiguos(VEHICULOS, tarjetasBuscables(PRODUCTOS_ACTIVOS));
   // «protege» es el verbo de varias descripciones; el conjunto sale de la
   // búsqueda, no de una lista: si cambia el catálogo, cambia esto.
   assert.ok(ambiguos.has("protege"), [...ambiguos].join(", "));

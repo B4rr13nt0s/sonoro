@@ -11,6 +11,7 @@ import {
   GARANTIA_ALCANCE,
   GARANTIA_ANULA,
   GARANTIA_PLAZO,
+  GARANTIA_TERCEROS,
   INSTALACION,
   SIN_PAGO_EN_LINEA,
   TIEMPO_ENTREGA,
@@ -175,7 +176,7 @@ export function bloquesDeTema(tema: Tema, contacto: Contexto["contacto"]): Bloqu
       ];
     case "garantia":
       return [
-        ...parrafos([GARANTIA_ALCANCE, GARANTIA_PLAZO, GARANTIA_ANULA], {
+        ...parrafos([GARANTIA_ALCANCE, GARANTIA_PLAZO, GARANTIA_ANULA, GARANTIA_TERCEROS], {
           etiqueta: "Garantías",
           href: "/legal/garantias",
         }),

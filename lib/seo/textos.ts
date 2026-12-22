@@ -33,8 +33,9 @@ type SlugCategoria = (typeof CATEGORIAS_SITIO)[number]["slug"];
 // insonorización no traen nada marino ni de motorsports: decir «para lancha»
 // ahí sería falso. Receptores dice «moto» y no «UTV» porque lo suyo es un
 // receptor para Harley-Davidson. Si entra a una categoría el primer producto
-// de otra línea, se actualiza esta tabla; textos.test.ts la compara con la
-// columna `uso` del libro y falla si nombra un uso que ningún producto tiene.
+// de otra línea, se actualiza esta tabla; el importador avisa si deja de
+// coincidir con la columna `uso` del libro (`alertasDeUsos`,
+// scripts/catalogo/alertas.ts), sin frenar la publicación.
 // Record sobre los slugs: una categoría nueva sin su entrada no compila.
 const USOS: Record<SlugCategoria, string> = {
   bocinas: "carro, lancha y UTV",

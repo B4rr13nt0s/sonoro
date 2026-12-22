@@ -1,4 +1,4 @@
-// Dos condiciones de los procesos de publicar que no se ven al leerlos de
+// Condiciones de los procesos de publicar que no se ven al leerlos de
 // pasada (revisión final de diciembre de 2026):
 //   - checkout de `main` y no del commit en que se pulsó el botón: una
 //     ejecución que esperó en la cola publicar-datos partía del main viejo y su
@@ -18,6 +18,15 @@ const leer = (archivo: string) =>
   readFileSync(path.join(RAIZ, ".github", "workflows", archivo), "utf-8");
 
 for (const archivo of ["publicar-catalogo.yml", "publicar-vehiculos.yml"]) {
+  // Sin `queue: max` GitHub deja UNA sola ejecución en espera: la siguiente
+  // pulsación cancelaba la que esperaba, y esa publicación se perdía.
+  test(`${archivo}: las pulsaciones esperan en cola sin cancelarse`, () => {
+    const bloque = /^concurrency:\n((?: .*\n)+)/m.exec(leer(archivo))?.[1] ?? "";
+    assert.match(bloque, /^  group: publicar-datos$/m);
+    assert.match(bloque, /^  queue: max$/m);
+    assert.doesNotMatch(bloque, /cancel-in-progress: true/);
+  });
+
   test(`${archivo}: hace checkout de main`, () => {
     assert.match(leer(archivo), /uses: actions\/checkout@v4\n\s+with:\n\s+ref: main\n/);
   });

@@ -1,0 +1,42 @@
+[
+  {
+    "nombre": "Cerwin Vega",
+    "slug": "cerwin-vega",
+    "cantidadProductos": 44
+  },
+  {
+    "nombre": "Focal",
+    "slug": "focal",
+    "cantidadProductos": 7
+  },
+  {
+    "nombre": "JBL",
+    "slug": "jbl",
+    "cantidadProductos": 4
+  },
+  {
+    "nombre": "KBT",
+    "slug": "kbt",
+    "cantidadProductos": 73
+  },
+  {
+    "nombre": "Memphis",
+    "slug": "memphis",
+    "cantidadProductos": 111
+  },
+  {
+    "nombre": "Pioneer",
+    "slug": "pioneer",
+    "cantidadProductos": 15
+  },
+  {
+    "nombre": "Rockford Fosgate",
+    "slug": "rockford-fosgate",
+    "cantidadProductos": 62
+  },
+  {
+    "nombre": "SoundSkins",
+    "slug": "soundskins",
+    "cantidadProductos": 10
+  }
+]

@@ -1,19 +1,19 @@
-// Las herramientas del bot contra el catálogo REAL (data/catalog.json y
-// data/vehiculos.json), como lib/chat/conversaciones.test.ts: se comprueban
+// Las herramientas del bot contra la copia fija del catálogo y de la guía
+// (pruebas/datos.ts), como lib/chat/conversaciones.test.ts: se comprueban
 // cualidades de lo que sale —marca, categoría, uso, formato— y no skus, que
 // cambian con el libro.
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { listAllProducts, listBrands } from "../catalog/index.ts";
+import { MARCAS, PRODUCTOS_ACTIVOS, TODOS_LOS_PRODUCTOS, VEHICULOS } from "../../pruebas/datos.ts";
 import { perteneceACategoria } from "../catalog/categorias.ts";
 import { ORDEN_MARCAS, ordenarMarcas } from "../catalog/marcas.ts";
-import { cargarContextoBot } from "./catalogo.ts";
+import { armarContextoBot, cargarContextoBot } from "./catalogo.ts";
 import { ejecutarHerramienta, fonetica, HERRAMIENTAS, resolverMarca } from "./herramientas.ts";
 import { preciosEnTexto } from "./seguridad.ts";
 
-const ctx = await cargarContextoBot();
-const activos = await listAllProducts({ activo: true });
+const ctx = armarContextoBot(TODOS_LOS_PRODUCTOS, VEHICULOS, MARCAS);
+const activos = PRODUCTOS_ACTIVOS;
 const porSku = new Map(activos.map((p) => [p.sku, p]));
 
 interface ProductoSalida {
@@ -353,9 +353,7 @@ test("listar_marcas: exactamente las marcas con subwoofers activos, en ORDEN_MAR
   const conSubs = new Set(
     activos.filter((p) => perteneceACategoria(p, "Subwoofers")).map((p) => p.marca),
   );
-  const esperadas = ordenarMarcas((await listBrands()).filter((m) => conSubs.has(m.nombre))).map(
-    (m) => m.nombre,
-  );
+  const esperadas = ordenarMarcas(MARCAS.filter((m) => conSubs.has(m.nombre))).map((m) => m.nombre);
   assert.ok(esperadas.length > 1);
   assert.deepEqual(nombres, esperadas);
   // Y el orden es el del negocio: Memphis, la primera de ORDEN_MARCAS, abre.
@@ -366,7 +364,7 @@ test("listar_marcas: exactamente las marcas con subwoofers activos, en ORDEN_MAR
 
 test("listar_marcas: sin categoría, todas", async () => {
   const r = await correr("listar_marcas", { categoria: null });
-  assert.equal((r.json.marcas as unknown[]).length, (await listBrands()).length);
+  assert.equal((r.json.marcas as unknown[]).length, MARCAS.length);
 });
 
 test("compatibilidad_vehiculo: «corolla 2012» → grupos de bocinas", async () => {
@@ -518,6 +516,74 @@ test("precios y preciosProducto coinciden con lo que muestra cada resultado", as
   assert.ok(!tope.preciosProducto.includes(123450));
 });
 
-test("cargarContextoBot se memoriza", async () => {
-  assert.equal(await cargarContextoBot(), ctx);
+test("cargarContextoBot lee los datos publicados y se memoriza", async () => {
+  assert.equal(await cargarContextoBot(), await cargarContextoBot());
+});
+
+test("compatibilidad_vehiculo: cada versión de la guía, escrita tal cual, se reconoce", async () => {
+  const filas = ctx.datosVehiculos.vehiculos;
+  const vistos = new Set<string>();
+  const fallos: string[] = [];
+  for (const v of filas) {
+    for (let anio = v.desde; anio <= v.hasta; anio += 1) {
+      const carro = `${v.marca} ${v.modelo} ${anio}`;
+      if (vistos.has(carro)) continue;
+      vistos.add(carro);
+      const versiones = [
+        ...new Set(
+          filas
+            .filter((o) => o.marca === v.marca && o.modelo === v.modelo)
+            .filter((o) => o.desde <= anio && anio <= o.hasta)
+            .flatMap((o) => (o.version ? [o.version] : [])),
+        ),
+      ];
+      // Con una sola no hay nada que elegir: la prueba es entre varias.
+      if (versiones.length < 2) continue;
+      for (const version of versiones) {
+        const r = await correr("compatibilidad_vehiculo", { texto: `${carro} ${version}` });
+        if (r.json.vehiculo !== `${carro} ${version}`) fallos.push(`${carro} ${version}`);
+      }
+    }
+  }
+  assert.deepEqual(fallos, []);
+});
+
+test("compatibilidad_vehiculo: la versión dicha con otras palabras", async () => {
+  for (const [texto, vehiculo] of [
+    ["Ford Explorer 2000 de 4 puertas", "Ford Explorer 2000 4 puertas"],
+    ["F-150 2016 pantalla de 8 pulgadas", 'Ford F-150 2016 Con pantalla de 8"'],
+    ["Nissan Versa 2023 la de 7 pulgadas", 'Nissan Versa 2023 Con pantalla de 7"'],
+  ]) {
+    const r = await correr("compatibilidad_vehiculo", { texto });
+    assert.equal(r.json.vehiculo, vehiculo, texto);
+  }
+});
+
+test("compatibilidad_vehiculo: un modelo que hacen varias marcas pide la marca", async () => {
+  for (const [texto, modelo] of [
+    ["Sprinter 2008", "Sprinter"],
+    ["tengo un pickup 2008", "Pickup"],
+  ]) {
+    const r = await correr("compatibilidad_vehiculo", { texto });
+    assert.equal(r.json.noEstaEnLaGuia, undefined, texto);
+    assert.equal(r.json.falta, "marca", texto);
+    assert.equal(r.json.vehiculo, modelo, texto);
+    assert.ok((r.json.opciones as string[]).length > 1, texto);
+  }
+  // Con una marca que no lo hace, sí es un carro que la guía no trae.
+  const r = await correr("compatibilidad_vehiculo", { texto: "Chevrolet Sprinter 2008" });
+  assert.equal(r.json.noEstaEnLaGuia, true);
+});
+
+test("compatibilidad_vehiculo: la DMH-A5650BT lleva su nota de 1-DIN con pantalla de 2-DIN", async () => {
+  // Toyota Corolla 1995: acepta un receptor de 1 DIN.
+  const r = await correr("compatibilidad_vehiculo", { texto: "Toyota Corolla 1995" });
+  const receptores = [
+    ...(r.json.receptores as { sku: string; nota?: string }[]),
+    ...(r.json.tambienCaben as { sku: string; nota?: string }[]),
+  ];
+  const radio = receptores.find((x) => x.sku === "DMH-A5650BT");
+  assert.ok(radio, "la DMH-A5650BT no salió en Corolla 1995");
+  assert.match(radio.nota ?? "", /1-DIN.*2-DIN/);
+  assert.equal(receptores.filter((x) => x.nota).length, 1);
 });

@@ -14,14 +14,14 @@ import { z } from "zod";
 import { buscar, distancia, normalizar, type ProductoBuscable } from "../busqueda/busqueda.ts";
 import { sinonimosDe } from "../busqueda/sinonimos.ts";
 import { CATEGORIAS_SITIO, perteneceACategoria } from "../catalog/categorias.ts";
-import { listBrands } from "../catalog/index.ts";
 import { ordenarMarcas } from "../catalog/marcas.ts";
 import { compararRelevancia } from "../catalog/orden.ts";
 import type { Disponibilidad, ProductoTarjeta, Spec } from "../catalog/types.ts";
-import { etiquetaGeneracion, generaciones, leerVehiculo } from "../chat/vehiculo.ts";
+import { etiquetaGeneracion, generaciones, leerVehiculo, marcasEnDuda } from "../chat/vehiculo.ts";
 import { calcularCuotaCents, formatQ, lineaCuota } from "../format/precio.ts";
 import { absoluteUrl } from "../seo/site.ts";
 import { compatibilidad, type ProductoCompatible } from "../vehiculos/compatibilidad.ts";
+import { notaReceptor } from "../vehiculos/textos.ts";
 import { resolverSeleccion } from "../vehiculos/url.ts";
 import type { ContextoBot } from "./catalogo.ts";
 import { preciosEnTexto } from "./seguridad.ts";
@@ -134,7 +134,7 @@ export const HERRAMIENTAS: BetaTool[] = [
       "Qué receptores (radios) y bocinas del catálogo caben en un carro, según la guía de marcos " +
       "que usa el sitio, y si necesitan una pieza o accesorios. `texto` es el vehículo como lo " +
       "escribió el cliente: marca, modelo, año y, si la hay, versión («Toyota Corolla 2012», " +
-      "«civic 2010», «mazda 3 2015»). Si falta un dato devuelve `falta` (modelo, año o versión) con " +
+      "«civic 2010», «mazda 3 2015»). Si falta un dato devuelve `falta` (marca, modelo, año o versión) con " +
       "las `opciones`: pregúntele al cliente y vuelva a llamarla con el texto completo. Si el " +
       "vehículo no está en la guía devuelve `noEstaEnLaGuia`. Cada lista trae algunos productos; los " +
       "códigos de los demás que también caben vienen en `tambienCaben`. Solo cubre receptores y bocinas de " +
@@ -597,11 +597,8 @@ function verProducto(input: z.infer<typeof VerProductoSchema>, ctx: ContextoBot)
 // listar_marcas
 // ---------------------------------------------------------------------------
 
-async function listarMarcas(
-  input: z.infer<typeof ListarMarcasSchema>,
-  ctx: ContextoBot,
-): Promise<Ejecucion> {
-  const marcas = ordenarMarcas(await listBrands());
+function listarMarcas(input: z.infer<typeof ListarMarcasSchema>, ctx: ContextoBot): Ejecucion {
+  const marcas = ordenarMarcas(ctx.marcas);
   if (input.categoria === null) {
     return new Salida().cerrar({
       marcas: marcas.map((m) => ({ nombre: m.nombre, productos: m.cantidadProductos })),
@@ -629,6 +626,12 @@ async function listarMarcas(
 // compatibilidad_vehiculo
 // ---------------------------------------------------------------------------
 
+/** Lo que hay que saber antes de pedirlo (la DMH-A5650BT), como en /buscar y en el chat. */
+function conNota(sku: string): { nota?: string } {
+  const nota = notaReceptor(sku);
+  return nota ? { nota } : {};
+}
+
 function compatible(c: ProductoCompatible, ctx: ContextoBot, salida: Salida) {
   const { producto, estado } = c;
   return {
@@ -639,6 +642,7 @@ function compatible(c: ProductoCompatible, ctx: ContextoBot, salida: Salida) {
     disponibilidad: DISPONIBILIDAD[producto.disponibilidad],
     url: urlDe(producto.slug),
     estado: estado.tipo,
+    ...conNota(producto.sku),
     ...(estado.tipo === "con_pieza"
       ? { pieza: { nombre: estado.pieza.nombre, url: urlDe(estado.pieza.slug) } }
       : {}),
@@ -650,37 +654,56 @@ function compatible(c: ProductoCompatible, ctx: ContextoBot, salida: Salida) {
  * cliente que un producto que sí cabe «no aparece en la guía».
  */
 const losDemas = (lista: readonly ProductoCompatible[]) =>
-  lista.slice(MAX_PRODUCTOS_POR_GRUPO).map((x) => ({ sku: x.producto.sku, estado: x.estado.tipo }));
+  lista
+    .slice(MAX_PRODUCTOS_POR_GRUPO)
+    .map((x) => ({ sku: x.producto.sku, estado: x.estado.tipo, ...conNota(x.producto.sku) }));
 
 const ESTADOS =
   "cabe: entra directo · con_pieza: entra con la pieza indicada · con_accesorios: entra con " +
   "accesorios de instalación · consultar: depende del vehículo, que lo confirme Byron.";
 
+// Las cifras y las letras sueltas distinguen versiones («2 puertas», «S»,
+// «4.3"»); el punto de «4.3» es parte del número.
 const palabrasDe = (texto: string) =>
   normalizar(texto)
-    .split(/[^a-z0-9]+/)
-    .filter((p) => p.length >= 2 && p !== "de");
+    .replace(/(\d),(\d)/g, "$1.$2")
+    .split(/[^a-z0-9.]+/)
+    .map((p) => p.replace(/^\.+|\.+$/g, ""))
+    .filter((p) => p !== "" && p !== "de");
+
+// Unen las palabras de un nombre («LX o Sport») y aparecen en cualquier frase:
+// no señalan ellas solas una versión.
+const ENLACES = new Set(["o", "u", "y", "a"]);
 
 /**
  * La versión que nombra el texto, si señala a una sola. leerVehiculo no la
  * lee: se busca primero el nombre entero («LX o Sport») y, si no, una palabra
- * que solo esa versión tenga («LX»; «tablero» no, si todas lo dicen).
+ * que solo esa versión tenga («LX»; «tablero» no, si todas lo dicen). Entre
+ * varios nombres enteros gana el más específico: «Versión base, tablero
+ * clásico» contiene a «Tablero clásico».
  */
 function versionNombrada<T extends { slug: string; nombre: string }>(
   texto: string,
   versiones: readonly T[],
 ): T | null {
-  const escrito = palabrasDe(texto);
+  const escrito = new Set(palabrasDe(texto));
   const unica = (lista: T[]) => (lista.length === 1 ? lista[0] : null);
-  const enteras = versiones.filter((o) => {
-    const nombre = palabrasDe(o.nombre);
-    return nombre.length > 0 && nombre.every((p) => escrito.includes(p));
-  });
-  if (enteras.length > 0) return unica(enteras);
+  const enteras = versiones
+    .map((version) => ({ version, palabras: new Set(palabrasDe(version.nombre)) }))
+    .filter(({ palabras }) => palabras.size > 0 && [...palabras].every((p) => escrito.has(p)));
+  if (enteras.length > 0) {
+    const contenida = (palabras: Set<string>) =>
+      enteras.some(
+        (o) => o.palabras.size > palabras.size && [...palabras].every((p) => o.palabras.has(p)),
+      );
+    return unica(enteras.filter((e) => !contenida(e.palabras)).map((e) => e.version));
+  }
   const deTodas = (p: string) =>
     versiones.length > 1 && versiones.every((o) => palabrasDe(o.nombre).includes(p));
   return unica(
-    versiones.filter((o) => palabrasDe(o.nombre).some((p) => !deTodas(p) && escrito.includes(p))),
+    versiones.filter((o) =>
+      palabrasDe(o.nombre).some((p) => !ENLACES.has(p) && !deTodas(p) && escrito.has(p)),
+    ),
   );
 }
 
@@ -692,6 +715,11 @@ function compatibilidadVehiculo(
   const marcasEnLaGuia = () => [...new Set(datos.vehiculos.map((v) => v.marca))];
   const sel = leerVehiculo(input.texto, datos.vehiculos, ctx.ambiguos);
   if (!sel) {
+    // Un modelo que hacen varias marcas no falta en la guía: falta la marca.
+    const duda = marcasEnDuda(input.texto, datos.vehiculos, ctx.ambiguos);
+    if (duda) {
+      return new Salida().cerrar({ vehiculo: duda.modelo, falta: "marca", opciones: duda.marcas });
+    }
     return new Salida().cerrar({
       noEstaEnLaGuia: true,
       aviso: "No reconocí una marca o un modelo de la guía en ese texto.",
@@ -802,7 +830,7 @@ export async function ejecutarHerramienta(
       }
       case "listar_marcas": {
         const v = validar(ListarMarcasSchema, input);
-        return typeof v === "string" ? error(v) : await listarMarcas(v, ctx);
+        return typeof v === "string" ? error(v) : listarMarcas(v, ctx);
       }
       case "compatibilidad_vehiculo": {
         const v = validar(CompatibilidadSchema, input);

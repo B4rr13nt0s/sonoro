@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import type { Producto } from "../catalog/types.ts";
 import { INSTALACION } from "../politicas.ts";
 import { armarDatosVehiculos } from "../vehiculos/datos.ts";
 import {
@@ -25,6 +23,7 @@ import {
   type PedidoVehiculo,
 } from "./respuestaVehiculo.ts";
 import type { Bloque } from "./tipos.ts";
+import { TODOS_LOS_PRODUCTOS, VEHICULOS } from "../../pruebas/datos.ts";
 
 function tarjeta(
   sku: string,
@@ -373,13 +372,9 @@ test("bloquesSinVehiculos: el error y el enlace al selector", () => {
 });
 
 test("con los datos reales: el resumen del Corolla 2010", () => {
-  const catalogo = JSON.parse(readFileSync("data/catalog.json", "utf-8")) as Producto[];
-  const vehiculos = (
-    JSON.parse(readFileSync("data/vehiculos.json", "utf-8")) as { vehiculos: Vehiculo[] }
-  ).vehiculos;
   const { bloques, titulo } = responderVehiculo(
     pedido({ marca: "toyota", modelo: "corolla", anio: 2010 }),
-    armarDatosVehiculos(vehiculos, catalogo),
+    armarDatosVehiculos(VEHICULOS, TODOS_LOS_PRODUCTOS),
   );
   assert.equal(titulo, "Toyota Corolla 2010");
   assert.equal(textos(bloques)[0], "Toyota Corolla 2010");

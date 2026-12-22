@@ -1,5 +1,5 @@
-// Búsquedas típicas contra el catálogo REAL (data/catalog.json), para que un
-// cambio de puntaje no rompa lo que ya funcionaba. Se comprueban cualidades de
+// Búsquedas típicas contra un catálogo real —la copia fija de pruebas/datos.ts—,
+// para que un cambio de puntaje no rompa lo que ya funcionaba. Se comprueban cualidades de
 // los primeros resultados —categoría, medida, marca—, no skus: el negocio
 // edita el libro y los productos cambian, pero «radio» tiene que seguir dando
 // radios. Cuando la hoja «Chat» reciba registros, sumar acá las búsquedas
@@ -8,14 +8,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { tarjetasBuscables } from "../catalog/buscables.ts";
-import { listAllProducts, listBrands } from "../catalog/index.ts";
+import { MARCAS, PRODUCTOS_ACTIVOS } from "../../pruebas/datos.ts";
 import { compararRelevancia } from "../catalog/orden.ts";
 import { gruposDeAcote } from "./acotar.ts";
 import { buscar, type ProductoBuscable } from "./busqueda.ts";
 
 const PRIMEROS = 5;
 
-const activos = await listAllProducts({ activo: true });
+const activos = PRODUCTOS_ACTIVOS;
 const productos = tarjetasBuscables(activos);
 const crudos = new Map(activos.map((p) => [p.sku, p]));
 
@@ -127,6 +127,17 @@ test("un error de escritura de verdad se sigue corrigiendo", () => {
 test("«sistema stage 6» encuentra los sistemas Stage 6", () => {
   const primero = buscar(productos, "sistema stage 6", compararRelevancia).productos[0];
   assert.ok(primero && nombreDice("stage 6")(primero), primero?.nombre ?? "sin resultados");
+});
+
+test('«stage 6», con o sin más palabras, da los sistemas Stage 6 y no bocinas de 6.5"', () => {
+  for (const consulta of ["stage 6", "tienen el stage 6?", "precio del stage 6"]) {
+    const r = buscar(productos, consulta, compararRelevancia);
+    assert.equal(r.modo, "exacta", consulta);
+    const [primero] = r.productos;
+    assert.ok(primero && nombreDice("stage 6")(primero), `${consulta}: ${primero?.nombre}`);
+    // No todos lo dicen en el nombre; el código de un Stage 6 termina en STG6.
+    for (const p of r.productos) assert.match(p.sku, /STG6$/, `${consulta}: ${p.nombre}`);
+  }
 });
 
 test("un código exacto sale primero", () => {
@@ -344,7 +355,7 @@ for (const { consulta, categoria, cumple } of POR_CATEGORIA) {
 }
 
 test("«subwoofer»: para acotar ofrece sus medidas y marcas", async () => {
-  const marcas = (await listBrands()).map((m) => ({ nombre: m.nombre, slug: m.slug }));
+  const marcas = MARCAS.map((m) => ({ nombre: m.nombre, slug: m.slug }));
   const grupos = gruposDeAcote(
     buscar(productos, "subwoofer", compararRelevancia).productos,
     marcas,

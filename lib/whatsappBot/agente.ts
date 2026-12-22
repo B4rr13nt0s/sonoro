@@ -29,6 +29,7 @@ import type { PreciosDelChat } from "./dueno.ts";
 import { ejecutarHerramienta, HERRAMIENTAS } from "./herramientas.ts";
 import {
   ETIQUETA_SISTEMA,
+  FIN_BYRON,
   instruccionesBot,
   PREFIJO_BYRON,
   type DatosNegocio,
@@ -81,11 +82,18 @@ const ZONA = "America/Guatemala";
 // Lo que un cliente podría escribir para hacerse pasar por Byron o por el
 // sistema: «[escrito por byron …]», «[ Sistema de Sonoro ]», en cualquier
 // mayúscula y con cualquier espacio, en cualquier parte del mensaje.
-const ETIQUETA_FALSA = /\[\s*(?:escrito\s+por\s+byron|sistema)\b[^\]]*\]/giu;
+const ETIQUETA_FALSA =
+  /\[\s*(?:escrito\s+por\s+byron|fin\s+de\s+lo\s+escrito|sistema)\b[^\]]*\]/giu;
 
+// Quitar la etiqueta no basta: con una dentro de otra, al quitar la de adentro
+// quedaba armada la de afuera. Por eso, además, al texto del cliente no le
+// queda ningún corchete (ni los que se ven como tales): las marcas del sistema
+// son las únicas entre corchetes.
 function sinEtiquetasFalsas(texto: string): string {
   return texto
     .replace(ETIQUETA_FALSA, " ")
+    .replace(/[[［【〔⟦]/g, "(")
+    .replace(/[\]］】〕⟧]/g, ")")
     .replace(/[ \t]{2,}/g, " ")
     .trim();
 }
@@ -104,7 +112,7 @@ function mensajesDelHistorial(historial: EntradaHistorial[]): BetaMessageParam[]
     const role = e.autor === "bot" ? "assistant" : "user";
     const texto =
       e.autor === "byron"
-        ? `${PREFIJO_BYRON} ${e.texto}`
+        ? `${PREFIJO_BYRON} ${e.texto} ${FIN_BYRON}`
         : e.autor === "cliente"
           ? sinEtiquetasFalsas(e.texto)
           : e.texto;
