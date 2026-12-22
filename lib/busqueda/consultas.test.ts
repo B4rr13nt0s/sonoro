@@ -367,3 +367,32 @@ test("«subwoofer»: para acotar ofrece sus medidas y marcas", async () => {
   );
   assert.ok(grupos.some((g) => g.campo === "marca"));
 });
+
+test("un código escrito con otros separadores encuentra SU producto, primero", () => {
+  const fallos: string[] = [];
+  for (const p of productos) {
+    // Solo códigos de letras y números: «STAGE 6» o «80» también son palabras.
+    if (!/[a-z]/i.test(p.sku) || !/\d/.test(p.sku) || !/[\s.-]/.test(p.sku)) continue;
+    for (const escrito of [p.sku.replace(/[\s-]+/g, " "), p.sku.replace(/[\s-]+/g, "-")]) {
+      const primero = buscar(productos, escrito, compararRelevancia).productos[0];
+      if (primero?.sku !== p.sku) fallos.push(`${escrito} → ${primero?.sku ?? "nada"}`);
+    }
+  }
+  assert.deepEqual(fallos, []);
+});
+
+test("«X para Y» muestra X, no los productos que nombran las dos cosas", () => {
+  const primeros = (q: string) =>
+    buscar(productos, q, compararRelevancia).productos.slice(0, PRIMEROS);
+  for (const q of ["amplificador para subwoofer", "planta para sub", "amplificador para bocinas"]) {
+    assert.deepEqual(
+      primeros(q).map((p) => p.categoria),
+      Array(PRIMEROS).fill("Amplificadores"),
+      q,
+    );
+  }
+  for (const p of primeros("cable para amplificador")) {
+    assert.match(p.nombre, /cable/i, `cable para amplificador → ${p.nombre}`);
+  }
+  assert.match(primeros('alza para bocinas de 6.5"')[0]?.nombre ?? "", /alza/i);
+});

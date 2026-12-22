@@ -20,6 +20,7 @@
 // palabras que nombran una categoría de uso («marino», «utv», «carro») y las
 // comparaciones con número («menos de Q 1,000», «más de 500 W», «de 8 a 10
 // pulgadas») dejan de ser texto y pasan a ser FILTROS sobre el dato.
+import { CATEGORIAS_SITIO } from "../catalog/categorias.ts";
 import { formatQ } from "../format/precio.ts";
 import type { Atributos, ProductoTarjeta, Spec, Uso } from "../catalog/types.ts";
 import {
@@ -90,7 +91,7 @@ export function canonizar(texto: string): string {
       // o «R2-250X1» no son medidas, y alterarlos hacía que el código tecleado
       // nunca coincidiera con el del producto.
       .replace(
-        /(?<![\w.-])(\d+)\s*x\s*(\d+)\s*(?:"|''|pulgadas?|pulg\.?|in(?![a-z]))?(?![\w-])/g,
+        /(?<![\w.-])(\d{1,2})\s*x\s*(\d{1,2})\s*(?:"|''|pulgadas?|pulg\.?|in(?![a-z]))?(?![\w-])/g,
         '$1x$2"',
       )
       // 12", 12 pulgadas, 12in, 6.5 pulg
@@ -327,6 +328,8 @@ interface Entrada {
   nombreDeMedidas: string;
   marca: string;
   sku: string;
+  /** El sku sin separadores: «pmx3». */
+  skuCompacto: string;
   /** Nombre, marca y código. */
   principal: string;
   /** Lo mismo sin la marca: un sinónimo corto («bt») no debe coincidir con «KBT». */
@@ -347,6 +350,28 @@ const SEPARADORES = /[\s,()/;:]+/;
 const NO_LETRAS = /[^a-z]+/;
 
 const NIVEL_DE_SISTEMA = /\bstage\s*\d+\b/g;
+
+// Un código sin lo que cambia al teclearlo: espacios, puntos, guiones y la
+// comilla que `canonizar` le pone a «750x1».
+const compactarCodigo = (texto: string) => texto.replace(/[\s."'-]+/g, "");
+const PALABRAS_DE_UN_CODIGO = 4;
+
+/**
+ * Los tramos de la consulta que pueden ser un código tecleado de otra forma:
+ * «cuánto cuesta el PMX 3» trae «pmx3». Con letras y números, y de 4 o más,
+ * para que «12» o «sub» no cuenten.
+ */
+function codigosEn(consulta: string): Set<string> {
+  const palabras = consulta.split(" ").map((p) => p.replace(PUNTUACION_DE_BORDE, ""));
+  const codigos = new Set<string>();
+  for (let i = 0; i < palabras.length; i++) {
+    for (let j = i + 1; j <= Math.min(palabras.length, i + PALABRAS_DE_UN_CODIGO); j++) {
+      const codigo = compactarCodigo(palabras.slice(i, j).join(""));
+      if (codigo.length >= 4 && /[a-z]/.test(codigo) && /\d/.test(codigo)) codigos.add(codigo);
+    }
+  }
+  return codigos;
+}
 
 const entradas = new WeakMap<ProductoBuscable, Entrada>();
 
@@ -380,6 +405,7 @@ function entradaDe(producto: ProductoBuscable): Entrada {
     nombreDeMedidas: nombreSinCodigo.replace(NIVEL_DE_SISTEMA, "stage"),
     marca,
     sku,
+    skuCompacto: compactarCodigo(sku),
     principal,
     principalSinMarca: `${nombre} ${codigos}`,
     extra,
@@ -578,6 +604,53 @@ const PUNTAJE_POR_NIVEL: Readonly<Record<number, number>> = {
   [NIVEL_EXTRA]: 20,
   [NIVEL_APROXIMADO]: 17,
 };
+
+const CATEGORIAS_DEL_SITIO: ReadonlySet<string> = new Set(
+  CATEGORIAS_SITIO.map((c) => raiz(normalizar(c.nombre))),
+);
+
+/** El producto ES lo que nombra la palabra: en su nombre o en su categoría propia. */
+function esDeEseTipo(e: Entrada, t: Termino): boolean {
+  const categoria = raiz(normalizar(e.producto.categoria));
+  return e.nombre.includes(t.raiz) || categoria === t.raiz || t.alternativas.includes(categoria);
+}
+
+/**
+ * Para «X para Y», los productos que son X, cuando ninguno de los que nombran
+ * las dos cosas lo es. `null` si la consulta no tiene esa forma o no hace falta.
+ */
+function loPedido(
+  lista: readonly Entrada[],
+  consulta: string,
+  terminos: readonly Termino[],
+  exactos: readonly Puntuado[],
+): Puntuado[] | null {
+  const corte = consulta.indexOf(" para ");
+  if (corte <= 0) return null;
+  const pedido = compilar(consulta.slice(0, corte)).terminos;
+  const palabrasPedidas = pedido.filter((t) => !t.medida && !t.numero);
+  if (palabrasPedidas.length === 0) return null;
+  // Lo de después tiene que ser otro tipo de producto. «Bocinas para can am
+  // maverick» nombra el vehículo, y ahí lo que manda es la consulta entera.
+  const despues = compilar(consulta.slice(corte + " para ".length)).terminos;
+  const nombraCategoria = despues.some(
+    (t) =>
+      CATEGORIAS_DEL_SITIO.has(t.raiz) || t.alternativas.some((a) => CATEGORIAS_DEL_SITIO.has(a)),
+  );
+  if (!nombraCategoria) return null;
+  const esLoPedido = (e: Entrada) =>
+    palabrasPedidas.every((t) => esDeEseTipo(e, t)) && pedido.every((t) => nivelExacto(e, t) > 0);
+  if (exactos.some((x) => esLoPedido(entradaDe(x.producto)))) return null;
+  const delTipo = lista.filter(esLoPedido).map((e) => ({
+    producto: e.producto,
+    puntaje:
+      (PUNTAJE_POR_NIVEL[nivelDeProducto(e, pedido, nivelExacto)] ?? 0) + afinidad(e, terminos),
+  }));
+  return delTipo.length > 0 ? delTipo : null;
+}
+
+// Por encima de cualquier frase, nivel o bono de categoría.
+const PUNTAJE_CODIGO = 1000;
 
 /** Cuánto pesa la consulta ENTERA como frase en el sku, el nombre o la marca. */
 function puntajeDeFrase(e: Entrada, frase: string): number {
@@ -1296,21 +1369,41 @@ export function buscar(
   }
 
   const exactos: Puntuado[] = [];
+  const codigos = codigosEn(normalizada);
   let mejorNivel = 0;
   for (const e of lista) {
-    const nivel = nivelDeProducto(e, terminos, nivelExacto);
+    // El código de ESTE producto, escrito con otros separadores: va primero.
+    const esElCodigo = codigos.has(e.skuCompacto);
+    const nivel = esElCodigo ? NIVEL_MARCA_O_CODIGO : nivelDeProducto(e, terminos, nivelExacto);
     if (nivel > mejorNivel) mejorNivel = nivel;
     if (nivel > 0) {
       exactos.push({
         producto: e.producto,
-        puntaje:
-          Math.max(
-            puntajeDeFrase(e, c.resto),
-            (PUNTAJE_POR_NIVEL[nivel] ?? 0) + afinidad(e, terminos),
-          ) + (enCategoriaNombrada(e, terminos) ? BONO_CATEGORIA_NOMBRADA : 0),
+        // Entre «T1650» y «T1650-S» gana el que explica más de lo escrito.
+        puntaje: esElCodigo
+          ? PUNTAJE_CODIGO + e.skuCompacto.length
+          : Math.max(
+              puntajeDeFrase(e, c.resto),
+              (PUNTAJE_POR_NIVEL[nivel] ?? 0) + afinidad(e, terminos),
+            ) + (enCategoriaNombrada(e, terminos) ? BONO_CATEGORIA_NOMBRADA : 0),
       });
     }
   }
+  // «amplificador para subwoofer» pide un amplificador: si nada de lo que
+  // nombra las dos cosas lo es, manda lo que va antes de «para» y el resto
+  // solo ordena.
+  const delTipo = loPedido(lista, normalizada, terminos, exactos);
+  if (delTipo) {
+    return {
+      productos: ordenar(delTipo, desempate),
+      modo: "exacta",
+      correccion: null,
+      aplicados,
+      usos,
+      cercania: null,
+    };
+  }
+
   // Si lo único que coincide con todo lo hace por las specs («bocinas 6»: un
   // adaptador de 6 canales cuya ficha dice «salidas de bocina»), y falta una
   // medida o un rango, lo más cercano dice mejor lo que hay. `cercana` no
