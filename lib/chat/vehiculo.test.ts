@@ -211,3 +211,18 @@ test("leerVehiculo: un modelo que es solo un número necesita su marca", () => {
   assert.equal(leer("bocinas 911"), null);
   assert.deepEqual(leer("audi 80 1990"), { marca: "audi", modelo: "80", anio: 1990 });
 });
+
+test("un UTV no es el carro que comparte nombre: Can-Am Maverick no es Ford Maverick", () => {
+  for (const texto of [
+    "bocinas para can am maverick x3 2020",
+    "sistema para Can-Am Maverick X3 2019",
+    "canam 2021",
+    "sistema para maverick x3 2019",
+    "polaris ranger 2018",
+  ]) {
+    assert.equal(excluyeVehiculo(texto), true, texto);
+    assert.equal(leerVehiculo(texto, VEHICULOS, new Set()), null, texto);
+  }
+  // Un BMW X3 sí es un carro.
+  assert.equal(excluyeVehiculo("BMW X3 2010"), false);
+});

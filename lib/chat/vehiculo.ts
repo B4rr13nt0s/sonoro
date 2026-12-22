@@ -217,6 +217,7 @@ export function leerVehiculo(
   ambiguos: ReadonlySet<string>,
   anioActual: number = new Date().getFullYear(),
 ): Seleccion | null {
+  if (esUtv(texto)) return null;
   const escrito = palabras(texto);
   if (escrito.length === 0) return null;
   const anio = leerAnio(escrito, anioActual);
@@ -257,6 +258,15 @@ function nombraOtraCategoria(palabra: string): boolean {
   return sinonimos.some((s) => RAICES_OTRAS.has(clave(s)));
 }
 
+// Vehículos recreativos que comparten nombre con un carro («Can-Am Maverick»
+// con Ford Maverick, «Polaris Ranger» con Ford Ranger). La guía no los trae.
+const NOMBRES_UTV = ["can am", "canam", "polaris", "maverick x3"];
+
+export function esUtv(texto: string): boolean {
+  const escrito = palabras(texto);
+  return NOMBRES_UTV.some((nombre) => contiene(escrito, nombre.split(" ")));
+}
+
 /**
  * ¿El texto no es de compatibilidad aunque nombre un carro? Si nombra otra
  * categoría del sitio («amplificador», «sub») o un uso que no es carro
@@ -264,6 +274,7 @@ function nombraOtraCategoria(palabra: string): boolean {
  * receptores y bocinas. Esos textos siguen como búsqueda.
  */
 export function excluyeVehiculo(texto: string): boolean {
+  if (esUtv(texto)) return true;
   return palabras(texto).some((p) => {
     const uso = Object.hasOwn(USO_PALABRAS, p) ? USO_PALABRAS[p] : undefined;
     return (uso !== undefined && uso !== "carro") || nombraOtraCategoria(p);

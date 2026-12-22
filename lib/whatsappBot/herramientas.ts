@@ -17,7 +17,13 @@ import { CATEGORIAS_SITIO, perteneceACategoria } from "../catalog/categorias.ts"
 import { ordenarMarcas } from "../catalog/marcas.ts";
 import { compararRelevancia } from "../catalog/orden.ts";
 import type { Disponibilidad, ProductoTarjeta, Spec } from "../catalog/types.ts";
-import { etiquetaGeneracion, generaciones, leerVehiculo, marcasEnDuda } from "../chat/vehiculo.ts";
+import {
+  esUtv,
+  etiquetaGeneracion,
+  generaciones,
+  leerVehiculo,
+  marcasEnDuda,
+} from "../chat/vehiculo.ts";
 import { calcularCuotaCents, formatQ, lineaCuota } from "../format/precio.ts";
 import { absoluteUrl } from "../seo/site.ts";
 import { compatibilidad, type ProductoCompatible } from "../vehiculos/compatibilidad.ts";
@@ -761,6 +767,12 @@ function compatibilidadVehiculo(
 ): Ejecucion {
   const datos = ctx.datosVehiculos;
   const marcasEnLaGuia = () => [...new Set(datos.vehiculos.map((v) => v.marca))];
+  if (esUtv(input.texto)) {
+    return new Salida().cerrar({
+      noEstaEnLaGuia: true,
+      aviso: "La guía es solo de carros. Para un UTV, busque sus equipos con buscar_productos.",
+    });
+  }
   const sel = leerVehiculo(input.texto, datos.vehiculos, ctx.ambiguos);
   if (!sel) {
     // Un modelo que hacen varias marcas no falta en la guía: falta la marca.
