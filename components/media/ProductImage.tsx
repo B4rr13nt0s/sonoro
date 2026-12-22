@@ -29,6 +29,12 @@ type ProductImageProps = {
    * placeholder.
    */
   escala?: number;
+  /**
+   * La foto está a la vista al abrir la página y suele ser su pintado mayor (la
+   * primera tarjeta de un listado, en un teléfono): se pide de inmediato y con
+   * prioridad. Las demás van en diferido.
+   */
+  prioridad?: boolean;
 };
 
 export function ProductImage({
@@ -38,6 +44,7 @@ export function ProductImage({
   className,
   sizes = SIZES_REJILLA,
   escala,
+  prioridad = false,
 }: ProductImageProps) {
   const [imagen] = imagenes;
 
@@ -59,6 +66,8 @@ export function ProductImage({
         alt={imagen.alt || nombre}
         fill
         sizes={sizes}
+        loading={prioridad ? "eager" : "lazy"}
+        fetchPriority={prioridad ? "high" : "auto"}
         className="object-contain"
         style={escala !== undefined && escala !== 1 ? { transform: `scale(${escala})` } : undefined}
       />

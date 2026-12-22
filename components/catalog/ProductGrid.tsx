@@ -53,8 +53,13 @@ export function ProductGrid({
 
   return (
     <div className={CLASES_GRID}>
-      {productos.map((producto) => (
-        <ProductCard key={producto.sku} producto={producto} destacar={destacadas?.[producto.sku]} />
+      {productos.map((producto, indice) => (
+        <ProductCard
+          key={producto.sku}
+          producto={producto}
+          destacar={destacadas?.[producto.sku]}
+          prioridad={indice === 0}
+        />
       ))}
     </div>
   );

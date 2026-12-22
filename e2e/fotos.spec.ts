@@ -70,3 +70,17 @@ test("en un teléfono la ficha no baja la copia más grande de cada miniatura", 
     .toMatch(/-384\.webp$/);
   await contexto.close();
 });
+
+// En un teléfono la primera tarjeta de un listado es el pintado mayor de la
+// página: en diferido, Lighthouse no llegaba al mínimo de rendimiento.
+for (const ruta of ["/catalogo", "/catalogo/subwoofers", "/productos", "/marcas/memphis"]) {
+  test(`en ${ruta} la primera foto carga con prioridad y la segunda en diferido`, async ({
+    page,
+  }) => {
+    await page.goto(ruta);
+    const fotos = page.locator('main img[src^="/fotos/productos/"]');
+    await expect(fotos.first()).toHaveAttribute("loading", "eager");
+    await expect(fotos.first()).toHaveAttribute("fetchpriority", "high");
+    await expect(fotos.nth(1)).toHaveAttribute("loading", "lazy");
+  });
+}
