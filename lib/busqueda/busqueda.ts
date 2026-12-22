@@ -727,7 +727,7 @@ const PRECIO_MINIMO_SIN_UNIDAD = 50;
 // «Que no cueste más de 1500» es un tope, no un mínimo: la negación se lleva a
 // la forma que COMPARACION ya entiende antes de leer los números. «No, más de
 // 1500» (con coma) no es una negación.
-const NEGACION = String.raw`\b(?:no|sin)\s+(?:(?:me|que|quiero|queremos|puedo|deseo|sea|sean|cueste|cuesten|valga|salga|gaste|gastar|pagar)\s+){0,3}`;
+const NEGACION = String.raw`\b(?:no|sin)\s+(?:(?:me|que|quiero|queremos|puedo|deseo|sea|sean|cueste|cuesten|valga|salga|gaste|gastar|pagar|tengo|quisiera|queria|pienso|se(?=\s+(?:pas|super|exced)))\s+){0,3}`;
 const ANTES_DEL_NUMERO = String.raw`(?=\s+q?\.?\s*\d)`;
 const NEGADOS: readonly [RegExp, string][] = [
   [
@@ -739,7 +739,7 @@ const NEGADOS: readonly [RegExp, string][] = [
   ],
   [
     new RegExp(
-      String.raw`${NEGACION}(?:pase|pasen|pasar|pasarme|pasarse|supere|superen|exceda|excedan)(?:\s+(?:de|los|las))?${ANTES_DEL_NUMERO}`,
+      String.raw`${NEGACION}(?:pase|pasen|pasar|pasarme|pasarse|supere|superen|exceda|excedan)(?:\s+de)?(?:\s+(?:los|las))?${ANTES_DEL_NUMERO}`,
       "g",
     ),
     "no mas de",
@@ -752,18 +752,62 @@ const NEGADOS: readonly [RegExp, string][] = [
     "como minimo",
   ],
 ];
+// «para abajo del asiento» es un lugar, no un tope. «para abajo de precio» sí.
+const DE_UN_LUGAR = String.raw`\s+del?\s+(?:(?:el|la|los|las|mi|su)\s+)?(?:asientos?|sillon(?:es)?|sillas?|tablero|volante|timon|puertas?|baul|maletero|guantera|consola|carro|vehiculo|piloto|copiloto|cajuela|palangana)\b`;
+
 // «1500 o menos», «500 W para arriba»: la comparación va después del número.
 const COMPARACION_DETRAS = new RegExp(
-  String.raw`(?<![\w.-])((?:q\.?\s*)?\d+(?:\.\d+)?(?:\s*(?:w|"|ch(?:\s+canales)?|quetzales?))?)\s+(o menos|para abajo|o mas|para arriba)\b`,
+  String.raw`(?<![\w.-])((?:q\.?\s*)?\d+(?:\.\d+)?(?:\s*(?:w|"|ch(?:\s+canales)?|quetzales?))?)\s+(o menos|o mas|para abajo(?!${DE_UN_LUGAR})|para arriba(?!${DE_UN_LUGAR}))\b`,
   "g",
 );
 
-// «Tengo 1500», «mi presupuesto es de Q 1500»: un tope. No «tengo 1500 watts».
-const PRESUPUESTO =
-  /\b(?:tengo|(?:mi )?presupuesto(?: es| son)?(?: de)?)\s+(?=(?:q\.?\s*)?\d{3,}(?![\d.]*\s*(?:w|ch|"|x|canal)))/g;
+// «Tengo 1500», «solo tengo Q 1500 para bocinas», «mi presupuesto es de 1000 a
+// 1500»: un tope o un rango. «Tengo N» es plata salvo que sea otra cosa: un
+// código («165 AS3»), una medida o potencia («1500 watts», «300 por canal») o
+// un año seguido del carro («2015 corolla»).
+const PLATA = String.raw`(?:q\.?\s*)?\d{3,}(?:\.\d+)?`;
+const SIN_OTRA_UNIDAD = String.raw`(?![\d.]*\s*(?:w|ch|"|x|canal))`;
+const SOLO = String.raw`(?:(?:solo|solamente|unicamente|apenas|nada mas|nomas)\s+)?`;
+const DICE_PRESUPUESTO = String.raw`\b${SOLO}(?:(?:tengo|cuento con)\s+(?:un\s+)?)?(?:mi\s+)?presupuesto(?:\s+(?:es|son|seria))?`;
+// Con «y» hace falta «entre»: «presupuesto 1500 y 612 bocinas» no es un rango.
+const RANGO_DE_PRESUPUESTO = new RegExp(
+  String.raw`${DICE_PRESUPUESTO}(?:\s+de)?(?:\s+entre\s+(${PLATA})\s*(?:a|y|hasta|-)|\s+(${PLATA})\s*(?:a|hasta|-))\s*(${PLATA})${SIN_OTRA_UNIDAD}`,
+  "g",
+);
+const PRESUPUESTO = new RegExp(
+  String.raw`${DICE_PRESUPUESTO}(?:\s+de)?\s+(?=${PLATA}${SIN_OTRA_UNIDAD})`,
+  "g",
+);
+const RANGO_CON_TENGO = new RegExp(
+  String.raw`\b${SOLO}(?:tengo|cuento con)\s+${SOLO}(${PLATA})\s*(?:a|hasta|-)\s*(${PLATA})${SIN_OTRA_UNIDAD}`,
+  "g",
+);
+const ANIO = String.raw`(?:19[5-9]\d|20[0-3]\d)(?![\d.]*\d)`;
+// Lo que puede seguir a un año para que sea plata y no el del carro.
+const TRAS_UN_ANIO = String.raw`(?=\s*(?:$|[,;:!?.](?!\d)|(?:quetzales?|q|de presupuesto|para|y|o|como|nada mas|no mas|solamente|en|aprox|aproximadamente|mas o menos|disponibles?|por favor|ahorita|pero|que|si|bocinas?|subwoofers?|sub|amplificador|planta|radio|pantalla)\b))`;
+const NO_ES_OTRA_COSA = String.raw`(?!\s*-?\s*[a-z]+\d|\s*-\d|\s*(?:por\s+canal|rms|watts?|vatios?|hz|ohm|db|mm|cm|metros?|canales)\b)`;
+const TENGO = new RegExp(
+  String.raw`\b${SOLO}(?:tengo|cuento con)\s+${SOLO}(?=(?:q\.?\s*\d{3,}(?:\.\d+)?(?!\d)|(?!${ANIO})\d{3,}(?:\.\d+)?(?!\d)|${ANIO}${TRAS_UN_ANIO})${SIN_OTRA_UNIDAD}${NO_ES_OTRA_COSA})`,
+  "g",
+);
+// Lo que sobra detrás de la cifra ya leída como tope.
+const COLA_DEL_PRESUPUESTO =
+  /(\bhasta (?:q\.?\s*)?\d+(?:\.\d+)?)(?:\s+(?:de presupuesto|nada mas|no mas|solamente|en total|en efectivo|mas o menos|aprox\.?|aproximadamente|ahorita|por favor|q)(?![a-z]))+/g;
 
 function ordenarComparaciones(texto: string): string {
-  const sinPresupuesto = texto.replace(PRESUPUESTO, "hasta ");
+  const sinPresupuesto = texto
+    .replace(
+      RANGO_DE_PRESUPUESTO,
+      (_, conEntre: string | undefined, sinEntre: string | undefined, hasta: string) =>
+        `entre ${conEntre ?? sinEntre} y ${hasta}`,
+    )
+    .replace(PRESUPUESTO, "hasta ")
+    .replace(RANGO_CON_TENGO, "entre $1 y $2")
+    .replace(TENGO, (tengo: string, posicion: number, entero: string) =>
+      // «tengo 1500 o menos»: el tope lo pone lo que viene detrás.
+      /^\S+\s+(?:o menos|o mas)\b/.test(entero.slice(posicion + tengo.length)) ? "" : "hasta ",
+    )
+    .replace(COLA_DEL_PRESUPUESTO, "$1");
   return NEGADOS.reduce((t, [patron, forma]) => t.replace(patron, forma), sinPresupuesto).replace(
     COMPARACION_DETRAS,
     (_, numero: string, cual: string) =>

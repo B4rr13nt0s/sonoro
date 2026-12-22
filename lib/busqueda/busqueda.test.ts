@@ -992,6 +992,11 @@ test("interpretar: un tope dicho en negativo o al final es un máximo", () => {
     "menor de 1500",
     "abajo de 1500",
     "maximo de 1500",
+    "no tengo mas de 1500",
+    "no quisiera gastar mas de 1500",
+    "que no se pase de 1500",
+    "que no pase de los 1500",
+    "no quiero pasarme de los 1500",
     "1500 o menos",
     "q1500 para abajo",
   ]) {
@@ -1014,4 +1019,90 @@ test("canonizar: ohmios y fracciones de pulgada", () => {
   assert.equal(canonizar("las de 6 y medio"), 'las de 6.5"');
   assert.equal(canonizar('tweeter 7/8"'), 'tweeter 7/8"');
   assert.equal(canonizar('tweeter 3/4"'), 'tweeter 3/4"');
+});
+
+test("interpretar: «tengo N» es un presupuesto solo si el número es plata", () => {
+  for (const q of [
+    "tengo 1500",
+    "solo tengo 1500 para bocinas",
+    "tengo solo 1500",
+    "nada mas tengo 1500 quetzales",
+    "tengo q 1500 y quiero un subwoofer",
+    "tengo 1500, que me ofrece",
+    "tengo 1500 de presupuesto",
+    "tengo 1500 nada mas",
+    "cuento con 1500",
+    "tengo 1500 o menos",
+    // Lo que venga detrás no cambia que es plata.
+    "tengo 1500 mas o menos",
+    "tengo 1500 por favor",
+    "tengo 1500 bocinas",
+    "tengo 1500 aprox para un sub",
+    "tengo 1500 en bocinas",
+    "tengo 1500 en efectivo",
+    "tengo 1500 ahorita",
+    "tengo 1500 que me recomienda",
+    "tengo 1500 pero quiero calidad",
+    "bocinas, tengo 1500 q",
+  ]) {
+    assert.deepEqual(tope(q), { campo: "precio", min: undefined, max: 1500 }, q);
+    // Lo que dice que es plata no queda como palabra que buscar.
+    assert.doesNotMatch(interpretar(q).resto, /\b(solo|tengo|presupuesto|cuento|hasta)\b/, q);
+  }
+  // Un código, un año, una potencia por canal: no son plata.
+  for (const q of [
+    "tengo 165 as3",
+    "tengo 2015 corolla bocinas",
+    "tengo 300 por canal",
+    "tengo 1000 watts",
+    "tengo 500 rms",
+    "tengo 2015 mazda",
+    "tengo 165-as3",
+  ]) {
+    assert.equal(tope(q), null, q);
+  }
+  assert.deepEqual(tope("tengo 1000 subwoofer"), { campo: "precio", min: undefined, max: 1000 });
+  // «o más» es un mínimo, y «tengo» no queda como palabra a buscar.
+  assert.deepEqual(tope("tengo 1500 o mas"), { campo: "precio", min: 1500, max: undefined });
+  assert.doesNotMatch(interpretar("tengo 1500 o mas").resto, /tengo/);
+});
+
+test("interpretar: un presupuesto en rango conserva las dos puntas", () => {
+  for (const q of [
+    "subwoofer presupuesto de 1000 a 1500",
+    "mi presupuesto es de 1000 a 1500",
+    "tengo un presupuesto de 1000 a 1500",
+    "presupuesto entre 1000 y 1500",
+    "presupuesto 1000-1500",
+  ]) {
+    assert.deepEqual(tope(q), { campo: "precio", min: 1000, max: 1500 }, q);
+  }
+  // Sin «entre», una «y» no hace un rango: lo que sigue es un año o un código.
+  for (const q of ["mi presupuesto es de 1500 y 2015 el carro", "presupuesto 1500 y 612 bocinas"]) {
+    assert.deepEqual(tope(q), { campo: "precio", min: undefined, max: 1500 }, q);
+  }
+});
+
+test("interpretar: «para abajo del asiento» es un lugar, no un tope", () => {
+  for (const q of [
+    "un bajo de 10 pulgadas para abajo del sillon",
+    "subwoofer de 1000 w para abajo del asiento",
+    "amplificador de 4 canales para abajo del asiento",
+    "bocinas de 500 w para arriba del tablero",
+  ]) {
+    assert.deepEqual(interpretar(q).restricciones, [], q);
+  }
+  // Solo si detrás viene un lugar.
+  for (const q of [
+    "1500 para abajo de precio",
+    "1500 para abajo del precio",
+    "de q1500 para abajo de ser posible",
+  ]) {
+    assert.deepEqual(tope(q), { campo: "precio", min: undefined, max: 1500 }, q);
+  }
+  assert.deepEqual(tope("500 w para arriba de potencia"), {
+    campo: "potencia",
+    min: 500,
+    max: undefined,
+  });
 });
