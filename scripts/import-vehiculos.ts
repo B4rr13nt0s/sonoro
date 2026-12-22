@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { leerLibro, type LibroCrudo } from "./catalogo/contrato.ts";
+import { alResumen } from "./publicar/resumen.ts";
 import { importarVehiculos } from "./vehiculos/importar.ts";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -27,6 +28,7 @@ const RUTA_REPORTE = path.join(RAIZ, "reports", "vehiculos-errores.md");
 function abortar(motivos: string[]): void {
   console.error("✘ Importación de vehículos abortada. No se escribió ningún archivo.\n");
   motivos.forEach((motivo) => console.error(`  - ${motivo}`));
+  alResumen("Importación de vehículos abortada", motivos);
   process.exitCode = 1;
 }
 

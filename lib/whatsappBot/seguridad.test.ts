@@ -229,11 +229,19 @@ test("«un día» o «una semana» solo son un plazo cuando lo dicen", () => {
     "Para un reclamo, pase un día a la tienda dentro del horario.",
     `Puede presentar su reclamo un día que le quede bien, ${GARANTIA_PLAZO.toLowerCase()}`,
     "Para la garantía y la instalación, acordamos un día y una hora.",
+    "La garantía cubre desperfecto de fábrica; la instalación toma cita, es un día que acordamos con usted.",
+    "Para un reclamo de garantía, lo mejor es un día entre semana, de 9 a 6.",
   ]) {
     assert.equal(revisarRespuesta(texto, permitidos), null, texto);
   }
   for (const texto of [
     "La garantía es de un día.",
+    "La garantía dura una semana.",
+    "La garantía es de solo una semana.",
+    "La garantía tiene solo una semana.",
+    "Garantía: una semana.",
+    "La garantía es solo una semana.",
+    "La garantía cubre un día.",
     "Tiene un día para reclamar.",
     "El reclamo se atiende en una semana.",
     "Damos una semana de garantía.",

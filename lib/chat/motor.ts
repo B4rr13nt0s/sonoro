@@ -519,7 +519,12 @@ function responderSeguimiento(
             : `Los más cercanos son de ${valores.join(" y ")}.`);
         const bloque = bloqueProductos(
           cercanos.productos,
-          hrefAcotado(visible, busqueda.acotes, marcas),
+          // Con los cambios que sí se aplicaron (la marca nueva), menos la medida.
+          hrefAcotado(
+            visible,
+            nueva.acotes.filter((a) => a.campo !== medida.campo),
+            marcas,
+          ),
           consultaBase,
         );
         return {
@@ -577,10 +582,10 @@ function responderSeguimiento(
   const acotar = bloqueAcotar(acotada, contexto, elegidosDe(nueva));
   if (acotar) bloques.push(acotar);
   bloques.push(opcionesHablar());
-  const combinada = [visible, ...descritos].join(" · ");
+  const combinada = [visible, ...descritos].filter(Boolean).join(" · ");
   return {
     estado: {
-      ultimaConsulta: combinada,
+      ultimaConsulta: combinada || null,
       ultimoTema: null,
       busqueda: nueva,
       mostrados: productosBloque.tipo === "productos" ? productosBloque.skus : [],
@@ -588,7 +593,7 @@ function responderSeguimiento(
     bloques,
     evento: {
       evento: "busqueda",
-      consulta: [consultaBase ?? visible, ...descritos].join(" · "),
+      consulta: [consultaBase ?? visible, ...descritos].filter(Boolean).join(" · "),
       modo: resultado?.modo ?? "exacta",
       resultados: acotada.length,
     },

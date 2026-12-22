@@ -23,8 +23,11 @@ import { etiquetaDisponibilidad } from "@/lib/catalog/disponibilidad.ts";
 export function ProductCard({
   producto,
   destacar = [],
+  prioridad = false,
 }: {
   producto: ProductoTarjeta;
+  /** La primera tarjeta de un listado: su foto no va en diferido (ProductImage). */
+  prioridad?: boolean;
   /**
    * En /buscar, las specs que traen el dato que pidió la consulta («2 ohm»):
    * abren la línea gris, y la completa la primera de las otras destacadas.
@@ -48,6 +51,7 @@ export function ProductCard({
           nombre={producto.nombre}
           className="rounded-field aspect-square w-full"
           escala={producto.escalaFoto}
+          prioridad={prioridad}
         />
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-4">

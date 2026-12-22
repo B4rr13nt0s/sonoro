@@ -34,6 +34,10 @@ export const COLUMNAS_CSV: readonly string[] = [
   ...COLUMNAS_SPECS,
 ];
 
+// El importador recorta el código y el slug antes de usarlos: el registro tiene
+// que decir lo mismo. El resto de celdas van tal cual llegaron.
+const IDENTIFICADORES = new Set(["sku", "slug"]);
+
 function valorCsv(celda: Celda | undefined): string {
   if (celda === null || celda === undefined) return "";
   if (typeof celda === "boolean") return celda ? "VERDADERO" : "FALSO";
@@ -51,12 +55,13 @@ const porPuntosDeCodigo = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 export function serializarCsv(filas: readonly FilaCruda[]): string {
   const lineas = filas.map((fila) => {
     const categoria = HOJAS[fila.hoja].categoria;
-    const valores = COLUMNAS_CSV.map((columna) =>
-      columna === "categoria"
-        ? categoria
-        : valorCsv(fila.celdas[columna === "uso" ? "categoria" : columna]),
-    );
-    return { categoria, sku: valorCsv(fila.celdas.sku), linea: valores.map(escapar).join(",") };
+    const valores = COLUMNAS_CSV.map((columna) => {
+      if (columna === "categoria") return categoria;
+      const valor = valorCsv(fila.celdas[columna === "uso" ? "categoria" : columna]);
+      return IDENTIFICADORES.has(columna) ? valor.trim() : valor;
+    });
+    const sku = valorCsv(fila.celdas.sku).trim();
+    return { categoria, sku, linea: valores.map(escapar).join(",") };
   });
 
   lineas.sort(

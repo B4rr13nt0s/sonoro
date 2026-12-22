@@ -54,6 +54,14 @@ function etiquetaPrecio(min: number | undefined, max: number | undefined): strin
   return `${formatQ(min)} a ${formatQ(max)}`;
 }
 
+/** Si el producto es de esa medida: «6 pulgadas» son las de 6.5", como en la búsqueda. */
+export function esDeMedida(producto: Pick<ProductoBuscable, "pulgadas">, medida: number): boolean {
+  return (
+    producto.pulgadas === medida ||
+    medidasComercialesDe(`${medida}"`).includes(`${producto.pulgadas}"`)
+  );
+}
+
 function cumple(producto: ProductoBuscable, acote: Acote, marcas: readonly Marca[]): boolean {
   switch (acote.campo) {
     case "categoria": {
@@ -61,11 +69,7 @@ function cumple(producto: ProductoBuscable, acote: Acote, marcas: readonly Marca
       return !!categoria && perteneceACategoria(producto, categoria.nombre);
     }
     case "medida":
-      // «6 pulgadas» son las de 6.5", como en la búsqueda.
-      return (
-        producto.pulgadas === acote.pulgadas ||
-        medidasComercialesDe(`${acote.pulgadas}"`).includes(`${producto.pulgadas}"`)
-      );
+      return esDeMedida(producto, acote.pulgadas);
     case "canales":
       return producto.canales === acote.canales;
     case "marca":
@@ -334,6 +338,15 @@ export function hrefAcotado(
       ].filter(Boolean);
       q = `${q} ${partes.join(" ")}`;
     }
+  }
+  // /buscar no muestra nada sin «q». Si lo escrito era solo una marca que ya se
+  // cambió o se quitó, la consulta sale de lo acotado; sin nada, es el catálogo.
+  if (q.trim() === "") {
+    const deQue = (["marca", "categoria", "medida", "canales"] as const)
+      .map((campo) => acotes.find((a) => a.campo === campo))
+      .find(Boolean);
+    if (!deQue) return "/catalogo";
+    q = describirAcote(deQue, marcas);
   }
   params.set("q", q);
   for (const a of acotes) {

@@ -44,8 +44,22 @@ jobs:
       - name: Importar los vehículos
         run: npm run import:vehiculos
 
+      # PUBLICANDO: un logo que falta no frena la publicación
+      # (lib/catalog/marcas.test.ts). Lo que falle va al resumen.
       - name: Pruebas
-        run: npm run test
+        env:
+          PUBLICANDO: "1"
+        run: |
+          set -o pipefail
+          if ! npm run test 2>&1 | tee "$RUNNER_TEMP/pruebas.log"; then
+            {
+              echo "## Fallaron las pruebas"
+              echo '```'
+              grep -E -A8 '^ *(not ok|✖)' "$RUNNER_TEMP/pruebas.log" | head -60
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
       # reports/ no se versiona: el resumen de la ejecución es donde se leen.
       - name: Reportes al resumen

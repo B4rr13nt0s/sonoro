@@ -31,6 +31,16 @@ for (const archivo of ["publicar-catalogo.yml", "publicar-vehiculos.yml"]) {
     assert.match(leer(archivo), /uses: actions\/checkout@v4\n\s+with:\n\s+ref: main\n/);
   });
 
+  // El sitio muestra el nombre de una marca sin logo: eso no frena a quien
+  // publica (lib/catalog/marcas.test.ts). Y si algo falla, el resumen de la
+  // ejecución es lo único que lee: tiene que decir qué.
+  test(`${archivo}: las pruebas no se frenan por un logo y su fallo llega al resumen`, () => {
+    const paso = /- name: Pruebas\n([\s\S]*?)\n\n/.exec(leer(archivo))?.[1] ?? "";
+    assert.match(paso, /PUBLICANDO: "1"/);
+    assert.match(paso, /set -o pipefail/);
+    assert.match(paso, /GITHUB_STEP_SUMMARY/);
+  });
+
   test(`${archivo}: «sin cambios» no cuenta el .xlsx`, () => {
     assert.match(leer(archivo), /git diff --cached --quiet -- data\/ ':!data\/source\/\*\.xlsx'/);
   });

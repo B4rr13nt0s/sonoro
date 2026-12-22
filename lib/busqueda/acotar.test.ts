@@ -9,6 +9,7 @@ import {
   cercanosEnLista,
   describirAcote,
   gruposDeAcote,
+  esDeMedida,
   hrefAcotado,
   idDeAcote,
   type Acote,
@@ -226,4 +227,13 @@ test("precio: la cota puede excluir el máximo o incluir el mínimo", () => {
     hrefAcotado("sub", [{ campo: "precio", min: 200000, minIncluye: true }], MARCAS),
     "/buscar?q=sub+desde+Q2000",
   );
+});
+
+test('esDeMedida: «6 pulgadas» son las de 6.5", y 5 las de 5.25"', () => {
+  assert.equal(esDeMedida({ pulgadas: 6.5 }, 6), true);
+  assert.equal(esDeMedida({ pulgadas: 6.75 }, 6), true);
+  assert.equal(esDeMedida({ pulgadas: 5.25 }, 5), true);
+  assert.equal(esDeMedida({ pulgadas: 6 }, 6), true);
+  assert.equal(esDeMedida({ pulgadas: 6.5 }, 8), false);
+  assert.equal(esDeMedida({}, 6), false);
 });

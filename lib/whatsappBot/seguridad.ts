@@ -44,10 +44,13 @@ export function preciosEnTexto(texto: string): number[] {
 const NUMERO_O_PALABRA = String.raw`(?:\d+|un|una|uno|dos|tres|cuatro|cinco|seis|doce|dieciocho|veinticuatro|treinta y seis)`;
 // «6 meses» es el único plazo de garantía confirmado (GARANTIA_PLAZO).
 // «Un día» y «una semana» son además habla corriente («pase un día a la
-// tienda»): solo cuentan como plazo tras una preposición o un «tiene», o
-// seguidos de «de garantía» o «para reclamar».
+// tienda»): solo cuentan como plazo tras una preposición, un «tiene», un «dura»,
+// un «cubre», un «garantía es» o «garantía:», o seguidos de «de garantía» o
+// «para reclamar».
 const DIA_SEMANA = String.raw`(?:un|una)\s+(?:d[ií]a|semana)`;
-const ANTES_DE_PLAZO = String.raw`(?<![\p{L}])(?:de|por|en|hasta|durante|dentro\s+de|tiene|tienen|hay|son)\s+`;
+const ANTES_DE_PLAZO =
+  String.raw`(?:(?<![\p{L}])(?:de|por|en|hasta|durante|dentro\s+de|tiene|tienen|hay|son|dura|duran|cubre|cubren|(?:garant[ií]a|plazo)\s+(?:es|ser[ií]a))\s+|(?:garant[ií]a|reclamos?|plazo)\s*:\s*)` +
+  String.raw`(?:(?:s[oó]lo|solamente|apenas|[uú]nicamente)\s+)?`;
 const PLAZO =
   String.raw`(?:(?!(?:6|seis)\s+meses(?![\p{L}]))(?!${DIA_SEMANA}(?![\p{L}]))${NUMERO_O_PALABRA}\s+` +
   String.raw`(?:d[ií]as?|semanas?|mes|meses|año|años|anos)` +

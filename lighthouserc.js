@@ -70,7 +70,10 @@ module.exports = {
       ],
       // Sin settings.preset: "desktop" — el default de Lighthouse ya es
       // emulación móvil + throttling, que es "Performance móvil".
-      numberOfRuns: 1,
+      //
+      // Tres veces cada ruta: con una sola, el mismo código daba de 0.86 a
+      // 0.95 en /catalogo/subwoofers y el CI salía en rojo según la suerte.
+      numberOfRuns: 3,
     },
     assert: {
       // Los dos patrones son EXCLUYENTES entre sí: "/$" es solo la portada y
@@ -78,8 +81,18 @@ module.exports = {
       // aplicarían los dos juegos de reglas y volvería a fallar por el
       // puntaje global.
       assertMatrix: [
-        { matchingUrlPattern: `^${BASE_URL}/$`, assertions: PRESUPUESTO_PORTADA },
-        { matchingUrlPattern: `^${BASE_URL}/.+`, assertions: PRESUPUESTO },
+        // La mediana de las tres. Sin decirlo, Lighthouse CI toma la MEJOR, y
+        // con eso pasaría una página que casi siempre queda bajo el mínimo.
+        {
+          matchingUrlPattern: `^${BASE_URL}/$`,
+          assertions: PRESUPUESTO_PORTADA,
+          aggregationMethod: "median",
+        },
+        {
+          matchingUrlPattern: `^${BASE_URL}/.+`,
+          assertions: PRESUPUESTO,
+          aggregationMethod: "median",
+        },
       ],
     },
     upload: {

@@ -679,6 +679,9 @@ const ESTADOS =
   "cabe: entra directo · con_pieza: entra con la pieza indicada · con_accesorios: entra con " +
   "accesorios de instalación · consultar: depende del vehículo, que lo confirme Byron.";
 
+// «la de cuatro puertas» es «4 puertas».
+const NUMEROS_EN_LETRAS: Record<string, string> = { dos: "2", tres: "3", cuatro: "4", cinco: "5" };
+
 // Las cifras y las letras sueltas distinguen versiones («2 puertas», «S»,
 // «4.3"»); el punto de «4.3» es parte del número.
 const palabrasDe = (texto: string) =>
@@ -686,7 +689,19 @@ const palabrasDe = (texto: string) =>
     .replace(/(\d),(\d)/g, "$1.$2")
     .split(/[^a-z0-9.]+/)
     .map((p) => p.replace(/^\.+|\.+$/g, ""))
-    .filter((p) => p !== "" && p !== "de");
+    .filter((p) => p !== "" && p !== "de")
+    .map((p) => (Object.hasOwn(NUMEROS_EN_LETRAS, p) ? NUMEROS_EN_LETRAS[p] : p));
+
+// «le» y «se» son además pronombres: solo son la versión LE o SE si nada viene
+// detrás o van presentadas («la SE»).
+const PRONOMBRES = new Set(["le", "se"]);
+const PRESENTA_LA_VERSION = new Set(["la", "version", "es", "modelo", "tipo"]);
+const sinPronombres = (escrito: readonly string[]) =>
+  escrito.map((p, i) =>
+    PRONOMBRES.has(p) && i !== escrito.length - 1 && !PRESENTA_LA_VERSION.has(escrito[i - 1] ?? "")
+      ? ""
+      : p,
+  );
 
 // Unen las palabras de un nombre («LX o Sport») y aparecen en cualquier frase:
 // no señalan ellas solas una versión.
@@ -720,29 +735,97 @@ function contradice(escrito: readonly string[], nombre: readonly string[]): bool
   });
 }
 
+// Acompañan a casi cualquier nombre: solas no dicen qué versión es.
+const GENERICAS = new Set([...ENLACES, ...DE_COMPRA, "fabrica", "tablero", "version"]);
+
+const COLORES = new Set(["negro", "gris", "blanco", "rojo", "azul", "plata", "plateado"]);
+
+// Lo que puede ir entre el carro y su versión («Explorer 2000, la 4 puertas»).
+const ANTES_DE_LA_VERSION = new Set([
+  "la",
+  "el",
+  "es",
+  "version",
+  "modelo",
+  "tipo",
+  "y",
+  "del",
+  "en",
+]);
+
 /**
- * La versión que señala lo escrito, si es una sola: primero el nombre entero
- * («LX o Sport») y, si no, una palabra que solo esa versión tenga. Entre varios
- * nombres enteros gana el más específico: «Versión base, tablero clásico»
- * contiene a «Tablero clásico».
- *
- * `respuesta` es lo que el cliente contestó sobre su versión: ahí basta un
- * número («la de 2») o una palabra. El texto libre trae además lo que quiere
- * comprar, así que no cuentan cifras, letras sueltas ni DE_COMPRA, y si el
- * modelo tiene una sola versión con nombre hace falta el nombre entero.
+ * Parte lo escrito en lo que se afirma y lo que se niega: lo que sigue a «no» o
+ * «ni» en la misma frase no es lo suyo. La coma corta: «no, es la LX».
  */
-function versionSenalada<T extends { slug: string; nombre: string }>(
+function afirmadoYNegado(texto: string): { afirmado: string[]; negado: string[] } {
+  const afirmado: string[] = [];
+  const negado: string[] = [];
+  const frases = texto
+    .replace(/(\d),(\d)/g, "$1.$2")
+    .split(/[,;:!?()\n]+|\.(?!\d)|\bpero\b|\bsino\b/i);
+  for (const frase of frases) {
+    const palabras = sinPronombres(palabrasDe(frase));
+    const i = palabras.findIndex((p) => p === "no" || p === "ni");
+    afirmado.push(...(i === -1 ? palabras : palabras.slice(0, i)));
+    if (i !== -1) negado.push(...palabras.slice(i + 1));
+  }
+  return { afirmado, negado };
+}
+
+/** «LX o Sport» son dos: basta que se diga una. */
+const alternativasDe = (nombre: string) =>
+  / o /.test(nombre) ? nombre.split(/\s+o\s+|,\s*/) : [nombre];
+
+// Solas no señalan una versión entre varias.
+const NO_SENALAN = new Set([...ENLACES, "version", "tablero", "fabrica"]);
+
+// El nombre de la cosa no dice cuál es; lo dice lo que la acompaña («cabina
+// doble», «4 puertas», «controles giratorios»).
+const COSAS = new Set(["cabina", "puertas", "clima", "controles", "zonas"]);
+
+/** ¿Nombró la única versión con nombre? «Sin pantalla» también es «no tiene pantalla». */
+function nombraLaVersion(
+  nombre: readonly string[],
+  afirmado: readonly string[],
+  negado: readonly string[],
+): boolean {
+  if (nombre[0] === "sin") {
+    const cosa = nombre[1];
+    return (
+      negado.includes(cosa) ||
+      afirmado.some((p, i) => p === "sin" && afirmado.slice(i + 1, i + 3).includes(cosa))
+    );
+  }
+  let propias = nombre.filter((p) => !GENERICAS.has(p) && !COSAS.has(p));
+  if (propias.length === 0) propias = nombre.filter((p) => !NO_SENALAN.has(p) && p !== "con");
+  const numeros = propias.filter((p) => /^[\d.]+$/.test(p));
+  return numeros.every((n) => afirmado.includes(n)) && propias.some((p) => afirmado.includes(p));
+}
+
+/**
+ * La versión que señala lo que el cliente contestó sobre ella, si es una sola:
+ * primero el nombre entero («LX o Sport») y, si no, una palabra que solo esa
+ * versión tenga. Entre varios nombres enteros gana el más específico: «Versión
+ * base, tablero clásico» contiene a «Tablero clásico». Si el modelo tiene una
+ * sola versión con nombre no hay entre qué elegir: tiene que nombrarla («4
+ * puertas», «la estándar»), no basta una palabra cualquiera de ella. Lo negado
+ * («no es EX») no cuenta, salvo para confirmar un «Sin …».
+ */
+function versionContestada<T extends { slug: string; nombre: string }>(
   texto: string,
   versiones: readonly T[],
-  respuesta: boolean,
 ): T | null {
   const escrito = palabrasDe(texto);
-  const dicho = new Set(escrito);
+  const { afirmado, negado } = afirmadoYNegado(texto);
   const unica = (lista: T[]) => (lista.length === 1 ? lista[0] : null);
   const posibles = versiones
-    .map((version) => ({ version, palabras: new Set(palabrasDe(version.nombre)) }))
+    .map((version) => {
+      const nombre = palabrasDe(version.nombre);
+      const confirma = negado.filter((p) => nombre[nombre.indexOf(p) - 1] === "sin");
+      return { version, palabras: new Set(nombre), dicho: new Set([...afirmado, ...confirma]) };
+    })
     .filter((c) => c.palabras.size > 0 && !contradice(escrito, palabrasDe(c.version.nombre)));
-  const enteras = posibles.filter((c) => [...c.palabras].every((p) => dicho.has(p)));
+  const enteras = posibles.filter((c) => [...c.palabras].every((p) => c.dicho.has(p)));
   if (enteras.length > 0) {
     const contenida = (palabras: Set<string>) =>
       enteras.some(
@@ -750,15 +833,76 @@ function versionSenalada<T extends { slug: string; nombre: string }>(
       );
     return unica(enteras.filter((e) => !contenida(e.palabras)).map((e) => e.version));
   }
-  if (!respuesta && versiones.length === 1) return null;
-  const deTodas = (p: string) =>
-    versiones.length > 1 && versiones.every((o) => palabrasDe(o.nombre).includes(p));
-  const senala = (p: string) =>
-    dicho.has(p) &&
-    !ENLACES.has(p) &&
-    !deTodas(p) &&
-    (respuesta || (p.length > 1 && !/^[\d.]+$/.test(p) && !DE_COMPRA.has(p)));
-  return unica(posibles.filter((c) => [...c.palabras].some(senala)).map((c) => c.version));
+  if (versiones.length === 1) {
+    return unica(
+      posibles
+        .filter((c) =>
+          alternativasDe(c.version.nombre).some((alternativa) =>
+            nombraLaVersion(palabrasDe(alternativa), afirmado, negado),
+          ),
+        )
+        .map((c) => c.version),
+    );
+  }
+  const deTodas = (p: string) => versiones.every((o) => palabrasDe(o.nombre).includes(p));
+  return unica(
+    posibles
+      .filter((c) =>
+        [...c.palabras].some((p) => c.dicho.has(p) && !NO_SENALAN.has(p) && !deTodas(p)),
+      )
+      .map((c) => c.version),
+  );
+}
+
+/**
+ * La versión escrita en el texto libre. Ahí va mezclada con lo que el cliente
+ * quiere comprar («una pantalla touch», «pantalla de 8»), así que solo cuenta
+ * lo que va pegado al carro: el nombre entero o, si hay varias versiones, una
+ * palabra propia de una sola («Civic 2016 LX»).
+ */
+function versionJuntoAlCarro<T extends { slug: string; nombre: string }>(
+  texto: string,
+  versiones: readonly T[],
+  carro: string,
+): T | null {
+  const escrito = sinPronombres(palabrasDe(texto));
+  const delCarro = new Set(palabrasDe(carro));
+  const inicios = new Set<number>();
+  escrito.forEach((palabra, i) => {
+    if (!delCarro.has(palabra)) return;
+    for (let j = i + 1; j < escrito.length; j += 1) {
+      inicios.add(j);
+      if (!ANTES_DE_LA_VERSION.has(escrito[j])) break;
+    }
+  });
+  const posibles = versiones
+    .map((version) => ({ version, palabras: palabrasDe(version.nombre) }))
+    .filter((c) => c.palabras.length > 0 && !contradice(escrito, c.palabras));
+  const enteras = posibles.filter((c) =>
+    [...inicios].some((i) => c.palabras.every((p, k) => escrito[i + k] === p)),
+  );
+  if (enteras.length > 0) {
+    const mayor = Math.max(...enteras.map((c) => c.palabras.length));
+    const largas = enteras.filter((c) => c.palabras.length === mayor);
+    return largas.length === 1 ? largas[0].version : null;
+  }
+  if (versiones.length === 1) return null;
+  const deTodas = (p: string) => versiones.every((o) => palabrasDe(o.nombre).includes(p));
+  const senaladas = posibles.filter((c) =>
+    [...inicios].some((i) => {
+      const p = escrito[i];
+      const propia =
+        p.length > 1 &&
+        !/^[\d.]+$/.test(p) &&
+        !GENERICAS.has(p) &&
+        !deTodas(p) &&
+        // Junto al carro, un color es el del carro y «doble din» es lo que compra.
+        !COLORES.has(p) &&
+        escrito[i + 1] !== "din";
+      return propia && c.palabras.includes(p);
+    }),
+  );
+  return senaladas.length === 1 ? senaladas[0].version : null;
 }
 
 function compatibilidadVehiculo(
@@ -816,8 +960,8 @@ function compatibilidadVehiculo(
   let vehiculo = r.vehiculo;
   if (!vehiculo) {
     const version =
-      (input.version ? versionSenalada(input.version, r.opciones.versiones, true) : null) ??
-      versionSenalada(input.texto, r.opciones.versiones, false);
+      (input.version ? versionContestada(input.version, r.opciones.versiones) : null) ??
+      versionJuntoAlCarro(input.texto, r.opciones.versiones, `${nombre} ${r.anio}`);
     if (version) {
       vehiculo = resolverSeleccion(datos.vehiculos, { ...sel, version: version.slug }).vehiculo;
     }

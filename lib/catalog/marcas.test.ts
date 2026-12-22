@@ -27,10 +27,20 @@ test("ordenarMarcas: el orden del negocio, y las desconocidas al final por nombr
   );
 });
 
-test("hay logo para cada marca del catálogo, y su archivo existe", () => {
-  const marcas: { slug: string }[] = JSON.parse(readFileSync("data/brands.json", "utf-8"));
-  for (const { slug } of marcas) {
-    assert.ok(LOGOS[slug], `falta el logo de ${slug}`);
-    assert.ok(existsSync(`public${LOGOS[slug].src}`), `falta el archivo ${LOGOS[slug].src}`);
+test("cada logo declarado tiene su archivo", () => {
+  for (const { src } of Object.values(LOGOS)) {
+    assert.ok(existsSync(`public${src}`), `falta el archivo ${src}`);
   }
 });
+
+// El botón de publicar no se frena por un logo que falta —el sitio muestra el
+// nombre (LogoMarca)— y corre las pruebas con PUBLICANDO=1. El CI sí falla, y
+// ahí se agrega.
+test(
+  "hay logo para cada marca del catálogo",
+  { skip: process.env.PUBLICANDO === "1" && "al publicar no frena" },
+  () => {
+    const marcas: { slug: string }[] = JSON.parse(readFileSync("data/brands.json", "utf-8"));
+    for (const { slug } of marcas) assert.ok(LOGOS[slug], `falta el logo de ${slug}`);
+  },
+);
