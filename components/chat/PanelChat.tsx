@@ -209,12 +209,18 @@ export default function PanelChat({
       ? Promise.all([cargarCatalogo(), cargarVehiculos()])
       : Promise.resolve([catalogoRef.current, vehiculosRef.current] as const);
     await cola.encolar(listos, ([cargado, vehiculos]) => {
-      if (cargado) setCatalogo(cargado);
+      // El ref se pone acá y no solo en el efecto: la respuesta que sigue en la
+      // cola sale antes de que React vuelva a renderizar. Y un mensaje que no
+      // pidió el catálogo usa el que haya dejado el anterior.
+      if (cargado) {
+        setCatalogo(cargado);
+        catalogoRef.current = cargado;
+      }
       if (vehiculos) vehiculosRef.current = vehiculos;
       const { conversacion: nueva, evento } = responderEnConversacion(
         leer(),
         entrada,
-        crearContexto(cargado, vehiculos ?? vehiculosRef.current, contacto),
+        crearContexto(cargado ?? catalogoRef.current, vehiculos ?? vehiculosRef.current, contacto),
       );
       guardar(nueva);
       if (evento) sendChatLog(nueva.id, evento);

@@ -233,3 +233,26 @@ test("contesta qué le queda a un carro", async ({ page }) => {
   await conversacion.getByRole("link", { name: etiquetaVerTodos(RECEPTORES.length) }).click();
   await expect(page).toHaveURL(/\/buscar\?vehiculo=prueba&modelo=uno&anio=2010$/);
 });
+
+// Dos mensajes antes de que baje el catálogo: el segundo no lo necesita para
+// enviarse, pero se contesta con el que haya cargado el primero.
+test("con el catálogo lento, el segundo mensaje no dice que no cargó", async ({ page }) => {
+  if (!DISPONIBLE) throw new Error("data/catalog.json no trae productos disponibles y activos");
+  let soltar = () => {};
+  const retenido = new Promise<void>((listo) => (soltar = listo));
+  await page.route("**/chat/catalogo.json", async (ruta) => {
+    await retenido;
+    await ruta.continue();
+  });
+  const panel = await abrirChat(page);
+
+  await preguntar(page, DISPONIBLE.sku);
+  await preguntar(page, "me lo llevo");
+  soltar();
+
+  await expect(
+    panel.getByText(formatQ(DISPONIBLE.precioCents), { exact: true }).first(),
+  ).toBeVisible();
+  const conversacion = panel.getByRole("region", { name: "Conversación" });
+  await expect(conversacion.getByText("No pudimos cargar el catálogo.")).toHaveCount(0);
+});
