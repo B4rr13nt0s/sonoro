@@ -42,9 +42,95 @@ async function reposo(page: Page) {
 
 async function orden(page: Page) {
   return pista(page)
-    .locator("li:not([inert]) a")
+    .locator("li:not([data-copia]) a")
     .evaluateAll((enlaces) => enlaces.map((a) => a.getAttribute("href")));
 }
+
+// La tarjeta `indice` de la pista, ya hidratado el carrusel (con sus copias):
+// su enlace y el punto de la pantalla donde se pulsa.
+async function tarjeta(page: Page, indice: number) {
+  await expect(pista(page).locator("li").nth(DESTACADOS)).toBeAttached();
+  const enlace = pista(page).locator("li").nth(indice).locator("a").first();
+  const caja = (await enlace.boundingBox())!;
+  return {
+    destino: (await enlace.getAttribute("href"))!,
+    x: caja.x + caja.width / 2,
+    y: caja.y + 40,
+  };
+}
+
+async function clic(page: Page, x: number, y: number, ms: number) {
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
+}
+
+// El clic más normal, en la primera página, que es como se llega: si la pista
+// se mueve al apretar, debajo del puntero queda otra tarjeta y no hay clic.
+test("un clic corto en la primera página abre el producto", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await abrirPortada(page);
+  const { destino, x, y } = await tarjeta(page, 1);
+  await clic(page, x, y, 80);
+  await expect(page).toHaveURL(new RegExp(`${destino}$`));
+});
+
+test("al final de la vuelta, las tarjetas repetidas también abren su producto", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await abrirPortada(page);
+  await expect(pista(page).locator("li").nth(DESTACADOS)).toBeAttached();
+  // La primera copia queda a media vista.
+  await pista(page).evaluate((ul, n) => {
+    const li = ul.querySelectorAll("li");
+    ul.scrollLeft = (li[n] as HTMLElement).offsetLeft - (li[0] as HTMLElement).offsetLeft - 500;
+  }, DESTACADOS);
+  const { destino, x, y } = await tarjeta(page, DESTACADOS);
+  await clic(page, x, y, 120);
+  await expect(page).toHaveURL(new RegExp(`${destino}$`));
+});
+
+test("las tarjetas repetidas no entran al recorrido del teclado", async ({ page }) => {
+  await abrirPortada(page);
+  await expect(pista(page).locator("li").nth(DESTACADOS)).toBeAttached();
+  const enlaces = pista(page).locator("li[aria-hidden] a");
+  expect(await enlaces.count()).toBeGreaterThan(0);
+  expect(
+    await enlaces.evaluateAll((as) => as.every((a) => (a as HTMLElement).tabIndex === -1)),
+  ).toBe(true);
+});
+
+test.describe("con el dedo", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 800 } });
+
+  test("un toque en la primera página abre el producto", async ({ page }) => {
+    await abrirPortada(page);
+    const { destino, x, y } = await tarjeta(page, 0);
+    await page.touchscreen.tap(x, y);
+    await expect(page).toHaveURL(new RegExp(`${destino}$`));
+  });
+
+  test("deslizar hacia atrás desde el inicio da la vuelta", async ({ page }) => {
+    await abrirPortada(page);
+    const { x, y } = await tarjeta(page, 0);
+    const cdp = await page.context().newCDPSession(page);
+    const dedo = (type: "touchStart" | "touchMove" | "touchEnd", dx?: number) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: dx === undefined ? [] : [{ x: x - 100 + dx, y }],
+      });
+    await dedo("touchStart", 0);
+    for (let dx = 20; dx <= 200; dx += 20) {
+      await dedo("touchMove", dx);
+      await page.waitForTimeout(16);
+    }
+    await dedo("touchEnd");
+    await expect.poll(() => posicion(page), { timeout: 4000 }).toBeGreaterThan(5000);
+    expect(new URL(page.url()).pathname).toBe("/");
+  });
+});
 
 test("trae todos los destacados del catálogo, cada uno una vez", async ({ page }) => {
   await abrirPortada(page);
@@ -114,7 +200,7 @@ test("quieto 5 s, luego avanza sin escalones a una tarjeta cada 3 s, y da la vue
   // pasarlo vuelve a 0 y a avanzar, sin saltos intermedios.
   const conjunto = await pista(page).evaluate((ul) => {
     const li = ul.querySelectorAll("li");
-    const copia = ul.querySelectorAll("li[inert]")[0] as HTMLElement;
+    const copia = ul.querySelectorAll("li[data-copia]")[0] as HTMLElement;
     return copia.offsetLeft - (li[0] as HTMLElement).offsetLeft;
   });
   await pista(page).evaluate((ul, v) => (ul.scrollLeft = v), conjunto - 120);
@@ -179,7 +265,7 @@ test("un clic detiene el avance; arrastrar además desliza la pista sin abrir el
   // tener recorrido hacia la izquierda: lo que cuenta es el avance módulo ese ancho.
   const conjunto = await pista(page).evaluate((ul) => {
     const primera = ul.querySelector("li") as HTMLElement;
-    const copia = ul.querySelector("li[inert]") as HTMLElement;
+    const copia = ul.querySelector("li[data-copia]") as HTMLElement;
     return copia.offsetLeft - primera.offsetLeft;
   });
   const avance = (((despues - antes) % conjunto) + conjunto) % conjunto;

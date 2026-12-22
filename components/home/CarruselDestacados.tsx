@@ -27,11 +27,11 @@ import { useMediaQuery } from "./useMediaQuery.ts";
 // El movimiento es CONTINUO, de derecha a izquierda, a razón de una tarjeta
 // cada MS_POR_TARJETA: todo queda quieto ESPERA_INICIAL_MS y luego corre sin
 // escalones. Para que dé la vuelta sin saltos, después de la última tarjeta
-// van copias de las primeras (solo en el navegador, inertes y ocultas a los
-// lectores de pantalla): al llegar a la primera copia, la pista vuelve a 0 y
-// se ve idéntica. Con el mouse encima NO se detiene; sí con un clic o un
-// arrastre (que además mueve la pista). Se detiene —WCAG 2.2.2— con el foco
-// del TECLADO adentro (un clic del mouse en una flecha deja el foco en el
+// van copias de las primeras (solo en el navegador, fuera del teclado y de los
+// lectores de pantalla, pero se pulsan como cualquier tarjeta): al llegar a la
+// primera copia, la pista vuelve a 0 y se ve idéntica. Con el mouse encima NO
+// se detiene; sí con un clic o un arrastre (que además mueve la pista). Se
+// detiene —WCAG 2.2.2— con el foco del TECLADO adentro (un clic del mouse en una flecha deja el foco en el
 // botón y no cuenta), con la pestaña oculta, 10 s después de cualquier gesto
 // del usuario, con el botón de pausa, y del todo con prefers-reduced-motion.
 const ESPERA_INICIAL_MS = 5000;
@@ -150,7 +150,10 @@ export function CarruselDestacados({ children }: { children: ReactNode }) {
   }, []);
 
   // Con el dedo o la rueda sobre la pista, se asegura que haya recorrido hacia
-  // los dos lados antes de que el gesto empiece.
+  // los dos lados antes de que el gesto empiece: a mitad de un deslizamiento el
+  // navegador ya no sigue al dedo desde la posición nueva. Con el dedo el salto
+  // no rompe el toque —la copia que queda debajo es el mismo producto—; con el
+  // mouse sí rompería el clic (ver `alPulsar`).
   const alTocar = useCallback(() => {
     usado();
     acomodar(-1);
@@ -169,21 +172,27 @@ export function CarruselDestacados({ children }: { children: ReactNode }) {
   // pista (el mouse no desplaza una pista con scroll por sí solo). Los
   // movimientos se siguen en `window`, así el gesto no se corta si el puntero
   // sale de la pista. El dedo no pasa por acá: la pista ya se desliza sola.
+  // Al apretar la pista NO salta: el botón bajaría sobre una tarjeta y subiría
+  // sobre otra, y el navegador no daría el clic. El recorrido hacia atrás se
+  // hace cuando el gesto ya es un arrastre.
   const alPulsar = useCallback(
     (e: EventoPuntero) => {
       if (e.pointerType !== "mouse" || e.button !== 0) return;
       const el = pista.current;
       if (!el) return;
-      acomodar(-1);
       pulsado.current = true;
       arrastrado.current = false;
       usado();
       const x0 = e.clientX;
-      const izquierda0 = el.scrollLeft;
+      let izquierda0 = el.scrollLeft;
 
       const mueve = (m: PointerEvent) => {
         const dx = m.clientX - x0;
-        if (Math.abs(dx) > UMBRAL_ARRASTRE_PX) arrastrado.current = true;
+        if (!arrastrado.current && Math.abs(dx) > UMBRAL_ARRASTRE_PX) {
+          arrastrado.current = true;
+          acomodar(-1);
+          izquierda0 = el.scrollLeft;
+        }
         if (arrastrado.current) el.scrollLeft = izquierda0 - dx;
       };
       const suelta = () => {
@@ -285,6 +294,14 @@ export function CarruselDestacados({ children }: { children: ReactNode }) {
   // Solo en el navegador: el HTML del servidor no lleva tarjetas repetidas.
   const copias = orden ? lista.slice(0, COPIAS) : [];
 
+  // Las copias son lo que se ve al final de cada vuelta, así que se pulsan como
+  // cualquier tarjeta (no van `inert`); pero no se recorren con el teclado.
+  useEffect(() => {
+    for (const enlace of pista.current?.querySelectorAll<HTMLElement>("li[data-copia] a") ?? []) {
+      enlace.tabIndex = -1;
+    }
+  }, [orden]);
+
   return (
     <>
       {/* Título y controles en una fila a cualquier ancho; la leyenda va debajo
@@ -375,7 +392,7 @@ export function CarruselDestacados({ children }: { children: ReactNode }) {
             <li
               key={`copia-${(tarjeta as { key: string | null }).key}`}
               aria-hidden
-              inert
+              data-copia
               className="flex shrink-0 basis-[72%] sm:basis-[calc((100%-16px)/2)] lg:basis-[calc((100%-48px)/4)] xl:basis-[calc((100%-80px)/6)] [&>*]:w-full"
             >
               {tarjeta}
