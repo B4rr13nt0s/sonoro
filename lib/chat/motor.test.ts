@@ -1260,3 +1260,40 @@ test("conversación real: cambiar de marca muestra la otra, y 6 pulgadas incluye
   assert.ok((conversar("memphis", "y rockford?")?.total ?? 0) > 0);
   assert.ok((conversar("bocinas", "6 pulgadas")?.total ?? 0) > 0);
 });
+
+test("conversación real: el enlace «Ver los N» lleva a lo que el chat mostró", async () => {
+  const { MARCAS, PRODUCTOS_ACTIVOS } = await import("../../pruebas/datos.ts");
+  const { tarjetasBuscables } = await import("../catalog/buscables.ts");
+  const productos = tarjetasBuscables(PRODUCTOS_ACTIVOS);
+  const contexto: Contexto = { productos, marcas: MARCAS, contacto: {} };
+  const conversar = (...textos: string[]) => {
+    let estado: Estado = ESTADO_INICIAL;
+    let bloques: Bloque[] = [];
+    for (const texto of textos) {
+      ({ estado, bloques } = responder(estado, { tipo: "texto", texto }, contexto));
+    }
+    const lista = bloques.find((b) => b.tipo === "productos");
+    const params =
+      lista?.tipo === "productos" && lista.verTodosHref
+        ? new URL(lista.verTodosHref, "https://sonoro.gt").searchParams
+        : null;
+    return { estado, params };
+  };
+  // Solo una marca escrita: al cambiarla, /buscar necesita algo que buscar.
+  const otra = conversar("memphis", "y rockford?");
+  assert.equal(otra.params?.get("q"), "Rockford Fosgate");
+  assert.equal(otra.params?.get("marca"), "Rockford Fosgate");
+  assert.doesNotMatch(otra.estado.ultimaConsulta ?? "", /^\s*·/);
+  // Los más cercanos de la marca nueva no enlazan a todas las marcas.
+  assert.equal(
+    conversar("subwoofer memphis", "y rockford de 8?").params?.get("marca"),
+    "Rockford Fosgate",
+  );
+});
+
+test("conversación: «tengo 1500» sigue siendo un seguimiento aunque venga con relleno", () => {
+  for (const frase of ["tengo 1500", "tengo 1500 mas o menos", "tengo 1500 por favor"]) {
+    const [, r] = conversar(["subwoofers", frase]);
+    assert.deepEqual([...skusDe(r)].sort(), ["G3", "G4", "G5", "G7"], frase);
+  }
+});

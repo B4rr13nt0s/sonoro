@@ -23,7 +23,7 @@ import {
 } from "@/lib/catalog/orden.ts";
 import { formatQ } from "@/lib/format/precio.ts";
 
-import { canalesDe, medidasDe } from "@/lib/busqueda/acotar.ts";
+import { canalesDe, esDeMedida, medidasDe } from "@/lib/busqueda/acotar.ts";
 import { hrefPestana, leerPestana, type Pestana } from "@/lib/busqueda/pestana.ts";
 import {
   SIN_FILTROS,
@@ -90,7 +90,7 @@ function pasa(producto: ProductoBuscable, filtros: Filtros, omitir?: keyof Filtr
     (omitir === "categoria" ||
       !filtros.categoria ||
       perteneceACategoria(producto, filtros.categoria)) &&
-    (omitir === "medida" || filtros.medida === null || producto.pulgadas === filtros.medida) &&
+    (omitir === "medida" || filtros.medida === null || esDeMedida(producto, filtros.medida)) &&
     (omitir === "canales" || filtros.canales === null || producto.canales === filtros.canales) &&
     (omitir === "marca" || !filtros.marca || producto.marca === filtros.marca) &&
     (omitir === "disp" || !filtros.disp || producto.disponibilidad === filtros.disp) &&
@@ -196,7 +196,7 @@ export function Busqueda({
     return {
       categoria: categoriaPedida && categorias.has(categoriaPedida) ? categoriaPedida : null,
       medida:
-        medidaPedida !== null && base.some((p) => p.pulgadas === medidaPedida)
+        medidaPedida !== null && base.some((p) => esDeMedida(p, medidaPedida))
           ? medidaPedida
           : null,
       canales:
@@ -213,14 +213,17 @@ export function Busqueda({
   // Medida y canales: los valores que traen los resultados, con los OTROS
   // filtros puestos (lib/busqueda/acotar.ts, la misma cuenta que los botones
   // del chat). Todos, no solo los seis más comunes: un selector no se desborda.
-  const opcionesMedida = useMemo(
-    () =>
-      medidasDe(
-        base.filter((p) => pasa(p, filtros, "medida")),
-        Infinity,
-      ),
-    [base, filtros],
-  );
+  const opcionesMedida = useMemo(() => {
+    const delResto = base.filter((p) => pasa(p, filtros, "medida"));
+    const opciones = medidasDe(delResto, Infinity);
+    const { medida } = filtros;
+    if (medida === null) return opciones;
+    // Un enlace del chat puede traer 6", que son las de 6.5": no es la medida de
+    // ningún producto, pero el selector tiene que mostrarla elegida.
+    const cuantos = delResto.filter((p) => esDeMedida(p, medida)).length;
+    const elegida: [number, number] = [medida, cuantos];
+    return [...opciones.filter(([p]) => p !== medida), elegida].sort((a, b) => a[0] - b[0]);
+  }, [base, filtros]);
   const opcionesCanales = useMemo(
     () =>
       canalesDe(
