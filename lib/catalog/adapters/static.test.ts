@@ -192,7 +192,10 @@ test("listProducts: devuelve page y pageSize junto con items y total", async () 
 
 test("listBrands: devuelve las marcas distintas con su conteo", async () => {
   const brands = await staticAdapter.listBrands();
-  assert.equal(brands.length, 8);
+  // Contra los datos y no un número fijo: desactivar una marca entera no puede
+  // frenar la publicación del catálogo.
+  const conProductos = new Set(CATALOGO_REAL.filter((p) => p.activo).map((p) => p.marca));
+  assert.equal(brands.length, conProductos.size);
   const pioneer = brands.find((b) => b.nombre === "Pioneer");
   assert.equal(pioneer?.cantidadProductos, TOTAL_PIONEER_ACTIVOS);
 });
