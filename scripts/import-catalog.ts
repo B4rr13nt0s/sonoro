@@ -59,6 +59,7 @@ import { serializarCsv } from "./catalogo/csv.ts";
 import { normalizarFila } from "./catalogo/filas.ts";
 import { defHoja } from "./catalogo/hojas.ts";
 import { construirSpecs, type Advertencia } from "./catalogo/specs.ts";
+import { alResumen } from "./publicar/resumen.ts";
 import { slugificar } from "./slug.ts";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -337,6 +338,7 @@ function main(): void {
 function abortar(motivos: string[]): void {
   console.error("✘ Importación abortada. No se escribió ningún archivo de salida.\n");
   motivos.forEach((motivo) => console.error(`  - ${motivo}`));
+  alResumen("Importación del catálogo abortada", motivos);
   process.exitCode = 1;
 }
 

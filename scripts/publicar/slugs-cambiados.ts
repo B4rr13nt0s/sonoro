@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { alResumen } from "./resumen.ts";
 import { slugsSinRedireccion, type ProductoSlug } from "./slugs.ts";
 
 async function main() {
@@ -30,12 +31,13 @@ async function main() {
     console.log("✔ Ningún slug publicado cambió");
     return;
   }
-  for (const c of cambiados) {
-    console.error(
-      `✘ El slug de ${c.nombre} (${c.sku}) cambió de ${c.antes} a ${c.despues} y no tiene ` +
-        "redirección 301: agrégala en un commit aparte (CLAUDE.md § Mantenimiento) y vuelve a publicar.",
-    );
-  }
+  const motivos = cambiados.map(
+    (c) =>
+      `El slug de ${c.nombre} (${c.sku}) cambió de ${c.antes} a ${c.despues} y no tiene ` +
+      "redirección 301: agrégala en un commit aparte (CLAUDE.md § Mantenimiento) y vuelve a publicar.",
+  );
+  for (const motivo of motivos) console.error(`✘ ${motivo}`);
+  alResumen("Un slug publicado cambió", motivos);
   process.exit(1);
 }
 
