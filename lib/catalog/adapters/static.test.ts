@@ -197,7 +197,7 @@ test("listBrands: devuelve las marcas distintas con su conteo", async () => {
   const conProductos = new Set(CATALOGO_REAL.filter((p) => p.activo).map((p) => p.marca));
   assert.equal(brands.length, conProductos.size);
   const pioneer = brands.find((b) => b.nombre === "Pioneer");
-  assert.equal(pioneer?.cantidadProductos, TOTAL_PIONEER_ACTIVOS);
+  assert.equal(pioneer?.cantidadProductos ?? 0, TOTAL_PIONEER_ACTIVOS);
 });
 
 test("listBrands: el conteo de CADA marca coincide con sus productos activos reales, no solo un ejemplo", async () => {

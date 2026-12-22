@@ -89,3 +89,10 @@ test("archivo: finales \\n, sin BOM, con salto final", () => {
   assert.notEqual(csv.charCodeAt(0), 0xfeff);
   assert.ok(csv.endsWith("\n") && !csv.endsWith("\n\n"));
 });
+
+test("un código pegado con espacios sale recortado, como lo lee el importador", () => {
+  const csv = serializarCsv([fila("ACCESORIOS", 2, { sku: "KDB-201 ", slug: " kdb-201\u00a0" })]);
+  const celdas = csv.trimEnd().split("\n")[1].split(",");
+  assert.equal(celdas[COLUMNAS_CSV.indexOf("sku")], "KDB-201");
+  assert.equal(celdas[COLUMNAS_CSV.indexOf("slug")], "kdb-201");
+});
