@@ -136,10 +136,6 @@ const CERCANAS: {
   cumple: (p: ProductoBuscable) => boolean;
 }[] = [
   {
-    consulta: "bocinas de 6 pulgadas",
-    cumple: y(enCategoria("Bocinas"), (p) => p.pulgadas === 5.25 || p.pulgadas === 6.5),
-  },
-  {
     consulta: "bocinas 6",
     cumple: y(enCategoria("Bocinas"), (p) => p.pulgadas === 5.25 || p.pulgadas === 6.5),
   },
@@ -160,6 +156,71 @@ for (const { consulta, cumple } of CERCANAS) {
       .filter((p) => !cumple(p))
       .map((p) => `${p.sku} (${p.pulgadas ?? p.canales})`);
     assert.deepEqual(fuera, []);
+  });
+}
+
+// Búsquedas reales de la hoja «Chat» (noviembre de 2026). «6 pulgadas» es la
+// medida comercial de 6.5" (`MEDIDAS_COMERCIALES`), y la categoría nombrada
+// va antes que el accesorio que la menciona en su nombre.
+const esMemphis = (p: ProductoBuscable): boolean => p.marca === "Memphis";
+const de65 = (p: ProductoBuscable): boolean => p.pulgadas === 6.5 || p.pulgadas === 6.75;
+const DEL_CHAT: {
+  consulta: string;
+  /** Lo que tienen que cumplir TODOS los de la categoría pedida, y los primeros cinco. */
+  cumple: (p: ProductoBuscable) => boolean;
+  categoria: string;
+  aviso?: string;
+}[] = [
+  {
+    consulta: "bocina de 6 pulgadas marca memphis",
+    categoria: "Bocinas",
+    cumple: y(esMemphis, de65),
+    aviso: 'Tamaño 6" leído como 6.5"',
+  },
+  {
+    consulta: "bocina 6” memphis",
+    categoria: "Bocinas",
+    cumple: y(esMemphis, de65),
+    aviso: 'Tamaño 6" leído como 6.5"',
+  },
+  { consulta: "bocinas de 6.5” marca memphis", categoria: "Bocinas", cumple: y(esMemphis, de65) },
+  { consulta: "bocina de 6 pulgadas", categoria: "Bocinas", cumple: de65 },
+  { consulta: "bocinas de 6.5”", categoria: "Bocinas", cumple: (p) => p.pulgadas === 6.5 },
+  { consulta: "bocinas de 6.5 pulgadas", categoria: "Bocinas", cumple: (p) => p.pulgadas === 6.5 },
+  {
+    consulta: "subwoofer 12 memphis",
+    categoria: "Subwoofers",
+    cumple: y(esMemphis, nombreDice('12"')),
+  },
+  { consulta: "sub 12”", categoria: "Subwoofers", cumple: nombreDice('12"') },
+  { consulta: "subwoofer de 12 pulgadas", categoria: "Subwoofers", cumple: nombreDice('12"') },
+  { consulta: "subwoofer de 10 pulgadas", categoria: "Subwoofers", cumple: nombreDice('10"') },
+  {
+    consulta: "subwoofers de 12 pulgadas marca memphis",
+    categoria: "Subwoofers",
+    cumple: y(esMemphis, nombreDice('12"')),
+  },
+];
+
+for (const { consulta, categoria, cumple, aviso } of DEL_CHAT) {
+  test(`«${consulta}» (hoja «Chat»): todos los de ${categoria} que piden, y primero`, () => {
+    const r = buscar(productos, consulta, compararRelevancia);
+    assert.equal(r.modo, "exacta");
+    if (aviso) assert.ok(r.aplicados.includes(aviso), r.aplicados.join(" · "));
+    // Los primeros cinco son de la categoría y cumplen.
+    const fuera = r.productos
+      .slice(0, PRIMEROS)
+      .filter((p) => !(enCategoria(categoria)(p) && cumple(p)))
+      .map((p) => `${p.sku} (${p.categoria})`);
+    assert.deepEqual(fuera, []);
+    // Ningún producto de la categoría que cumple queda fuera, y todos van antes
+    // que lo de otras categorías (accesorios, cajones).
+    const esperados = productos.filter((p) => enCategoria(categoria)(p) && cumple(p));
+    const primeros = r.productos
+      .slice(0, esperados.length)
+      .map((p) => p.sku)
+      .sort();
+    assert.deepEqual(primeros, esperados.map((p) => p.sku).sort());
   });
 }
 

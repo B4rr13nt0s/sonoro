@@ -22,7 +22,13 @@
 // pulgadas») dejan de ser texto y pasan a ser FILTROS sobre el dato.
 import { formatQ } from "../format/precio.ts";
 import type { Atributos, ProductoTarjeta, Spec, Uso } from "../catalog/types.ts";
-import { PALABRAS_BIEN_ESCRITAS, PALABRAS_VACIAS, sinonimosDe, USO_PALABRAS } from "./sinonimos.ts";
+import {
+  medidasComercialesDe,
+  PALABRAS_BIEN_ESCRITAS,
+  PALABRAS_VACIAS,
+  sinonimosDe,
+  USO_PALABRAS,
+} from "./sinonimos.ts";
 
 /**
  * La tarjeta más `claves`: los atributos normalizados del producto ya
@@ -351,6 +357,8 @@ interface Termino {
   /** Para un número: el número entero, sin otra cifra pegada («12» en `12"`, no en «mjm612»). */
   entero: RegExp | null;
   alternativas: readonly string[];
+  /** Las medidas que esta también nombra (`MEDIDAS_COMERCIALES`): con `6"`, `6.5"` y `6.75"`. */
+  equivalentes: readonly string[];
   /** Una palabra de verdad, sin dígitos: se le pueden perdonar errores. */
   tolerable: boolean;
 }
@@ -384,6 +392,9 @@ function terminosDe(textoCanonico: string, conFallback = true): Termino[] {
           )
         : null,
       alternativas: sinonimosDe(r),
+      // Solo la medida escrita con su unidad («6 pulgadas», «6”»): un 6 suelto
+      // es también el de «Stage 6», y ese sigue yendo a lo más cercano.
+      equivalentes: medida ? medidasComercialesDe(texto) : [],
       tolerable:
         !medida &&
         !numero &&
@@ -410,8 +421,10 @@ const NIVEL_APROXIMADO = 1;
 /** 0 si la palabra no coincide. Sin tolerancia a errores. */
 function nivelExacto(e: Entrada, t: Termino): number {
   if (t.medida) {
-    if (e.tokensPrincipal.has(t.texto)) return NIVEL_MARCA_O_CODIGO;
-    return e.tokensExtra.has(t.texto) ? NIVEL_EXTRA : 0;
+    const en = (tokens: ReadonlySet<string>) =>
+      tokens.has(t.texto) || t.equivalentes.some((q) => tokens.has(q));
+    if (en(e.tokensPrincipal)) return NIVEL_MARCA_O_CODIGO;
+    return en(e.tokensExtra) ? NIVEL_EXTRA : 0;
   }
   if (t.numero) {
     // El nombre trae el código al final: «12» dentro de «MJM612» (un sub de
@@ -553,6 +566,16 @@ const COMPARACION = new RegExp(
   "g",
 );
 
+// «Alrededor de Q 1,250»: un precio o una potencia aproximados son un rango
+// de ±20 % (hoja «Chat», noviembre de 2026: antes la frase se buscaba como
+// texto y la consulta caía a la parcial). Va antes que COMPARACION por «como
+// de»/«como unos», que no son «como máximo».
+const APROXIMADO = new RegExp(
+  String.raw`\b(?:alrededor de|aproximadamente|aprox\.?|cerca de|como de|como unos|como unas|mas o menos|unos|unas|por los)\s+${patronNumero(1)}`,
+  "g",
+);
+const MARGEN_APROXIMADO = 0.2;
+
 // Sin unidad ni «Q», un número es un precio, pero solo de Q 50 para arriba:
 // debajo de eso es casi seguro otra cosa («menos de 12»).
 const PRECIO_MINIMO_SIN_UNIDAD = 50;
@@ -668,6 +691,21 @@ export function interpretar(consultaNormalizada: string): Interpretacion {
   };
   consumir(RANGO_CON_PALABRA, (g, _, despues) => rango(g, false, despues));
   consumir(RANGO_CON_GUION, (g) => rango(g, true));
+
+  consumir(APROXIMADO, (g) => {
+    const n = Number(g.n1);
+    const campo = campoDe(g, [n], hayPotencia);
+    // Una medida o unos canales «aproximados» no tienen margen que tenga
+    // sentido: «unos 6 pulgadas» se queda como texto.
+    if (campo !== "precio" && campo !== "potencia") return null;
+    return {
+      campo,
+      min: Math.round(n * (1 - MARGEN_APROXIMADO)),
+      max: Math.round(n * (1 + MARGEN_APROXIMADO)),
+      minIncluye: true,
+      maxIncluye: true,
+    };
+  });
 
   consumir(COMPARACION, (g) => {
     const n = Number(g.n1);
@@ -1056,6 +1094,51 @@ function cercana(
 }
 
 /**
+ * «Tamaño 6" leído como 6.5"»: lo que se buscó por su medida comercial
+ * (`MEDIDAS_COMERCIALES`), dicho en pantalla como un filtro más, para no
+ * cambiar los resultados en silencio. Solo nombra las medidas que de verdad
+ * trajo algún resultado, y nada si todos coinciden con la medida tal cual.
+ */
+function avisosDeMedida(
+  terminos: readonly Termino[],
+  resultados: readonly ProductoBuscable[],
+): string[] {
+  const avisos: string[] = [];
+  for (const t of terminos) {
+    if (t.equivalentes.length === 0) continue;
+    // Solo los que coinciden POR la medida comercial: con «stage 6» el kit
+    // Stage 6 coincide por su nombre, aunque además traiga 6.5".
+    const tal = { ...t, equivalentes: [] };
+    const porEquivalente = resultados
+      .map(entradaDe)
+      .filter((e) => nivelExacto(e, tal) === 0 && nivelExacto(e, t) > 0);
+    const usadas = t.equivalentes.filter((q) =>
+      porEquivalente.some((e) => e.tokensPrincipal.has(q) || e.tokensExtra.has(q)),
+    );
+    if (usadas.length === 0) continue;
+    avisos.push(`Tamaño ${t.texto} leído como ${usadas.join(" o ")}`);
+  }
+  return avisos;
+}
+
+// Lo que suma, dentro de la búsqueda exacta, un producto de la categoría que
+// la consulta nombra («bocinas», «sub», «radio»). Gana a cualquier frase del
+// nombre (50) de un producto de otra categoría: con «bocinas de 6.5"» el
+// «Alza para bocinas de 6.5"» (Accesorios) iba antes que las bocinas, porque
+// su nombre trae la consulta entera; con «subwoofer 12 memphis», la rejilla y
+// el cajón vacío empataban con los subwoofers. Las de otra categoría siguen
+// saliendo, después. No pasa a un código escrito (80 o más + este bono sigue
+// arriba de 25 + este bono).
+const BONO_CATEGORIA_NOMBRADA = 30;
+
+/** Si alguna palabra de la consulta (o su sinónimo) ES la categoría del producto. */
+function enCategoriaNombrada(e: Entrada, terminos: readonly Termino[]): boolean {
+  return terminos.some(
+    (t) => e.categorias.has(t.raiz) || t.alternativas.some((a) => e.categorias.has(a)),
+  );
+}
+
+/**
  * La búsqueda completa. `desempate` es el orden con que se rompen los
  * empates de puntaje (el de «relevancia» de los listados: destacado → precio
  * ↓ → sku); sin él, los cubos grandes —los de puntaje 20/25, donde casi
@@ -1102,10 +1185,11 @@ export function buscar(
     if (nivel > 0) {
       exactos.push({
         producto: e.producto,
-        puntaje: Math.max(
-          puntajeDeFrase(e, c.resto),
-          (PUNTAJE_POR_NIVEL[nivel] ?? 0) + afinidad(e, terminos),
-        ),
+        puntaje:
+          Math.max(
+            puntajeDeFrase(e, c.resto),
+            (PUNTAJE_POR_NIVEL[nivel] ?? 0) + afinidad(e, terminos),
+          ) + (enCategoriaNombrada(e, terminos) ? BONO_CATEGORIA_NOMBRADA : 0),
       });
     }
   }
@@ -1118,11 +1202,12 @@ export function buscar(
     if (cercanos) return cercanos;
   }
   if (exactos.length > 0) {
+    const ordenados = ordenar(exactos, desempate);
     return {
-      productos: ordenar(exactos, desempate),
+      productos: ordenados,
       modo: "exacta",
       correccion: null,
-      aplicados,
+      aplicados: [...aplicados, ...avisosDeMedida(terminos, ordenados)],
       usos,
       cercania: null,
     };
@@ -1157,11 +1242,12 @@ export function buscar(
     if (nivel > 0) aproximados.push({ producto: e.producto, puntaje: 10 + nivel });
   }
   if (aproximados.length > 0) {
+    const ordenados = ordenar(aproximados, desempate);
     return {
-      productos: ordenar(aproximados, desempate),
+      productos: ordenados,
       modo: "aproximada",
       correccion,
-      aplicados,
+      aplicados: [...aplicados, ...avisosDeMedida(terminos, ordenados)],
       usos,
       cercania: null,
     };
