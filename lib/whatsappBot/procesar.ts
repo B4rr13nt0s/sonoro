@@ -241,8 +241,10 @@ export function avisoDe(r: Extract<ResultadoTurno, { tipo: "traspaso" }>): strin
 /**
  * Lo que recibe el cliente al pasar el chat a Byron: FRASE_TRASPASO solo si
  * pidió una persona; en lo demás, FRASE_ESPERA o el mensaje del turno (`avisoDe`).
+ * Con el bot en pausa no sale nada: el chat igual queda con Byron.
  */
 async function enviarAviso(numero: string, frase: string, deps: Dependencias): Promise<void> {
+  if (await deps.almacen.leerPausa()) return;
   if (!(await enviarYRecordar(numero, frase, deps))) return;
   await conEscritura(numero, deps, "aviso de traspaso", () =>
     agregarAlHistorial(deps.almacen, numero, {
@@ -331,6 +333,8 @@ async function contestar(
       return fin();
     }
 
+    // La pausa también pudo ponerse mientras Claude generaba.
+    if (await almacen.leerPausa()) return fin();
     if (!(await enviarYRecordar(numero, r.texto, deps))) return fin();
 
     // Lo de después del envío, todo junto con el candado de escritura y
@@ -341,14 +345,19 @@ async function contestar(
       // tanto queda para la vuelta siguiente.
       const vistos = new Set(sinContestar.map(clave));
       const actual = await almacen.leerHistorial(numero);
-      await almacen.guardarHistorial(numero, [
-        ...actual.map((h) =>
-          h.autor === "cliente" && !h.respondida && vistos.has(clave(h))
-            ? { ...h, respondida: true }
-            : h,
-        ),
-        { autor: "bot", texto: r.texto, ts: momento.getTime() },
-      ]);
+      const marcado = actual.map((h) =>
+        h.autor === "cliente" && !h.respondida && vistos.has(clave(h))
+          ? { ...h, respondida: true }
+          : h,
+      );
+      // La respuesta va justo después de lo último que vio este turno, no al
+      // final: lo que llegó mientras se generaba quedó sin contestar, y con la
+      // respuesta detrás el turno siguiente la descartaba (mensajesDelHistorial
+      // termina en el cliente) y volvía a contestar lo anterior.
+      const delTurno = new Set(historial.map(clave));
+      const corte = marcado.findLastIndex((h) => delTurno.has(clave(h))) + 1;
+      marcado.splice(corte, 0, { autor: "bot", texto: r.texto, ts: momento.getTime() });
+      await almacen.guardarHistorial(numero, marcado);
       const fresco = (await almacen.leerChat(numero)) ?? antesDeEnviar;
       const contado = contarRespuesta(fresco, momento);
       await almacen.guardarChat(numero, {

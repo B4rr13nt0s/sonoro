@@ -182,6 +182,28 @@ test("un mensaje que llega durante el turno se contesta en la vuelta siguiente",
   assert.ok(m.turnos[1].historial.some((h) => h.autor === "cliente" && h.texto === "¿y de 10?"));
 });
 
+test("la respuesta queda antes del mensaje que llegó mientras se generaba", async () => {
+  const m = montar();
+  let primera = true;
+  m.alResponder(async () => {
+    if (primera) {
+      primera = false;
+      await procesarEvento(texto("m2", "¿y envían a Petén?"), m.deps);
+    }
+    return respuestaTexto(`r${m.turnos.length}`);
+  });
+  await procesarEvento(texto("m1", "¿tienen subwoofers de 12?"), m.deps);
+  // Al final, el segundo turno la descartaba y volvía a contestar lo anterior.
+  assert.deepEqual(
+    m.turnos[1].historial.map((h) => [h.autor, h.texto]),
+    [
+      ["cliente", "¿tienen subwoofers de 12?"],
+      ["bot", "r1"],
+      ["cliente", "¿y envían a Petén?"],
+    ],
+  );
+});
+
 test("un eco que llega mientras el turno corre: no se envía nada", async () => {
   const m = montar();
   m.alResponder(async () => {
@@ -299,6 +321,37 @@ test("pausa activa: no llama al turno", async () => {
   assert.equal(m.turnos.length, 0);
   assert.equal(m.enviados.length, 0);
   assert.equal((await m.almacen.leerHistorial(NUM)).length, 1);
+});
+
+test("pausa activa: un mensaje que pasa el chat tampoco manda la frase de espera", async () => {
+  const m = montar();
+  await m.almacen.ponerPausa(true);
+  // Un pedido del carrito pasa el chat con la frase de espera.
+  await procesarEvento(texto("m1", `${PRIMERA_LINEA_PEDIDO}\n\n1x Algo`), m.deps);
+  assert.deepEqual(m.enviados, []);
+  // El chat sí queda con Byron, para que lo vea en /admin/bot.
+  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "byron");
+});
+
+test("pausa puesta mientras se genera: no se envía ni la respuesta ni la frase", async () => {
+  const traspaso: ResultadoTurno = {
+    tipo: "traspaso",
+    motivo: "Pidió una persona",
+    pidioPersona: true,
+  };
+  for (const [resultado, dueno] of [
+    [respuestaTexto(), "bot"],
+    [traspaso, "byron"],
+  ] as const) {
+    const m = montar();
+    m.alResponder(async () => {
+      await m.almacen.ponerPausa(true);
+      return resultado;
+    });
+    await procesarEvento(texto("m1", "hola"), m.deps);
+    assert.deepEqual(m.enviados, [], resultado.tipo);
+    assert.equal((await m.almacen.leerChat(NUM))?.dueno, dueno, resultado.tipo);
+  }
 });
 
 test("número fuera de la lista de prueba: ni envío ni historial", async () => {
@@ -541,12 +594,13 @@ test("un eco que llega durante el envío: lo de después del envío no devuelve 
   const e = await m.almacen.leerChat(NUM);
   assert.equal(e?.dueno, "byron");
   const hist = await m.almacen.leerHistorial(NUM);
+  // La respuesta del bot ya iba saliendo cuando Byron escribió: queda antes.
   assert.deepEqual(
     hist.map((h) => [h.autor, h.texto]),
     [
       ["cliente", "hola"],
-      ["byron", "Yo sigo"],
       ["bot", "Con gusto le ayudo."],
+      ["byron", "Yo sigo"],
     ],
   );
 });
