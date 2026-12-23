@@ -123,7 +123,9 @@ class AlmacenCarrito {
   // Un solo objeto, reemplazado entero en cada cambio: el carrito y la marca
   // de hidratación llegan a React en el MISMO render. Con la marca en un
   // useState aparte, un frame mostraba el carrito recién leído sin corregir.
-  #estado: { guardado: Cart; hidratado: boolean };
+  // `ajenos`: los códigos del último carrito que llegó de otra pestaña. Van en
+  // el mismo objeto para que React los vea en el mismo render que sus líneas.
+  #estado: { guardado: Cart; hidratado: boolean; ajenos: readonly string[] };
   #oyentes = new Set<() => void>();
   // Lo que se hizo ANTES de leer localStorage (un clic que React reproduce
   // al hidratar la página, antes del efecto de montaje del provider). Se
@@ -140,7 +142,7 @@ class AlmacenCarrito {
   #deOtraPestaña = false;
 
   constructor(inicial: Cart) {
-    this.#estado = { guardado: inicial, hidratado: false };
+    this.#estado = { guardado: inicial, hidratado: false, ajenos: [] };
   }
 
   leer = () => this.#estado;
@@ -163,7 +165,7 @@ class AlmacenCarrito {
     const cambio = normalizado || this.#pendientes.length > 0;
     this.#pendientes = [];
     this.#deOtraPestaña = false;
-    this.#estado = { guardado, hidratado: true };
+    this.#estado = { guardado, hidratado: true, ajenos: [] };
     if (cambio) saveCart(guardado);
     this.#avisar();
   };
@@ -177,7 +179,11 @@ class AlmacenCarrito {
   aplicar = (accion: CartAction, guardar: boolean): void => {
     const siguiente = cartReducer(this.#estado.guardado, accion);
     if (siguiente === this.#estado.guardado) return;
-    this.#estado = { ...this.#estado, guardado: siguiente };
+    this.#estado = {
+      ...this.#estado,
+      guardado: siguiente,
+      ...(guardar ? {} : { ajenos: siguiente.items.map((i) => i.sku) }),
+    };
     this.#deOtraPestaña = this.#estado.hidratado && !guardar;
     if (!this.#estado.hidratado) this.#pendientes.push(accion);
     else if (guardar) saveCart(siguiente);
@@ -210,6 +216,10 @@ class AlmacenCarrito {
 // /carrito la quita; si el producto vuelve antes, la línea reaparece. El
 // cliente nunca vio el aviso de que se había ido, así que no hay nada que
 // desdecir.
+type Consultados = { skus: ReadonlySet<string>; nuevos: CatalogoSku[] };
+const NADA_CONSULTADO: Consultados = { skus: new Set(), nuevos: [] };
+const SIN_SKUS: readonly string[] = [];
+
 export function CartProvider({
   catalogo: catalogoInicial,
   cargarCatalogo = bajarCatalogoCarrito,
@@ -221,17 +231,19 @@ export function CartProvider({
   children: ReactNode;
 }) {
   const [recibido, setRecibido] = useState<CatalogoSku[] | null>(null);
-  const catalogo = recibido ?? catalogoInicial ?? null;
+  const base = recibido ?? catalogoInicial ?? null;
+  // Lo que se volvió a consultar porque llegó de otra pestaña (ver abajo).
+  const [consultados, setConsultados] = useState<Consultados>(NADA_CONSULTADO);
   // Estado inicial vacío tanto en el server como en el primer render del
   // cliente — localStorage no existe en el server, así que hidratar ahí
   // produciría contenido distinto entre ambos. El carrito real llega en el
   // efecto de abajo, después de montar.
   const [almacen] = useState(() => new AlmacenCarrito(crearCarritoVacio(new Date().toISOString())));
-  const { guardado, hidratado: hydrated } = useSyncExternalStore(
-    almacen.suscribir,
-    almacen.leer,
-    almacen.leer,
-  );
+  const {
+    guardado,
+    hidratado: hydrated,
+    ajenos,
+  } = useSyncExternalStore(almacen.suscribir, almacen.leer, almacen.leer);
   const aplicar = almacen.aplicar;
 
   useEffect(() => {
@@ -260,6 +272,49 @@ export function CartProvider({
     window.addEventListener("storage", alCambiarEnOtraPestaña);
     return () => window.removeEventListener("storage", alCambiarEnOtraPestaña);
   }, [almacen]);
+
+  // Una pestaña abierta antes de una publicación no conoce los productos
+  // nuevos. Lo que agrega OTRA pestaña y este catálogo no trae se vuelve a
+  // bajar antes de darlo por retirado; mientras tanto la línea se deja como
+  // está. Si la descarga falla, no se quita.
+  const porVerificar = useMemo(() => {
+    if (!base) return SIN_SKUS;
+    const conocidos = new Set([...base, ...consultados.nuevos].map((p) => p.sku));
+    return ajenos.filter((sku) => !conocidos.has(sku) && !consultados.skus.has(sku));
+  }, [base, ajenos, consultados]);
+
+  useEffect(() => {
+    if (porVerificar.length === 0) return;
+    let vigente = true;
+    cargarCatalogo().then(
+      (bajado) => {
+        if (!vigente) return;
+        const pedidos = new Set(porVerificar);
+        setConsultados((antes) => ({
+          skus: new Set([...antes.skus, ...porVerificar]),
+          nuevos: [...antes.nuevos, ...bajado.filter((p) => pedidos.has(p.sku))],
+        }));
+      },
+      () => {},
+    );
+    return () => {
+      vigente = false;
+    };
+  }, [porVerificar, cargarCatalogo]);
+
+  const catalogo = useMemo(() => {
+    if (!base) return null;
+    if (porVerificar.length === 0 && consultados.nuevos.length === 0) return base;
+    const precios = new Map(guardado.items.map((i) => [i.sku, i.unitPriceCents]));
+    const sinVerificar = porVerificar.map((sku): CatalogoSku => ({
+      sku,
+      activo: true,
+      disponibilidad: "disponible",
+      precioCents: precios.get(sku) ?? 0,
+    }));
+    // `base` al final: si ya lo trae, manda el suyo.
+    return [...consultados.nuevos, ...sinVerificar, ...base];
+  }, [base, porVerificar, consultados, guardado]);
 
   // Un carrito vacío no tiene nada que corregir: quien no ha agregado nada no
   // baja el catálogo. Si falla, el contador sigue mostrando lo guardado y se
