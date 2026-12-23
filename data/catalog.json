@@ -16392,7 +16392,7 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "/fotos/productos/COR-1.2K4_frontal.cda34a81e28d-1200.webp",
+        "url": "/fotos/productos/COR-1.2K4_frontal.9101508f7ea2-1200.webp",
         "alt": "Amplificador Coronel de 4 canales COR-1.2K4 — frontal"
       }
     ],
@@ -16480,12 +16480,16 @@
     "disponibilidad": "disponible",
     "imagenes": [
       {
-        "url": "/fotos/productos/D5-1500MD_frontal.df92e8e5cf68-1200.webp",
+        "url": "/fotos/productos/D5-1500MD_frontal.c78692f142fd-1200.webp",
         "alt": "Amplificador Delta de 5 canales D5-1500MD — frontal"
       },
       {
-        "url": "/fotos/productos/D5-1500MD_posterior.477fbc0ae16e-1200.webp",
-        "alt": "Amplificador Delta de 5 canales D5-1500MD — posterior"
+        "url": "/fotos/productos/D5-1500MD_lateral1.90ee4a5df664-1200.webp",
+        "alt": "Amplificador Delta de 5 canales D5-1500MD — lateral 1"
+      },
+      {
+        "url": "/fotos/productos/D5-1500MD_lateral2.517112dc0bb0-1200.webp",
+        "alt": "Amplificador Delta de 5 canales D5-1500MD — lateral 2"
       }
     ],
     "destacado": true,
