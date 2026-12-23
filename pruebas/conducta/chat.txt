@@ -1,0 +1,158 @@
+["hola"]	T:Busca un producto por nombre, marca, código o medida, o elige un tema. · O:Buscar un producto|Envíos|Garantía|Instalación|Pagos en cuotas|Cómo pedir|Hablar con Sonor…
+["hola buenas tardes"]	T:Busca un producto por nombre, marca, código o medida, o elige un tema. · O:Buscar un producto|Envíos|Garantía|Instalación|Pagos en cuotas|Cómo pedir|Hablar con Sonor…
+["buenas, me interesa un radio para mi carro"]	T:Encontré 15 resultados. · F:exacta {Categoría carro} · P15:DMH-Z5150BT,DMH-AP6650BT,DEH-S4250BT →/buscar?q=radio+para+mi+carro · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["hola, tienen bocinas?"]	T:Hay 124 resultados. ¿Qué medida buscas? · P124:MS69V,MXA69L,MS60V →/buscar?q=bocinas · A:Medida|Categoría|Marca|Precio · O:Hablar con Sonoro
+["quiero saber el precio de las bocinas"]	T:Hay 124 resultados. ¿Qué medida buscas? · P124:MS69V,MXA69L,MS60V →/buscar?q=bocinas · A:Medida|Categoría|Marca|Precio · O:Hablar con Sonoro
+["tienen pantallas?"]	T:Encontré 10 resultados. · P10:DMH-Z5150BT,DMH-AP6650BT,DMH-ZS9350BT →/buscar?q=pantallas · A:Medida|Marca|Precio · O:Hablar con Sonoro
+["que marcas tienen"]	T:Estas son las marcas del catálogo. · O:Memphis|Rockford Fosgate|Cerwin Vega|Pioneer|KBT|Focal|JBL|SoundSkins|Hablar con Sonoro
+["que venden"]	T:Estas son las categorías del catálogo. · O:Bocinas|Subwoofers|Amplificadores|Receptores|Ecualizadores|Kits|Insonorización|Accesorios|…
+["donde queda la tienda"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["donde estan ubicados"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["tienen local?"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["a que hora abren"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["a que hora cierran"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["horario"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["cual es su numero"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["contacto"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["quiero hablar con una persona"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["me pueden llamar"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["como hago para comprar"]	T:Agregas productos al carrito, revisas el resumen en /carrito y presionas «Pedir por WhatsA… · T:No hay pago en línea. · O:Buscar un producto|Hablar con Sonoro
+["como compro"]	T:Agregas productos al carrito, revisas el resumen en /carrito y presionas «Pedir por WhatsA… · T:No hay pago en línea. · O:Buscar un producto|Hablar con Sonoro
+["como pido"]	T:Agregas productos al carrito, revisas el resumen en /carrito y presionas «Pedir por WhatsA… · T:No hay pago en línea. · O:Buscar un producto|Hablar con Sonoro
+["quiero cotizar"]	T:Agregas productos al carrito, revisas el resumen en /carrito y presionas «Pedir por WhatsA… · T:No hay pago en línea. · O:Buscar un producto|Hablar con Sonoro
+["tienen garantia"]	T:La garantía de Sonoro cubre únicamente desperfectos de fábrica. · T:Sonoro acepta reclamos hasta 6 meses después de la compra del producto. · T:La garantía se pierde si hay evidencia de mal uso del producto, o de una instalación incor… · T:Si el producto lo instaló un tercero y cuenta con algún daño, Sonoro no puede hacerse resp… →/legal/garantias · O:Buscar un producto|Hablar con Sonoro
+["tienen garantias?"]	T:La garantía de Sonoro cubre únicamente desperfectos de fábrica. · T:Sonoro acepta reclamos hasta 6 meses después de la compra del producto. · T:La garantía se pierde si hay evidencia de mal uso del producto, o de una instalación incor… · T:Si el producto lo instaló un tercero y cuenta con algún daño, Sonoro no puede hacerse resp… →/legal/garantias · O:Buscar un producto|Hablar con Sonoro
+["cuanto es la garantia"]	T:La garantía de Sonoro cubre únicamente desperfectos de fábrica. · T:Sonoro acepta reclamos hasta 6 meses después de la compra del producto. · T:La garantía se pierde si hay evidencia de mal uso del producto, o de una instalación incor… · T:Si el producto lo instaló un tercero y cuenta con algún daño, Sonoro no puede hacerse resp… →/legal/garantias · O:Buscar un producto|Hablar con Sonoro
+["hacen instalaciones?"]	F:parcial {} · P17:4GKIT,8GKIT,MXA8GKIT →/buscar?q=hacen+instalaciones · O:Hablar con Sonoro
+["instalan en un corolla?"]	T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Buscar un producto|Hablar con Sonoro
+["cuanto vale el envio a xela"]	T:Envíos gratis a todo el país en pedidos con un total mayor a Q 500.00; en pedidos de Q 500… · T:El tiempo de entrega varía según el departamento. →/legal/terminos · O:Buscar un producto|Hablar con Sonoro
+["hacen envios a peten?"]	T:Envíos gratis a todo el país en pedidos con un total mayor a Q 500.00; en pedidos de Q 500… · T:El tiempo de entrega varía según el departamento. →/legal/terminos · O:Buscar un producto|Hablar con Sonoro
+["aceptan tarjeta"]	T:Hasta 6 pagos precio contado. Las condiciones de pago se acuerdan directamente con Sonoro … · O:Buscar un producto|Hablar con Sonoro
+["aceptan transferencia"]	T:Eso te lo confirma Sonoro directamente. · W:Hablar con Sonoro · O:Buscar un producto
+["se puede pagar en cuotas"]	T:Hasta 6 pagos precio contado. Las condiciones de pago se acuerdan directamente con Sonoro … · O:Buscar un producto|Hablar con Sonoro
+["puedo recogerlo en la tienda"]	F:parcial {} puede recogerlo en la tienda · P1:CX23 →/buscar?q=puedo+recogerlo+en+la+tienda · O:Hablar con Sonoro
+["dan factura"]	T:Eso te lo confirma Sonoro directamente. · W:Hablar con Sonoro · O:Buscar un producto
+["tienen descuento"]	T:Eso te lo confirma Sonoro directamente. · W:Hablar con Sonoro · O:Buscar un producto
+["hay ofertas"]	T:Eso te lo confirma Sonoro directamente. · W:Hablar con Sonoro · O:Buscar un producto
+["cual es mejor"]	T:No recomendamos equipo: te mostramos los datos para que compares. · O:Bocinas|Subwoofers|Amplificadores|Receptores|Ecualizadores|Kits|Insonorización|Accesorios|…
+["que me recomiendan"]	T:No recomendamos equipo: te mostramos los datos para que compares. · O:Bocinas|Subwoofers|Amplificadores|Receptores|Ecualizadores|Kits|Insonorización|Accesorios|…
+["eres un bot?"]	T:Soy el asistente automático de Sonoro: busco productos y respondo dudas de envíos, garantí… · O:Hablar con Sonoro
+["gracias"]	T:Con gusto. ¿Te ayudo con algo más?
+["ok gracias"]	T:Con gusto. ¿Te ayudo con algo más?
+["gracias por la ayuda"]	T:Con gusto. ¿Te ayudo con algo más?
+["adios"]	T:Gracias por escribir. Aquí estoy si necesitas algo más.
+["ayuda"]	T:Busca un producto por nombre, marca, código o medida, o elige un tema. · O:Buscar un producto|Envíos|Garantía|Instalación|Pagos en cuotas|Cómo pedir|Hablar con Sonor…
+["venden bocinas?"]	T:Hay 124 resultados. ¿Qué medida buscas? · P124:MS69V,MXA69L,MS60V →/buscar?q=bocinas · A:Medida|Categoría|Marca|Precio · O:Hablar con Sonoro
+["bocinas"]	T:Hay 124 resultados. ¿Qué medida buscas? · P124:MS69V,MXA69L,MS60V →/buscar?q=bocinas · A:Medida|Categoría|Marca|Precio · O:Hablar con Sonoro
+["bocinas baratas"]	T:Hay 124 resultados. ¿Qué medida buscas? · F:exacta {De menor a mayor precio} · P124:KBT-S250,SRX1,KT-1A →/buscar?q=bocinas+baratas · A:Medida|Categoría|Marca|Precio · O:Hablar con Sonoro
+["cuantos watts tiene el MJP1244"]	P1:MJP1244 →/buscar?q=MJP1244 +datos · T:Datos publicados por el fabricante. · O:Hablar con Sonoro
+["precio del mjp1244"]	T:Subwoofer MOJO Pro de 12" MJP1244 cuesta Q 3,095.00, o Q 515.84 al mes × 6. · P1:MJP1244 →/buscar?q=mjp1244 · O:Hablar con Sonoro
+["esta disponible el SQ12-D2"]	T:No encontramos productos para «SQ12-D2». · W:Consultar disponibilidad por WhatsApp
+["que precio tiene el MJP1244 y el MJP1544"]	T:Subwoofer MOJO Pro de 15" MJP1544 cuesta Q 3,550.00, o Q 591.67 al mes × 6. · P1:MJP1544 →/buscar?q=MJP1244+MJP1544 · O:Hablar con Sonoro
+["corolla 2010"]	T:Toyota Corolla 2010 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Puertas delanteras · 6.5": 34 bocinas, caben con accesorios. · T:Bandeja trasera · 6x9": 16 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Puertas delanteras · 6.5"|Bandeja trasera · 6x9" · T: →/buscar?vehiculo=toyota&modelo=corolla&anio=2010
+["toyota corolla"]	T:¿De qué año es tu Toyota Corolla? · O:2020–2023|2003–2018|1998–2002|1993–1997|1987–1992|1984–1986|1981–1983|1978–1980
+["que le queda a mi civic 2015"]	T:Honda Civic 2015 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Puertas delanteras · 6.5": 34 bocinas, caben con accesorios. · T:Atrás · 6.5": 34 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Puertas delanteras · 6.5"|Atrás · 6.5" · T: →/buscar?vehiculo=honda&modelo=civic&anio=2015
+["que tamano de bocina le cabe a mi civic 2010"]	T:Honda Civic 2010 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Puertas delanteras · 6.5": 34 bocinas, caben con accesorios. · T:Atrás · 6.5": 34 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Puertas delanteras · 6.5"|Atrás · 6.5" · T: →/buscar?vehiculo=honda&modelo=civic&anio=2010
+["toyota hilux 2010"]	T:¿Qué modelo de Toyota? · O:4Runner|Avalon|Camry|Celica|Corolla|Corolla SR5|Corolla iM|Cressida|Echo|FJ Cruiser|Highla… · T:¿No está tu vehículo? · W:Escríbenos por WhatsApp
+["tengo un sprinter 2008"]	T:No encontramos productos para «tengo un sprinter 2008». · W:Consultar disponibilidad por WhatsApp
+["maverick x3"]	T:Encontré 2 resultados. · P2:X317-STG6,X317-STG4 →/buscar?q=maverick+x3 · O:Hablar con Sonoro
+["bocinas para carrito de golf"]	F:parcial {} · P124:MS69V,MXA69L,MS60V →/buscar?q=bocinas+para+carrito+de+golf · O:Hablar con Sonoro
+["bocinas para una fiesta"]	F:parcial {} · P124:MS69V,MXA69L,MS60V →/buscar?q=bocinas+para+una+fiesta · O:Hablar con Sonoro
+["radio con echo"]	F:parcial {} radio con ocho · P20:SMC3,MXA1MC,DMH-Z5150BT →/buscar?q=radio+con+echo · O:Hablar con Sonoro
+["bocinas de 12 volt"]	F:parcial {} · P155:MS69V,MXA69L,MS60V →/buscar?q=bocinas+de+12+volt · O:Hablar con Sonoro
+["luces neon"]	T:No encontramos productos para «luces neon». · W:Consultar disponibilidad por WhatsApp
+["radio para mi spark"]	T:Chevrolet Spark 2013–2015 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores · T: →/buscar?vehiculo=chevrolet&modelo=spark&anio=2013
+["subwoofer para ford focus"]	F:parcial {} · P111:T1S2-10S,M2D4-10IB,P3SD4-12 →/buscar?q=subwoofer+para+ford+focus · O:Hablar con Sonoro
+["amplificador para mi corolla"]	F:parcial {} · P60:M5-1500X5,MJP1500.1,PRX1500.1V2 →/buscar?q=amplificador+para+mi+corolla · O:Hablar con Sonoro
+["bocinas para lancha"]	T:Encontré 16 resultados. · F:exacta {Categoría marino} · P16:MXA69L,MXA60L,M2WL-8HB →/buscar?q=bocinas+para+lancha · A:Medida|Marca|Precio · O:Hablar con Sonoro
+["tengo 2000 maximo"]	T:Encontré 204 resultados. · F:exacta {Precio hasta Q 2,000.00} · P204:D4-1000MD,KSL-8B,PRXL12FT →/buscar?q=tengo+2000+maximo · A:Categoría|Medida|Canales|Marca|Precio · O:Hablar con Sonoro
+["tengo 2000 solo"]	T:Encontré 204 resultados. · F:exacta {Precio hasta Q 2,000.00} · P204:D4-1000MD,KSL-8B,PRXL12FT →/buscar?q=tengo+2000+solo · A:Categoría|Medida|Canales|Marca|Precio · O:Hablar con Sonoro
+["bocinas que no sean de mas de 1500"]	T:Encontré 69 resultados. · F:exacta {Precio hasta Q 1,500.00} · P69:HEDPS69,HEDPS65,P1650 →/buscar?q=bocinas+que+no+sean+de+mas+de+1500 · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["2010 por favor"]	T:No encontramos productos para «2010 por favor». · W:Consultar disponibilidad por WhatsApp
+["lo quiero"]	T:Escribe el nombre o el código del producto junto con lo que quieres saber.
+["me llevo ese"]	T:Escribe el nombre o el código del producto junto con lo que quieres saber.
+["donde queda"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["tienen instalaciones?"]	T:Encontré 17 resultados. · P17:4GKIT,8GKIT,MXA8GKIT →/buscar?q=instalaciones · A:Categoría|Marca|Precio · O:Hablar con Sonoro
+["como puedo pagar"]	F:parcial {} como puede pagar · P1:CX23 →/buscar?q=como+puedo+pagar · O:Hablar con Sonoro
+["aceptan pagos con tarjeta"]	T:Hasta 6 pagos precio contado. Las condiciones de pago se acuerdan directamente con Sonoro … · O:Buscar un producto|Hablar con Sonoro
+["me lo pueden enviar"]	F:aproximada {} me lo puede envia · P1:CX23 →/buscar?q=me+lo+pueden+enviar · O:Hablar con Sonoro
+["cual es su direccion"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["cual es su whatsapp"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["hay tienda fisica"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["que hay barato"]	T:Hay 326 resultados. ¿Qué medida buscas? · F:exacta {De menor a mayor precio} · P326:RCA-Y1F2MBR,RCA-Y2F1MBR,RCA-1MBR →/buscar?q=que+hay+barato · A:Medida|Categoría|Canales|Marca|Precio · O:Hablar con Sonoro
+["radio para mi golf"]	T:¿De qué año es tu Volkswagen Golf? · O:2015–2018|2008–2014|2002–2007|1999–2001|1993–1998|1985–1992
+["tengo un golf 2012"]	T:Volkswagen Golf 2012 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Puertas delanteras · 6.5": 34 bocinas, caben con accesorios. · T:Atrás · 6.5": 34 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Puertas delanteras · 6.5"|Atrás · 6.5" · T: →/buscar?vehiculo=volkswagen&modelo=golf&anio=2012
+["bocinas para mi fiesta 2014"]	T:Ford Fiesta 2014 · T:Pantalla de 9" DMH-AP6650BT: puede ir, pero su marco depende del vehículo; escríbenos por … · T:Puertas delanteras · 6.5": 34 bocinas, caben con accesorios. · T:Atrás · 6.5": 34 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Puertas delanteras · 6.5"|Atrás · 6.5" · T: →/buscar?vehiculo=ford&modelo=fiesta&anio=2014
+["chevrolet volt 2012"]	T:Chevrolet Volt 2012 · T:Pantalla de 9" DMH-AP6650BT: puede ir, pero su marco depende del vehículo; escríbenos por … · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores · T: →/buscar?vehiculo=chevrolet&modelo=volt&anio=2012
+["un sonido para una fiesta"]	F:parcial {} · P4:MXA46SB28,SB3X,SPEAKER RINGS →/buscar?q=sonido+para+una+fiesta · O:Hablar con Sonoro
+["cuantos voltios usa"]	T:No encontramos productos para «cuantos voltios usa». · W:Consultar disponibilidad por WhatsApp
+["el spark"]	T:Chevrolet Spark 2013–2015 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores · T: →/buscar?vehiculo=chevrolet&modelo=spark&anio=2013
+["para el spark"]	T:Chevrolet Spark 2013–2015 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores · T: →/buscar?vehiculo=chevrolet&modelo=spark&anio=2013
+["radio para spark"]	T:Chevrolet Spark 2013–2015 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores · T: →/buscar?vehiculo=chevrolet&modelo=spark&anio=2013
+["bocinas para el golf"]	T:¿De qué año es tu Volkswagen Golf? · O:2015–2018|2008–2014|2002–2007|1999–2001|1993–1998|1985–1992
+["para el soul"]	T:¿De qué año es tu Kia Soul? · O:2012–2015|2010–2011
+["para el fit"]	T:¿De qué año es tu Honda Fit? · O:2019–2020|2015–2018|2009–2013|2007–2008
+["pantalla para el sonic"]	T:¿Cuál es tu Chevrolet Sonic 2012–2016? · O:Tablero gris plata|Tablero negro
+["bocinas del fiesta"]	T:¿De qué año es tu Ford Fiesta? · O:2011–2016|1978–1983
+["cable para el escape"]	T:¿De qué año es tu Ford Escape? · O:2013–2016|2008–2012|2006–2007|2004–2005|2001–2003
+["bocinas para la fiesta"]	F:parcial {} · P124:MS69V,MXA69L,MS60V →/buscar?q=bocinas+para+la+fiesta · O:Hablar con Sonoro
+["equipo para fiesta"]	T:No encontramos productos para «equipo para fiesta». · W:Consultar disponibilidad por WhatsApp
+["carro de golf"]	T:No encontramos productos para «carro de golf». · W:Consultar disponibilidad por WhatsApp
+["cable por metro"]	T:Encontré 4 resultados. · P4:SRXE12DP,KEXP-34,KEXP-12BK →/buscar?q=cable+por+metro · O:Hablar con Sonoro
+["envio express"]	T:Envíos gratis a todo el país en pedidos con un total mayor a Q 500.00; en pedidos de Q 500… · T:El tiempo de entrega varía según el departamento. →/legal/terminos · O:Buscar un producto|Hablar con Sonoro
+["donde quedan las bocinas en mi corolla 2010"]	T:Toyota Corolla 2010 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Puertas delanteras · 6.5": 34 bocinas, caben con accesorios. · T:Bandeja trasera · 6x9": 16 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Puertas delanteras · 6.5"|Bandeja trasera · 6x9" · T: →/buscar?vehiculo=toyota&modelo=corolla&anio=2010
+["donde queda el subwoofer"]	F:parcial {} · P62:T1S2-10S,M2D4-10IB,NANO10SPX →/buscar?q=donde+queda+el+subwoofer · O:Hablar con Sonoro
+["donde queda el amplificador en un corolla"]	F:parcial {} · P60:M5-1500X5,MJP1500.1,PRX1500.1V2 →/buscar?q=donde+queda+el+amplificador+en+un+corolla · O:Hablar con Sonoro
+["cual es su numero de parte"]	F:parcial {} · P5:KDB-201,KDB-FH4,DBLOCK →/buscar?q=cual+es+su+numero+de+parte · O:Hablar con Sonoro
+["cual es el numero"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["donde quedan?"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["pasame su numero"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["bocinas","6.5"]	T:Ahora de 6.5". Quedan 42. · F:exacta {6.5"} · P42:MS60V,MXA60L,T1650 →/buscar?q=bocinas&medida=6.5 · A:Marca|Precio · O:Hablar con Sonoro
+["bocinas","6.5","solo memphis"]	T:Ahora solo Memphis. Quedan 14. · F:exacta {6.5"; Memphis} · P14:MS60V,MXA60L,PRX603 →/buscar?q=bocinas&medida=6.5&marca=Memphis · A:Precio · O:Hablar con Sonoro
+["bocinas","6.5","solo memphis","mas baratos"]	T:Ordené de menor a mayor precio. Quedan 14. · F:exacta {6.5"; Memphis} · P14:SRX62V,MXA602SLB,SRXP62V2 →/buscar?q=bocinas&medida=6.5&marca=Memphis&orden=precio_asc · A:Precio · O:Hablar con Sonoro
+["bocinas","6.5","solo memphis","mas baratos","cuanto cuesta el primero?"]	T:Bocinas coaxiales Street Reference de 6.5" SRX62V cuesta Q 695.00, o Q 115.84 al mes × 6. · P1:SRX62V →/buscar?q=SRX62V · O:Hablar con Sonoro
+["bocinas","6.5","solo memphis","mas baratos","cuanto cuesta el primero?","agregalo"]	T:Aquí está Bocinas coaxiales Street Reference de 6.5" SRX62V para agregarlo al carrito. · P1:SRX62V →/producto/memphis-srx62v · O:Hablar con Sonoro
+["bocinas memphis"]	T:Hay 42 resultados. ¿Qué medida buscas? · P42:MS69V,MXA69L,MS60V →/buscar?q=bocinas+memphis · A:Medida|Categoría|Precio · O:Hablar con Sonoro
+["bocinas memphis","la mas economica"]	T:Ordené de menor a mayor precio. Quedan 42. · P42:SRX1,OEMBKT60,OEMBKT69 →/buscar?q=bocinas+memphis&orden=precio_asc · A:Categoría|Medida|Precio · O:Hablar con Sonoro
+["bocinas memphis","la de menor precio"]	T:Ordené de menor a mayor precio. Quedan 42. · P42:SRX1,OEMBKT60,OEMBKT69 →/buscar?q=bocinas+memphis&orden=precio_asc · A:Categoría|Medida|Precio · O:Hablar con Sonoro
+["bocinas memphis","el mas caro"]	T:Ordené de mayor a menor precio. Quedan 42. · P42:CANAMX365FE,MM84TB,MXA46SB28 →/buscar?q=bocinas+memphis&orden=precio_desc · A:Categoría|Medida|Precio · O:Hablar con Sonoro
+["bocinas memphis","y de 6?"]	T:Ahora de 6". Quedan 14. · F:exacta {6"} · P14:MS60V,MXA60L,PRX603 →/buscar?q=bocinas+memphis&medida=6 · A:Precio · O:Hablar con Sonoro
+["bocinas memphis","menos de 2000"]	T:Ahora de menos de Q 2,000.00. Quedan 25. · F:exacta {Precio menos de Q 2,000.00} · P25:PRX6903,PRX603,SRX693V →/buscar?q=bocinas+memphis+menos+de+Q2000 · A:Categoría|Medida · O:Hablar con Sonoro
+["bocinas memphis","y rockford?"]	T:Ahora solo Rockford Fosgate. Quedan 35. · F:exacta {Rockford Fosgate} · P35:T1650,T1693,P1694 →/buscar?q=bocinas&marca=Rockford+Fosgate · A:Categoría|Medida|Precio · O:Hablar con Sonoro
+["subwoofers"]	T:Hay 62 resultados. ¿Qué medida buscas? · P62:T1S2-10S,M2D4-10IB,NANO10SPX →/buscar?q=subwoofers · A:Medida|Categoría|Marca|Precio · O:Hablar con Sonoro
+["subwoofers","de 10"]	T:Ahora de 10". Quedan 15. · F:exacta {10"} · P15:T1S2-10S,M2D4-10IB,NANO10SPX →/buscar?q=subwoofers&medida=10 · A:Marca|Precio · O:Hablar con Sonoro
+["subwoofers","de 10","los disponibles"]	T:Solo los disponibles. Quedan 15. · F:exacta {10"; Disponibles} · P15:T1S2-10S,M2D4-10IB,NANO10SPX →/buscar?q=subwoofers&medida=10&disp=disponible · A:Marca|Precio · O:Hablar con Sonoro
+["subwoofers","de 10","los disponibles","quita los filtros"]	T:Quité los filtros. Quedan 62. · P62:T1S2-10S,M2D4-10IB,NANO10SPX →/buscar?q=subwoofers · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["amplificador"]	T:Hay 60 resultados. ¿De cuántos canales? · P60:M5-1500X5,MJP1500.1,PRX1500.1V2 →/buscar?q=amplificador · A:Canales|Categoría|Marca|Precio · O:Hablar con Sonoro
+["amplificador","de 4 canales"]	T:Ahora de 4 canales. Quedan 18. · F:exacta {4 canales} · P18:MX800.4,VIV400.4V2,M2-300X4 →/buscar?q=amplificador&canales=4 · A:Marca|Precio · O:Hablar con Sonoro
+["amplificador","de 4 canales","muestrame mas"]	T:Del 6 al 10 de 18. · F:exacta {4 canales} · P18:R2-300X4,SRX300.4V,D4-1000MD →/buscar?q=amplificador&canales=4 · A:Marca|Precio · O:Hablar con Sonoro
+["cuantos watts tiene el MJP1244","y cuanto cuesta"]	T:Subwoofer MOJO Pro de 12" MJP1244 cuesta Q 3,095.00, o Q 515.84 al mes × 6. · P1:MJP1244 →/buscar?q=MJP1244 · O:Hablar con Sonoro
+["cuantos watts tiene el MJP1244","y esta disponible?"]	T:Subwoofer MOJO Pro de 12" MJP1244: disponible. · P1:MJP1244 →/buscar?q=MJP1244 · O:Hablar con Sonoro
+["toyota corolla","2010"]	T:Toyota Corolla 2010 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Puertas delanteras · 6.5": 34 bocinas, caben con accesorios. · T:Bandeja trasera · 6x9": 16 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Puertas delanteras · 6.5"|Bandeja trasera · 6x9" · T: →/buscar?vehiculo=toyota&modelo=corolla&anio=2010
+["toyota corolla","2010 por favor"]	T:Toyota Corolla 2010 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Puertas delanteras · 6.5": 34 bocinas, caben con accesorios. · T:Bandeja trasera · 6x9": 16 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Puertas delanteras · 6.5"|Bandeja trasera · 6x9" · T: →/buscar?vehiculo=toyota&modelo=corolla&anio=2010
+["toyota corolla","del 2010, gracias"]	T:Toyota Corolla 2010 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Puertas delanteras · 6.5": 34 bocinas, caben con accesorios. · T:Bandeja trasera · 6x9": 16 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Puertas delanteras · 6.5"|Bandeja trasera · 6x9" · T: →/buscar?vehiculo=toyota&modelo=corolla&anio=2010
+["corolla 2010","gracias"]	T:Con gusto. ¿Te ayudo con algo más?
+["bocinas","alguno mas barato?"]	T:Ordené de menor a mayor precio. Quedan 124. · P124:KBT-S250,KSM-8,KHL-2 →/buscar?q=bocinas&orden=precio_asc · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["radios"]	T:Encontré 19 resultados. · P19:SMC3,MXA1MC,DMH-Z5150BT →/buscar?q=radios · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["radios","tengo 1500"]	T:Ahora hasta Q 1,500.00. Quedan 7. · F:exacta {Precio hasta Q 1,500.00} · P7:DEH-S4250BT,MVH-S325BT,DEH-X5000BT →/buscar?q=radios+hasta+Q1500 · A:Categoría|Marca · O:Hablar con Sonoro
+["radios","tengo 2000 maximo"]	T:Ahora hasta Q 2,000.00. Quedan 9. · F:exacta {Precio hasta Q 2,000.00} · P9:DEH-S4250BT,MVH-S325BT,DMH-G225BT →/buscar?q=radios+hasta+Q2000 · A:Categoría|Marca · O:Hablar con Sonoro
+["radios","el segundo"]	P1:MXA1MC →/producto/memphis-mxa1mc · O:Hablar con Sonoro
+["pantallas"]	T:Encontré 10 resultados. · P10:DMH-Z5150BT,DMH-AP6650BT,DMH-ZS9350BT →/buscar?q=pantallas · A:Medida|Marca|Precio · O:Hablar con Sonoro
+["pantallas","me llevo la primera"]	T:Aquí está Pantalla de 7" DMH-Z5150BT para agregarlo al carrito. · P1:DMH-Z5150BT →/producto/pioneer-dmh-z5150bt · O:Hablar con Sonoro
+["cuantos watts tiene el MJP1244","cuanto cuesta?"]	T:Subwoofer MOJO Pro de 12" MJP1244 cuesta Q 3,095.00, o Q 515.84 al mes × 6. · P1:MJP1244 →/buscar?q=MJP1244 · O:Hablar con Sonoro
+["cuantos watts tiene el MJP1244","y el precio"]	T:Subwoofer MOJO Pro de 12" MJP1244 cuesta Q 3,095.00, o Q 515.84 al mes × 6. · P1:MJP1244 →/buscar?q=MJP1244 · O:Hablar con Sonoro
+["bocinas memphis","las mas economicas"]	T:Ordené de menor a mayor precio. Quedan 42. · P42:SRX1,OEMBKT60,OEMBKT69 →/buscar?q=bocinas+memphis&orden=precio_asc · A:Categoría|Medida|Precio · O:Hablar con Sonoro
+["bocinas","de menor precio"]	T:Ordené de menor a mayor precio. Quedan 124. · P124:KBT-S250,KSM-8,KHL-2 →/buscar?q=bocinas&orden=precio_asc · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["toyota corolla","2010 porfa"]	T:Toyota Corolla 2010 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Puertas delanteras · 6.5": 34 bocinas, caben con accesorios. · T:Bandeja trasera · 6x9": 16 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Puertas delanteras · 6.5"|Bandeja trasera · 6x9" · T: →/buscar?vehiculo=toyota&modelo=corolla&anio=2010
+["toyota corolla","es 2010, muchas gracias"]	T:Toyota Corolla 2010 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Puertas delanteras · 6.5": 34 bocinas, caben con accesorios. · T:Bandeja trasera · 6x9": 16 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Puertas delanteras · 6.5"|Bandeja trasera · 6x9" · T: →/buscar?vehiculo=toyota&modelo=corolla&anio=2010
+["radios","tengo 1500 nomas"]	T:Ahora hasta Q 1,500.00. Quedan 7. · F:exacta {Precio hasta Q 1,500.00} · P7:DEH-S4250BT,MVH-S325BT,DEH-X5000BT →/buscar?q=radios+hasta+Q1500 · A:Categoría|Marca · O:Hablar con Sonoro
+["chevrolet"]	T:¿Qué modelo de Chevrolet? · O:Astro|Avalanche|Aveo|Beretta|Blazer|Blazer tamaño completo|Caballero|Camaro|Caprice|Captiv… · T:¿No está tu vehículo? · W:Escríbenos por WhatsApp
+["chevrolet","el spark"]	T:Chevrolet Spark 2013–2015 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores · T: →/buscar?vehiculo=chevrolet&modelo=spark&anio=2013
+["kia"]	T:¿Qué modelo de Kia? · O:Amanti|Borrego|Forte|Forte Koup|Optima|Rio|Rio5|Rondo|Sedona|Sephia|Sorento|Soul|Spectra|S… · T:¿No está tu vehículo? · W:Escríbenos por WhatsApp
+["kia","el soul"]	T:¿De qué año es tu Kia Soul? · O:2012–2015|2010–2011
+["ford"]	T:Hay 62 resultados. ¿Qué medida buscas? · P62:M5-1500X5,T1S2-10S,R2-1200X1 →/buscar?q=ford · A:Medida|Categoría|Canales|Precio · O:Hablar con Sonoro
+["ford","para el fiesta"]	T:¿De qué año es tu Ford Fiesta? · O:2011–2016|1978–1983
+["amplificadores"]	T:Hay 60 resultados. ¿De cuántos canales? · P60:M5-1500X5,MJP1500.1,PRX1500.1V2 →/buscar?q=amplificadores · A:Canales|Categoría|Marca|Precio · O:Hablar con Sonoro
+["amplificadores","de mayor a menor precio"]	T:Ordené de mayor a menor precio. Quedan 60. · P60:RZR19PXP-STG6,RZR19PXP-STG4,M5-1500X5 →/buscar?q=amplificadores&orden=precio_desc · A:Categoría|Canales|Marca|Precio · O:Hablar con Sonoro
+["bocinas 6.5"]	T:Encontré 44 resultados. · P44:MS60V,MXA60L,T1650 →/buscar?q=bocinas+6.5 · A:Categoría|Marca|Precio · O:Hablar con Sonoro
+["bocinas 6.5","algo mas barato que 1500"]	T:Ahora de menos de Q 1,500.00. Quedan 21. · F:exacta {Precio menos de Q 1,500.00} · P21:HEDPS65,P1650,CLUB 6520 →/buscar?q=bocinas+6.5+menos+de+Q1500 · A:Categoría|Marca · O:Hablar con Sonoro
