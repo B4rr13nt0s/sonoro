@@ -16,7 +16,7 @@ import {
   numeroValido,
   ultimoMensajeLegible,
 } from "./panel.ts";
-import { tituloChats } from "./vistaPanel.ts";
+import { textoSinChats, tituloChats } from "./vistaPanel.ts";
 import { ESCRITURA_MS } from "./procesar.ts";
 
 test("tituloChats: el número de Sonoro en su forma local", () => {
@@ -279,4 +279,10 @@ test("un chat sin número visible se puede devolver y se muestra sin el BSUID en
   assert.equal(numeroValido(bsuid), true);
   assert.equal(numeroValido("GT."), false);
   assert.equal(numeroEnmascarado(bsuid), "Número oculto •••• 1918");
+});
+
+test("textoSinChats: con el bot en pausa no dice que los atiende el bot", () => {
+  assert.match(textoSinChats(false), /el bot los atiende todos/);
+  assert.doesNotMatch(textoSinChats(true), /el bot los atiende/);
+  assert.match(textoSinChats(true), /pausa/);
 });

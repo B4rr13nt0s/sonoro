@@ -12,6 +12,7 @@ import { configInicial, type ConfigBot } from "@/lib/whatsappBot/config.ts";
 import {
   avisoDelPanel,
   filasDelPanel,
+  textoSinChats,
   tituloChats,
   type FilaChat,
 } from "@/lib/whatsappBot/vistaPanel.ts";
@@ -109,9 +110,7 @@ export default async function BotPage({
         </h2>
         {listo ? (
           panel.filas.length === 0 ? (
-            <p className="text-texto-secundario text-[15px]">
-              Ningún chat está contigo: el bot los atiende todos.
-            </p>
+            <p className="text-texto-secundario text-[15px]">{textoSinChats(pausado)}</p>
           ) : (
             <ListaChats filas={panel.filas} accion={devolverAlBot} />
           )

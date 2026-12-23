@@ -250,3 +250,16 @@ test("«un día» o «una semana» solo son un plazo cuando lo dicen", () => {
     assert.notEqual(revisarRespuesta(texto, permitidos), null, texto);
   }
 });
+
+test("revisarRespuesta: «confirmarle al 100%» no es un porcentaje de descuento", () => {
+  const compatible =
+    "Según nuestra documentación, el equipo es compatible con su Toyota Corolla 2010, pero " +
+    "antes de confirmarle al 100% permítame consultarle a nuestro instalador. ";
+  assert.equal(revisarRespuesta(compatible + DESCUENTO_BOT, permitidos), null);
+  for (const texto of [
+    "Por transferencia se le podría hacer un descuento al 100%.",
+    `${compatible}Por transferencia se le podría hacer un descuento. Sería del 5%.`,
+  ]) {
+    assert.ok(revisarRespuesta(texto, permitidos), texto);
+  }
+});

@@ -81,6 +81,9 @@ export const PROMESAS_PROHIBIDAS: RegExp[] = [
 const DESCUENTO =
   /(?<![\p{L}])(?:descuentos?|rebaj\p{L}*|precios?\s+especial(?:es)?)(?![\p{L}])|\d\s*(?:%|por\s+ciento)\s+(?:de\s+)?menos(?![\p{L}])/iu;
 const PORCENTAJE = /\d\s*%|(?<![\p{L}])por\s+ciento(?![\p{L}])/iu;
+// «Antes de confirmarle al 100%» es la frase que piden las instrucciones para
+// la compatibilidad, no un descuento.
+const CONFIRMAR_DEL_TODO = /(confirm\p{L}*\s+)al\s+100\s*(?:%|por\s+ciento)/giu;
 
 /**
  * Del descuento solo se puede decir que por transferencia «se le podría hacer»
@@ -91,7 +94,7 @@ function descuentoIndebido(texto: string): boolean {
   const oraciones = texto.split(/(?<=[.!?])\s+|\n+/u).filter((o) => DESCUENTO.test(o));
   if (oraciones.length === 0) return false;
   return (
-    PORCENTAJE.test(texto) ||
+    PORCENTAJE.test(texto.replace(CONFIRMAR_DEL_TODO, "$1")) ||
     oraciones.some((o) => !/transferencia/iu.test(o) || !/podr[ií]a/iu.test(o) || /\d/.test(o))
   );
 }

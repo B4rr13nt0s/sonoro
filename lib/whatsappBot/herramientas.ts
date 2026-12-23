@@ -753,13 +753,36 @@ const ANTES_DE_LA_VERSION = new Set([
   "en",
 ]);
 
+// Entre el «no» y lo que falta solo puede ir esto («no trae la pantalla»). Con
+// cualquier otra palabra («no recuerdo la pantalla», «no sé si trae», «ni
+// idea») es duda, y se vuelve a preguntar.
+const DICE_QUE_FALTA = new Set([
+  ...["tiene", "tengo", "trae", "viene", "lleva", "cuenta", "hay", "con"],
+  ...["venia", "traia", "tenia", "vino", "trajo", "llevaba", "incluye", "incluia", "incluyo"],
+  ...["le", "me", "pusieron", "puso", "fabrica"],
+  ...["la", "el", "una", "un", "ninguna", "ningun", "nada", "eso", "esa"],
+]);
+
+/** Lo que el cliente dice que su carro no tiene: «no trae pantalla» → «pantalla». */
+function loQueFalta(palabras: readonly string[]): string[] {
+  const falta: string[] = [];
+  palabras.forEach((p, i) => {
+    if (p !== "no" && p !== "ni") return;
+    let j = i + 1;
+    while (DICE_QUE_FALTA.has(palabras[j] ?? "")) j++;
+    if (palabras[j]) falta.push(palabras[j]);
+  });
+  return falta;
+}
+
 /**
  * Parte lo escrito en lo que se afirma y lo que se niega: lo que sigue a «no» o
- * «ni» en la misma frase no es lo suyo. La coma corta: «no, es la LX».
+ * «ni» en la misma frase no es lo suyo. La coma corta: «no, es la LX». De lo
+ * negado, `falta` es lo que de verdad dice que el carro no tiene.
  */
-function afirmadoYNegado(texto: string): { afirmado: string[]; negado: string[] } {
+function afirmadoYNegado(texto: string): { afirmado: string[]; falta: string[] } {
   const afirmado: string[] = [];
-  const negado: string[] = [];
+  const falta: string[] = [];
   const frases = texto
     .replace(/(\d),(\d)/g, "$1.$2")
     .split(/[,;:!?()\n]+|\.(?!\d)|\bpero\b|\bsino\b/i);
@@ -767,9 +790,10 @@ function afirmadoYNegado(texto: string): { afirmado: string[]; negado: string[] 
     const palabras = sinPronombres(palabrasDe(frase));
     const i = palabras.findIndex((p) => p === "no" || p === "ni");
     afirmado.push(...(i === -1 ? palabras : palabras.slice(0, i)));
-    if (i !== -1) negado.push(...palabras.slice(i + 1));
+    // Sobre lo escrito tal cual: «no le trae» falta, «no se la pantalla» no.
+    falta.push(...loQueFalta(palabrasDe(frase)));
   }
-  return { afirmado, negado };
+  return { afirmado, falta };
 }
 
 /** «LX o Sport» son dos: basta que se diga una. */
@@ -787,12 +811,12 @@ const COSAS = new Set(["cabina", "puertas", "clima", "controles", "zonas"]);
 function nombraLaVersion(
   nombre: readonly string[],
   afirmado: readonly string[],
-  negado: readonly string[],
+  falta: readonly string[],
 ): boolean {
   if (nombre[0] === "sin") {
     const cosa = nombre[1];
     return (
-      negado.includes(cosa) ||
+      falta.includes(cosa) ||
       afirmado.some((p, i) => p === "sin" && afirmado.slice(i + 1, i + 3).includes(cosa))
     );
   }
@@ -816,12 +840,12 @@ function versionContestada<T extends { slug: string; nombre: string }>(
   versiones: readonly T[],
 ): T | null {
   const escrito = palabrasDe(texto);
-  const { afirmado, negado } = afirmadoYNegado(texto);
+  const { afirmado, falta } = afirmadoYNegado(texto);
   const unica = (lista: T[]) => (lista.length === 1 ? lista[0] : null);
   const posibles = versiones
     .map((version) => {
       const nombre = palabrasDe(version.nombre);
-      const confirma = negado.filter((p) => nombre[nombre.indexOf(p) - 1] === "sin");
+      const confirma = falta.filter((p) => nombre[nombre.indexOf(p) - 1] === "sin");
       return { version, palabras: new Set(nombre), dicho: new Set([...afirmado, ...confirma]) };
     })
     .filter((c) => c.palabras.size > 0 && !contradice(escrito, palabrasDe(c.version.nombre)));
@@ -838,7 +862,7 @@ function versionContestada<T extends { slug: string; nombre: string }>(
       posibles
         .filter((c) =>
           alternativasDe(c.version.nombre).some((alternativa) =>
-            nombraLaVersion(palabrasDe(alternativa), afirmado, negado),
+            nombraLaVersion(palabrasDe(alternativa), afirmado, falta),
           ),
         )
         .map((c) => c.version),

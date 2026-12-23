@@ -731,3 +731,38 @@ test("compatibilidad_vehiculo: «version», un color o «doble din» no eligen v
     assert.equal((await compat(texto, version)).falta, "versión", `${texto} | ${version}`);
   }
 });
+
+test("compatibilidad_vehiculo: dudar de la pantalla no es decir que no la tiene", async () => {
+  for (const carro of ["Dodge Ram 2013", "Dodge Durango 2014"]) {
+    for (const version of [
+      "no recuerdo la pantalla",
+      "no me acuerdo si tiene pantalla",
+      "no se si tiene pantalla",
+      "ni idea de la pantalla",
+      "no estoy seguro de la pantalla",
+    ]) {
+      assert.equal((await compat(carro, version)).falta, "versión", `${carro} | ${version}`);
+    }
+  }
+  for (const version of ["no trae pantalla", "no viene con pantalla", "no, no tiene pantalla"]) {
+    assert.equal(
+      (await compat("Dodge Ram 2013", version)).vehiculo,
+      "Dodge Ram 2013 Sin pantalla",
+      version,
+    );
+  }
+});
+
+test("compatibilidad_vehiculo: «no venía con pantalla», en pasado, también es no tenerla", async () => {
+  for (const version of [
+    ...["no venia con pantalla", "no traia pantalla", "no tenia pantalla", "no vino con pantalla"],
+    ...["no trajo pantalla", "no le trae pantalla", "no me trae pantalla"],
+    ...["no le pusieron pantalla", "no tiene de fabrica pantalla"],
+  ]) {
+    assert.equal(
+      (await compat("Dodge Ram 2015", version)).vehiculo,
+      "Dodge Ram 2015 Sin pantalla",
+      version,
+    );
+  }
+});
