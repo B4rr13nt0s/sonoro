@@ -1297,3 +1297,11 @@ test("conversación: «tengo 1500» sigue siendo un seguimiento aunque venga con
     assert.deepEqual([...skusDe(r)].sort(), ["G3", "G4", "G5", "G7"], frase);
   }
 });
+
+test("conversación: «¿y cuánto cuesta?» tras hablar de un producto es de ese", () => {
+  const [, r2] = conversar(["¿está disponible el G1?", "y cuánto cuesta?"]);
+  assert.ok(
+    textos(r2.bloques).some((t) => /G1 cuesta Q.3,000\.00/.test(t)),
+    textos(r2.bloques).join(" / "),
+  );
+});

@@ -1106,3 +1106,136 @@ test("interpretar: «para abajo del asiento» es un lugar, no un tope", () => {
     max: undefined,
   });
 });
+
+test("interpretar: lo que se agrega tras el presupuesto no lo cambia ni se busca", () => {
+  // Por defecto un número tras «tengo» es plata, aunque parezca un año: es el
+  // año del carro solo si lo que sigue nombra un carro. Con la lista al revés
+  // —plata solo si sigue una palabra conocida— «tengo 2000 máximo» se perdía.
+  for (const q of [
+    "tengo 2000 maximo",
+    "tengo 2000 solo",
+    "tengo 2000 nomas",
+    "tengo 2000 por ahora",
+    "tengo 2000 de sobra",
+    "tengo 2000 gracias",
+    "tengo 2000 que me ofrece",
+    "tengo 2000 en total",
+    "tengo 2000 para mi carro",
+    "tengo 2000 para mi toyota",
+    "tengo 2015 exactos",
+    "bocinas tengo 2000 de sobra",
+  ]) {
+    assert.deepEqual(tope(q), { campo: "precio", min: undefined, max: tope(q)?.max }, q);
+    assert.ok([2000, 2015].includes(tope(q)?.max ?? 0), q);
+  }
+  for (const q of [
+    "tengo 2015 corolla",
+    "tengo 2010 toyota",
+    "tengo 2015 yaris",
+    "tengo 2012 honda civic",
+    "tengo 2015 modelo sentra",
+    "tengo 2010 de camioneta",
+  ]) {
+    assert.equal(tope(q), null, q);
+  }
+});
+
+test("interpretar: «tengo como N» y la cifra seguida de «como máximo» son un tope", () => {
+  for (const q of [
+    "tengo como 1500",
+    "tengo unos 1500",
+    "solo tengo como unos 1500 para bocinas",
+    "tengo mas o menos 1500",
+    "bocinas 1500 como maximo",
+    "bocinas 1500 maximo",
+    "1500 de presupuesto",
+  ]) {
+    assert.deepEqual(tope(q), { campo: "precio", min: undefined, max: 1500 }, q);
+  }
+  // Ni una potencia, ni el mínimo de un rango, ni un código.
+  for (const q of ["subwoofer 1000 watts maximo", "tengo como 500 watts"]) {
+    assert.notEqual(tope(q)?.campo, "precio", q);
+  }
+  assert.deepEqual(tope("desde 500 maximo 1000"), tope("minimo 500 maximo 1000"));
+});
+
+test("interpretar: un tope dicho en negativo es un máximo, no un mínimo", () => {
+  for (const q of [
+    "bocinas que no sean de mas de 1500",
+    "no me alcanza mas de 1500",
+    "nada de mas de 1500",
+    "nada arriba de 1500",
+    "que no sobrepase 1500",
+    "no podemos pasarnos de 1500",
+    "sin exceder 1500",
+    "que no sobrepase de los 1500",
+    "que no vaya mas de 1500",
+  ]) {
+    assert.deepEqual(tope(q), { campo: "precio", min: undefined, max: 1500 }, q);
+  }
+  // Con coma no es una negación, y «no menos de» sigue siendo un mínimo.
+  assert.deepEqual(tope("no, mas de 1500"), { campo: "precio", min: 1500, max: undefined });
+  assert.deepEqual(tope("que no sea de menos de 1500"), {
+    campo: "precio",
+    min: 1500,
+    max: undefined,
+  });
+});
+
+test("interpretar: los años de un carro no son un rango de precio", () => {
+  for (const q of [
+    "civic de 2006 a 2011",
+    "bocinas para corolla 2003 a 2008",
+    "toyota hilux 2010-2015",
+    "subwoofer para mazda 3 de 2014 a 2018",
+    "mi carro es modelo 2000 a 2005",
+  ]) {
+    assert.equal(tope(q), null, q);
+  }
+  // Sin carro a la vista, o con «Q», sigue siendo un rango de precio.
+  for (const q of [
+    "de 1000 a 2000",
+    "bocinas de 2000 a 2015 quetzales",
+    "civic de q 1950 a q 2000",
+  ]) {
+    assert.equal(tope(q)?.campo, "precio", q);
+  }
+});
+
+test("interpretar: tras «tengo», un año seguido de algo desconocido es el carro", () => {
+  for (const resto of [
+    ...["creta que radio le queda", "cr-v", "cx-5 quiero radio", "bt-50", "d-max", "hiace"],
+    ...["grand i10", "grand vitara", "pick up", "sedan y quiero radio", "seltos", "mi corolla"],
+  ]) {
+    assert.equal(tope(`tengo 2015 ${resto}`), null, resto);
+  }
+});
+
+test("interpretar: «N máximo de M» toma M, y «nada más que 2» no es un tope", () => {
+  assert.equal(tope("planta 1500 maximo de 3000 quetzales")?.max, 3000);
+  assert.equal(tope("subwoofer 1200 maximo de 2000")?.max, 2000);
+  assert.equal(tope("nada mas que 2 bocinas"), null);
+});
+
+test("interpretar: más formas de un tope en negativo", () => {
+  for (const q of [
+    "no me alcanza para mas de 1500",
+    "no me da para mas de 1500",
+    "que no llegue a mas de 1500",
+    "bocinas mas baratas que 1500",
+    "algo mas barato de 1500",
+  ]) {
+    assert.deepEqual(tope(q), { campo: "precio", min: undefined, max: 1500 }, q);
+  }
+});
+
+test("interpretar: «de mayor a menor precio» y «no muy barato» no piden lo barato", () => {
+  for (const q of [
+    "amplificadores de mayor a menor precio",
+    "de mayor precio a menor precio",
+    "subwoofer no muy barato pero bueno",
+    "no quiero nada barato",
+  ]) {
+    assert.equal(interpretar(q).orden, null, q);
+  }
+});

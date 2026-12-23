@@ -104,7 +104,7 @@ const RECOMENDACION = [
 /** En el orden en que se prueban; el primero que coincide gana. */
 const TEMAS: readonly { tema: Tema; palabras: readonly string[]; salvo?: readonly string[] }[] = [
   { tema: "envios", palabras: ["envio", "envios", "envian", "entregan", "entrega", "flete"] },
-  { tema: "garantia", palabras: ["garantia", "defecto", "se arruino", "se dano"] },
+  { tema: "garantia", palabras: ["garantia", "garantias", "defecto", "se arruino", "se dano"] },
   {
     tema: "instalacion",
     palabras: ["instalan", "instalacion", "instalar", "colocan"],
@@ -131,6 +131,9 @@ const TEMAS: readonly { tema: Tema; palabras: readonly string[]; salvo?: readonl
       "como ordenar",
       "como ordeno",
       "como hago pedido",
+      "como hago para comprar",
+      "como hago para pedir",
+      "como hago una compra",
       "hacer un pedido",
       "hacer pedido",
       "pagar en linea",
@@ -292,6 +295,14 @@ const PREGUNTAS_TIENDA: readonly { pregunta: PreguntaTienda; palabras: readonly 
       "promociones",
       "rebaja",
       "rebajas",
+      // Formas de pago y entrega que el sitio no define.
+      "transferencia",
+      "transferencias",
+      "efectivo",
+      "deposito",
+      "recoger",
+      "recojo",
+      "traer",
     ],
   },
   {
@@ -308,6 +319,9 @@ const PREGUNTAS_TIENDA: readonly { pregunta: PreguntaTienda; palabras: readonly 
       "abiertos",
       "cierran",
       "atienden",
+      // «¿Dónde quedan?», «¿cuál es su número?»: solo si no nombran un producto.
+      "donde",
+      "numero",
     ],
   },
   { pregunta: "marcas", palabras: ["marca", "marcas"] },
@@ -325,7 +339,8 @@ const PALABRAS_DE_TIENDA: ReadonlySet<string> = new Set([
     "que cual cuales como cuando donde si es son se me te le nos les",
     "mi su sus tu tus usted ustedes",
     "tienen tienes tiene tenes hay manejan manejas ofrecen dan da hacen",
-    "puedo pueden quiero quisiera necesito saber ver decir mostrar muestrame",
+    "puedo pueden puede quiero quisiera necesito saber ver decir mostrar muestrame",
+    "aceptan aceptas reciben pagar pasar pasan queda quedan contra entrega pasame deme das",
     "todas todos otras otros mas algun alguna algunas algunos tambien",
     "disponibles disponible fisica fisico ahora hoy aqui carro audio equipo sonido",
   ].flatMap((linea) => linea.split(" ")),
