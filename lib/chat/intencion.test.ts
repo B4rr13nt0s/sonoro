@@ -532,3 +532,49 @@ test("«pedido» o «contacto» dentro de la búsqueda de un producto no la tapa
   const i = detectarIntencion("amplificador bajo pedido");
   assert.equal(i.tipo === "tema" && i.ambigua !== undefined, true);
 });
+
+test("preguntas frecuentes de la tienda: no se buscan como producto", () => {
+  const de = (t: string) => {
+    const i = detectarIntencion(t);
+    return i.tipo === "tema" ? i.tema : i.tipo === "tienda" ? i.pregunta : i.tipo;
+  };
+  for (const [texto, esperado] of [
+    ["¿dónde queda la tienda?", "contacto"],
+    ["donde quedan?", "contacto"],
+    ["¿tienen garantías?", "garantia"],
+    ["como hago para comprar", "como_pedir"],
+    ["cómo hago para pedir", "como_pedir"],
+    ["¿cuál es su número?", "contacto"],
+    ["me da su número", "contacto"],
+    ["aceptan transferencia", "sin_dato"],
+    ["aceptan efectivo?", "sin_dato"],
+    ["puedo recoger en la tienda", "sin_dato"],
+    ["se puede pasar a traer", "sin_dato"],
+  ]) {
+    assert.equal(de(texto), esperado, texto);
+  }
+});
+
+test("«dónde queda» o «su número» con un producto al lado no son la pregunta de contacto", () => {
+  for (const texto of [
+    "donde quedan las bocinas en mi corolla 2010",
+    "donde queda el subwoofer",
+    "donde queda el amplificador en un corolla",
+    "cual es su numero de parte",
+  ]) {
+    const i = detectarIntencion(texto);
+    assert.notEqual(
+      i.tipo === "tema" ? i.tema : i.tipo === "tienda" ? i.pregunta : "",
+      "contacto",
+      texto,
+    );
+  }
+  for (const texto of ["cual es el numero", "pasame su numero", "donde quedan?"]) {
+    const i = detectarIntencion(texto);
+    assert.equal(
+      i.tipo === "tema" ? i.tema : i.tipo === "tienda" ? i.pregunta : i.tipo,
+      "contacto",
+      texto,
+    );
+  }
+});

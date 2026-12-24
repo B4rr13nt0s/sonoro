@@ -179,6 +179,34 @@ export const PALABRAS_VACIAS: ReadonlySet<string> = new Set([
   "estables",
 ]);
 
+// Lo que se dice de más al escribir («tengo 900 nomás», «…gracias», «…por
+// ahora»): no describe ningún producto. Como término dejaba sin resultados un
+// tope bien leído y cambiaba el orden, así que se quita de la consulta salvo
+// que sea lo único escrito. Las que coinciden con PALABRAS_VACIAS («por»,
+// «en», «que») no van acá.
+export const MULETILLAS: ReadonlySet<string> = new Set(
+  (
+    "solo solamente unicamente nomas nada gracias porfa porfavor favor ahora ahorita sobra " +
+    "total efectivo ofrece aprox aproximadamente quetzal quetzales presupuesto algo"
+  ).split(" "),
+);
+
+// Marcas y modelos de carro comunes acá, y las palabras genéricas. Un número
+// como 2015 tras «tengo» es plata salvo que detrás venga una de estas: ahí es el
+// año del carro. La lista decide el caso raro, a propósito: si falta un modelo,
+// se lee un presupuesto; si la lista fuera la de lo que puede seguir a la
+// plata, cada palabra olvidada se comería un presupuesto.
+export const PALABRAS_DE_CARRO: readonly string[] = (
+  "carro auto automovil vehiculo camioneta pickup picop camion moto modelo " +
+  "toyota honda nissan mazda hyundai kia mitsubishi suzuki chevrolet chevy ford volkswagen vw " +
+  "isuzu jeep dodge ram bmw mercedes audi subaru daihatsu jac chery byd mg peugeot renault " +
+  "fiat mini porsche lexus acura volvo gmc geely haval changan harley " +
+  "corolla yaris hilux prado tacoma tundra camry rav4 civic crv hrv accord sentra versa march " +
+  "frontier navara pathfinder xtrail accent elantra tucson sportage rio picanto mazda3 cx5 bt50 " +
+  "l200 outlander lancer montero swift vitara jimny explorer ranger escape focus fiesta f150 " +
+  "cherokee wrangler golf jetta amarok gol aveo spark colorado silverado"
+).split(" ");
+
 // Palabras comunes en español que el catálogo no trae: están bien escritas, así
 // que no se leen como error de otra. Sin esto «atrás» → «otra», «potente» →
 // «puente», «rojo» → «mojo» o «factura» → «altura», y se mostraban sus

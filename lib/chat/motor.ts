@@ -1072,7 +1072,14 @@ function responderSinMemoria(estado: Estado, entrada: Entrada, contexto: Context
       return intencion.ambigua
         ? responderTemaAmbiguo(intencion.tema, intencion.ambigua, contexto)
         : responderTema(intencion.tema, contexto);
-    case "dato":
+    case "dato": {
+      // «¿Y cuánto cuesta?» tras hablar de un producto (o con uno solo en
+      // pantalla) es de ese: no hay que volver a pedirlo.
+      const aludido =
+        intencion.consulta === ""
+          ? (estado.enfoque ?? (estado.mostrados?.length === 1 ? estado.mostrados[0] : null))
+          : null;
+      if (aludido) return responderReferencia(estado, aludido, texto, texto, contexto);
       return responderDato(
         intencion.campos,
         intencion.consulta,
@@ -1081,6 +1088,7 @@ function responderSinMemoria(estado: Estado, entrada: Entrada, contexto: Context
         contexto,
         estado,
       );
+    }
     case "busqueda":
       return responderBusqueda(
         intencion.consulta,

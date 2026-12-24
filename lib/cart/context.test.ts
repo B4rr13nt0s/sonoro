@@ -722,3 +722,112 @@ test("CartProvider: dos pestañas con catálogos distintos no se corrigen una a 
     globalAny.IS_REACT_ACT_ENVIRONMENT = anteriores.IS_REACT_ACT_ENVIRONMENT;
   }
 });
+
+// Una pestaña abierta antes de una publicación no conoce los productos nuevos:
+// si otra pestaña agrega uno, se vuelve a bajar el catálogo antes de darlo por
+// retirado.
+test("CartProvider: lo que agrega otra pestaña y este catálogo no conoce no se pierde", async () => {
+  const dom = new JSDOM("<!doctype html><html><body><div id='root'></div></body></html>", {
+    url: "http://localhost/",
+  });
+  const globalAny = globalThis as Record<string, unknown>;
+  const descriptorNavigatorOriginal = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const anteriores = {
+    window: globalAny.window,
+    document: globalAny.document,
+    IS_REACT_ACT_ENVIRONMENT: globalAny.IS_REACT_ACT_ENVIRONMENT,
+  };
+  globalAny.window = dom.window;
+  globalAny.document = dom.window.document;
+  Object.defineProperty(globalThis, "navigator", {
+    value: dom.window.navigator,
+    configurable: true,
+    writable: true,
+  });
+  globalAny.IS_REACT_ACT_ENVIRONMENT = true;
+  try {
+    const linea = (sku: string) => ({
+      sku,
+      qty: 1,
+      unitPriceCents: 100000,
+      currency: "GTQ" as const,
+      nombreSnapshot: sku,
+      imagenSnapshot: null,
+      addedAt: "2026-09-25T10:00:00.000Z",
+    });
+    const entrada = (sku: string): CatalogoSku => ({
+      sku,
+      activo: true,
+      disponibilidad: "disponible",
+      precioCents: 100000,
+    });
+    const viejo = [entrada("VIEJO")];
+    let descargas = 0;
+    const cargarCatalogo = async () => {
+      descargas++;
+      return [entrada("VIEJO"), entrada("NUEVO")];
+    };
+
+    const probeState: { valor: ReturnType<typeof useCart> | null } = { valor: null };
+    function Probe() {
+      probeState.valor = useCart();
+      return null;
+    }
+    const contenedor = document.getElementById("root");
+    if (!contenedor) throw new Error("no se encontró #root en el DOM de prueba");
+    const root = createRoot(contenedor);
+    await act(async () => {
+      root.render(
+        // eslint-disable-next-line react/no-children-prop
+        createElement(CartProvider, {
+          catalogo: viejo,
+          cargarCatalogo,
+          children: createElement(Probe),
+        }),
+      );
+    });
+
+    const desdeOtra = async (skus: string[]) => {
+      dom.window.localStorage.setItem(
+        CART_STORAGE_KEY,
+        JSON.stringify({
+          schemaVersion: SCHEMA_VERSION,
+          items: skus.map(linea),
+          createdAt: "2026-09-25T10:00:00.000Z",
+          updatedAt: "2026-09-25T10:00:00.000Z",
+        }),
+      );
+      await act(async () => {
+        dom.window.dispatchEvent(new dom.window.StorageEvent("storage", { key: CART_STORAGE_KEY }));
+      });
+      await act(async () => {});
+    };
+
+    await desdeOtra(["VIEJO", "NUEVO"]);
+    assert.equal(descargas, 1);
+    assert.deepEqual(
+      probeState.valor?.items.map((i) => i.sku),
+      ["VIEJO", "NUEVO"],
+    );
+    assert.equal(probeState.valor?.cambios.length, 0);
+
+    // Uno que de verdad no existe: se baja otra vez, y ahí sí se quita.
+    await desdeOtra(["VIEJO", "NUEVO", "FANTASMA"]);
+    assert.equal(descargas, 2);
+    assert.deepEqual(
+      probeState.valor?.items.map((i) => i.sku),
+      ["VIEJO", "NUEVO"],
+    );
+
+    await act(async () => {
+      root.unmount();
+    });
+  } finally {
+    globalAny.window = anteriores.window;
+    globalAny.document = anteriores.document;
+    if (descriptorNavigatorOriginal) {
+      Object.defineProperty(globalThis, "navigator", descriptorNavigatorOriginal);
+    }
+    globalAny.IS_REACT_ACT_ENVIRONMENT = anteriores.IS_REACT_ACT_ENVIRONMENT;
+  }
+});

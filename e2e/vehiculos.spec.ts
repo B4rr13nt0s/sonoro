@@ -36,9 +36,12 @@ const PRUEBA: Vehiculo = {
 
 // Los receptores con anotación (NOTAS_RECEPTOR) entran como activos y
 // disponibles: la anotación se prueba aunque el libro tenga ese producto
-// agotado o inactivo en este momento.
+// agotado o inactivo en este momento. Lo mismo la pieza KSM-8, que la prueba
+// comprueba que no se nombra.
 const CATALOGO_PRUEBA = CATALOGO.map((p) =>
-  notaReceptor(p.sku) ? { ...p, activo: true, disponibilidad: "disponible" as const } : p,
+  notaReceptor(p.sku) || p.sku === "KSM-8"
+    ? { ...p, activo: true, disponibilidad: "disponible" as const }
+    : p,
 );
 const DATOS = armarDatosVehiculos([PRUEBA], CATALOGO_PRUEBA);
 

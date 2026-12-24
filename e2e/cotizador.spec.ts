@@ -2,19 +2,21 @@
 // sin sesión no hay herramienta ni catálogo, con la contraseña sí, y el
 // borrador sobrevive a una recarga. La contraseña es la del servidor de
 // pruebas (playwright.config.ts → ADMIN_PASSWORD).
-import { readFileSync } from "node:fs";
-
 import { test, expect, type Page } from "@playwright/test";
 
+import { disponible, escapar } from "./productos.ts";
+
 const CONTRASENA = "contrasena-de-prueba-e2e";
-// El nombre sale del catálogo: el libro se edita y un nombre escrito acá rompía
-// la prueba sin que fallara nada real.
-const PRODUCTO = (
-  JSON.parse(readFileSync("data/catalog.json", "utf-8")) as { sku: string; nombre: string }[]
-).find((p) => p.sku === "TS-W312D4")!.nombre;
+// Un producto disponible del catálogo: con uno fijo, agotarlo en la hoja dejaba
+// el CI en rojo. El nombre y el código salen de ahí.
+const ELEGIDO = disponible("TS-W312D4", (p) => p.categoria === "Subwoofers");
+const PRODUCTO = ELEGIDO.nombre;
+const SKU = ELEGIDO.sku;
 // El precio va con expresión: la prueba no depende del valor del catálogo.
 // `\s` cubre el espacio duro que usa formatQ.
-const escapar = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Una línea del mensaje escrita solo con el código.
+const linea = (antes: string, despues: string) =>
+  new RegExp(`\\n${antes}${escapar(SKU)}${despues}\\n`);
 const LINEA = new RegExp(
   `1x ${escapar(PRODUCTO)} — Q\\s[\\d,]+\\.\\d{2} c\\/u — Q\\s[\\d,]+\\.\\d{2}`,
 );
@@ -35,7 +37,7 @@ async function entrar(page: Page) {
 }
 
 async function agregarProducto(page: Page) {
-  await page.getByRole("textbox", { name: "Buscar productos" }).fill("TS-W312D4");
+  await page.getByRole("textbox", { name: "Buscar productos" }).fill(SKU);
   await page.getByRole("button", { name: `Agregar ${PRODUCTO}`, exact: true }).click();
 }
 
@@ -84,7 +86,7 @@ test("recargar conserva el borrador", async ({ page }) => {
   await expect(cuadroMensaje(page)).toHaveValue(LINEA);
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("sonoro:cotizador")))
-    .toContain("TS-W312D4");
+    .toContain(SKU);
 
   await page.reload();
   await expect(cuadroMensaje(page)).toHaveValue(LINEA);
@@ -124,11 +126,13 @@ test("dos pestañas son dos cotizaciones distintas", async ({ page, context }) =
 // cotización —con el nombre de un cliente— que nada vuelve a leer.
 test("el borrador viejo de localStorage no se hereda y se borra", async ({ page }) => {
   await entrar(page);
-  await page.evaluate(() =>
-    localStorage.setItem(
-      "sonoro:cotizador",
-      JSON.stringify({ cliente: "Viejo", lineas: [{ sku: "TS-W312D4", qty: 1 }] }),
-    ),
+  await page.evaluate(
+    (sku) =>
+      localStorage.setItem(
+        "sonoro:cotizador",
+        JSON.stringify({ cliente: "Viejo", lineas: [{ sku, qty: 1 }] }),
+      ),
+    SKU,
   );
 
   await page.reload();
@@ -184,13 +188,13 @@ test("la casilla de solo SKU escribe el código en lugar del nombre", async ({ p
 
   await soloSku.check();
   await expect(cuadroMensaje(page)).toHaveValue(
-    /\n1x TS-W312D4 — Q\s[\d,]+\.\d{2} c\/u — Q\s[\d,]+\.\d{2}\n/,
+    linea("1x ", " — Q\\s[\\d,]+\\.\\d{2} c\\/u — Q\\s[\\d,]+\\.\\d{2}"),
   );
   expect(await cuadroMensaje(page).inputValue()).not.toContain(PRODUCTO);
 
   // Se combina con la casilla de precios: solo cantidad y código.
   await page.getByRole("checkbox", { name: "Mostrar precios", exact: true }).uncheck();
-  await expect(cuadroMensaje(page)).toHaveValue(/\n1x TS-W312D4\n/);
+  await expect(cuadroMensaje(page)).toHaveValue(linea("1x ", ""));
 
   // Es parte de la cotización de ESTA pestaña: recargar la conserva...
   await expect
@@ -198,7 +202,7 @@ test("la casilla de solo SKU escribe el código en lugar del nombre", async ({ p
     .toContain('"soloSku":true');
   await page.reload();
   await expect(soloSku).toBeChecked();
-  await expect(cuadroMensaje(page)).toHaveValue(/\n1x TS-W312D4\n/);
+  await expect(cuadroMensaje(page)).toHaveValue(linea("1x ", ""));
 
   // ...y «Vaciar» empieza una cotización nueva, con el nombre completo.
   await page.getByRole("button", { name: "Vaciar" }).click();
@@ -216,13 +220,13 @@ test("solo precios individuales cambia las líneas a viñetas con el precio unit
 
   await page.getByRole("checkbox", { name: "Mostrar sólo SKU" }).check();
   await individuales.check();
-  await expect(cuadroMensaje(page)).toHaveValue(/\n- TS-W312D4 — Q\s[\d,]+\.\d{2}\n/);
+  await expect(cuadroMensaje(page)).toHaveValue(linea("- ", " — Q\\s[\\d,]+\\.\\d{2}"));
   expect(await cuadroMensaje(page).inputValue()).not.toContain("c/u");
 
   // Sin precios la opción desaparece y las líneas vuelven a cantidad y código.
   await precios.uncheck();
   await expect(individuales).toBeHidden();
-  await expect(cuadroMensaje(page)).toHaveValue(/\n1x TS-W312D4\n/);
+  await expect(cuadroMensaje(page)).toHaveValue(linea("1x ", ""));
 
   // «Vaciar» empieza una cotización nueva, sin la opción.
   await page.getByRole("button", { name: "Vaciar" }).click();

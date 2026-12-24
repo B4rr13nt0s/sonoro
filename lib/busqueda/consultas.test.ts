@@ -396,3 +396,54 @@ test("«X para Y» muestra X, no los productos que nombran las dos cosas", () =>
   }
   assert.match(primeros('alza para bocinas de 6.5"')[0]?.nombre ?? "", /alza/i);
 });
+
+test("decir algo más junto al presupuesto no cambia los resultados", () => {
+  const skus = (q: string) => buscar(productos, q, compararRelevancia).productos.map((p) => p.sku);
+  const base = skus("bocinas tengo 900");
+  assert.ok(base.length > 0);
+  for (const cola of [
+    "nomas",
+    "gracias",
+    "por ahora",
+    "de sobra",
+    "solo",
+    "maximo",
+    "que me ofrece",
+    "en total",
+    "por favor",
+  ]) {
+    assert.deepEqual(skus(`bocinas tengo 900 ${cola}`), base, cola);
+  }
+});
+
+test("«barato» y «económico» ordenan de menor a mayor precio y se dice", () => {
+  for (const [q, categoria] of [
+    ["bocinas baratas", "Bocinas"],
+    ["las bocinas mas economicas", "Bocinas"],
+    ["subwoofer barato de 12", "Subwoofers"],
+    ["tienen algo barato", null],
+    ["lo mas barato", null],
+  ] as const) {
+    const r = buscar(productos, q, compararRelevancia);
+    // Lo de la categoría nombrada, primero; dentro de cada grupo, por precio.
+    const delTipo = r.productos.filter(
+      (p) => !categoria || [p.categoria, ...(p.categoriasSecundarias ?? [])].includes(categoria),
+    );
+    assert.ok(delTipo.length > 0, q);
+    assert.deepEqual(r.productos.slice(0, delTipo.length), delTipo, q);
+    const precios = delTipo.map((p) => p.precioCents);
+    assert.deepEqual(
+      precios,
+      [...precios].sort((a, b) => a - b),
+      q,
+    );
+    assert.ok(r.aplicados.includes("De menor a mayor precio"), q);
+  }
+});
+
+test("«De menor a mayor precio» solo se dice cuando de verdad se ordenó", () => {
+  for (const q of ["radio barato de 1000", "bocinas baratas", "parlantes baratos xyzzy"]) {
+    const r = buscar(productos, q, compararRelevancia);
+    if (r.modo === "parcial") assert.ok(!r.aplicados.includes("De menor a mayor precio"), q);
+  }
+});

@@ -55,6 +55,12 @@ const PRESUPUESTO_PORTADA = {
   "cumulative-layout-shift": ["error", { maxNumericValue: 0.1 }],
 };
 
+// Una ficha real: la de siempre mientras siga activa, si no otra con foto. Con
+// el slug fijo, desactivarlo en la hoja dejaba a Lighthouse midiendo un 404.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- este archivo es CommonJS
+const ACTIVOS = require("./data/catalog.json").filter((p) => p.activo && p.imagenes.length > 0);
+const FICHA = (ACTIVOS.find((p) => p.slug === "memphis-mjp800-4") ?? ACTIVOS[0]).slug;
+
 module.exports = {
   ci: {
     collect: {
@@ -64,7 +70,7 @@ module.exports = {
       url: [
         `${BASE_URL}/`,
         `${BASE_URL}/catalogo/subwoofers`,
-        `${BASE_URL}/producto/memphis-mjp800-4`,
+        `${BASE_URL}/producto/${FICHA}`,
         `${BASE_URL}/carrito`,
         `${BASE_URL}/buscar`,
       ],

@@ -226,3 +226,40 @@ test("un UTV no es el carro que comparte nombre: Can-Am Maverick no es Ford Mave
   // Un BMW X3 sí es un carro.
   assert.equal(excluyeVehiculo("BMW X3 2010"), false);
 });
+
+test("leerVehiculo: un modelo que es una palabra común necesita marca, año o decir que es el carro", () => {
+  const ambiguos = nombresAmbiguos(VEHICULOS, tarjetasBuscables(PRODUCTOS_ACTIVOS));
+  const carro = (texto: string) => leerVehiculo(texto, VEHICULOS, ambiguos, 2026)?.modelo ?? null;
+  for (const texto of [
+    "bocinas de 12 volt",
+    "amplificador 12 volt",
+    "luces neon para el subwoofer",
+    "bocinas para una fiesta",
+    "sonido con echo",
+    "bocinas para la fiesta",
+    "equipo para fiesta",
+    "bocinas para carro de golf",
+    "cable por metro",
+    "envio express",
+  ]) {
+    assert.equal(carro(texto), null, texto);
+  }
+  for (const [texto, modelo] of [
+    ["golf", "golf"],
+    ["qué le queda a mi Golf", "golf"],
+    ["tengo un Fiesta", "fiesta"],
+    ["ford fiesta", "fiesta"],
+    ["fiesta 2012", "fiesta"],
+    ["chevrolet volt", "volt"],
+    ["radio para mi Echo", "echo"],
+    ["el spark", "spark"],
+    ["radio para spark", "spark"],
+    ["bocinas para el golf", "golf"],
+    ["para el soul", "soul"],
+    ["para el fit", "fit"],
+    ["pantalla para el sonic", "sonic"],
+    ["bocinas del fiesta", "fiesta"],
+  ]) {
+    assert.equal(carro(texto), modelo, texto);
+  }
+});

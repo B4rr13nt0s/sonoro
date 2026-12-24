@@ -25,6 +25,50 @@ export const FRASES_VEHICULO: readonly string[] = [
 
 const ANIO_MINIMO = 1940;
 
+// Modelos que casi nunca nombran el carro (siglas y palabras como «baja»):
+// cuentan solo con marca, año, una frase de vehículo, «mi …» o «un …», «carro»,
+// o si son lo único escrito.
+const MODELOS_SOLO_CON_CONTEXTO: ReadonlySet<string> = new Set("baja cc gl tt dl xt gf".split(" "));
+const PRESENTA_UN_CARRO = new Set(["mi", "un"]);
+
+// Los demás cuentan como carro salvo que la palabra de antes diga que es otra
+// cosa: «una fiesta», «luces neon», «con echo», «cable por metro». Un número
+// («12 volt») vale para todos ellos.
+const ANTES_DE_OTRA_COSA: ReadonlyMap<string, ReadonlySet<string>> = new Map(
+  Object.entries({
+    volt: [],
+    fiesta: ["una", "la", "las", "de", "para", "en"],
+    echo: ["con", "sin", "efecto"],
+    neon: ["luces", "luz", "con", "color", "tira", "tiras", "en"],
+    golf: [],
+    metro: ["por", "el", "cada", "un", "al"],
+    express: ["envio", "envios", "entrega"],
+  }).map(([modelo, antes]) => [modelo, new Set(antes)]),
+);
+const CARRITO = new Set(["carro", "carrito", "carritos"]);
+
+const tieneFrase = (escrito: readonly string[]) =>
+  FRASES_VEHICULO.some((frase) => contiene(escrito, frase.split(" ")));
+
+/** ¿Con la sigla o la palabra rara se está hablando de un carro? */
+function seDiceComoCarro(escrito: readonly string[], modelo: readonly string[]): boolean {
+  if (escrito.length === modelo.length || tieneFrase(escrito)) return true;
+  if (escrito.some((p) => p === "carro" || p === "camioneta" || p === "vehiculo")) return true;
+  return PRESENTA_UN_CARRO.has(escrito[escrito.indexOf(modelo[0]) - 1] ?? "");
+}
+
+/** ¿La palabra de antes dice que esto no es el carro? */
+function esOtraCosa(escrito: readonly string[], modelo: readonly string[]): boolean {
+  const antesDeOtraCosa = ANTES_DE_OTRA_COSA.get(modelo.join(" "));
+  if (!antesDeOtraCosa || tieneFrase(escrito)) return false;
+  const i = escrito.indexOf(modelo[0]);
+  const antes = escrito[i - 1] ?? "";
+  if (/^\d{1,3}$/.test(antes)) return true;
+  // El carrito de golf.
+  if (modelo[0] === "golf" && antes === "de" && CARRITO.has(escrito[i - 2] ?? "")) return true;
+  return antesDeOtraCosa.has(antes);
+}
+
 /** Sin acentos ni mayúsculas, y cualquier separador como un espacio: «CR-V» es «cr v». */
 function clave(texto: string): string {
   return normalizar(texto)
@@ -95,7 +139,10 @@ function leerAnio(texto: readonly string[], anioActual: number): number | undefi
 
 // Lo que se puede decir además del número al contestar «¿De qué año es?»:
 // «2010», «del 2010», «es 2010», «año 2010», «modelo 2010».
-const RELLENO_DE_ANIO = new Set(["del", "de", "es", "ano", "modelo", "un", "el"]);
+const RELLENO_DE_ANIO = new Set([
+  ...["del", "de", "es", "ano", "modelo", "un", "el"],
+  ...["por", "favor", "porfa", "porfavor", "muchas", "gracias"],
+]);
 
 /**
  * El año, si lo escrito es SOLO un año (con o sin «del», «año»…). Es la
@@ -132,6 +179,11 @@ function candidatosDe(
     const calza = contiene(escrito, m.palabrasModelo) || contieneCompacto(escrito, m.compacto);
     if (!calza) return false;
     const marcaEscrita = nombraMarca(escrito, m);
+    if (anio === undefined && !marcaEscrita) {
+      const soloConContexto = MODELOS_SOLO_CON_CONTEXTO.has(m.compacto);
+      if (soloConContexto && !seDiceComoCarro(escrito, m.palabrasModelo)) return false;
+      if (esOtraCosa(escrito, m.palabrasModelo)) return false;
+    }
     // Un nombre que también es un producto («fit») necesita marca o año.
     if (ambiguos.has(m.modeloSlug) && anio === undefined && !marcaEscrita) return false;
     // Un modelo que es solo un número («80», «911», «4000») necesita su marca:

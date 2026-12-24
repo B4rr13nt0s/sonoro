@@ -97,12 +97,12 @@ const QUITAR: readonly [string, Acote["campo"] | undefined][] = [
   ["todos", undefined],
   ["todas", undefined],
 ];
+// «Más baratos», «la más económica», «de menor precio» los lee `interpretar`,
+// igual que en una búsqueda nueva; acá queda lo demás.
 const ORDEN: readonly [string, "precio_asc" | "precio_desc"][] = [
   ["de menor a mayor", "precio_asc"],
   ["de mayor a menor", "precio_desc"],
-  ...["baratos", "baratas", "barato", "barata", "economicos", "economicas", "economico"].map(
-    (p): [string, "precio_asc"] => [`mas ${p}`, "precio_asc"],
-  ),
+  ["mayor precio", "precio_desc"],
   ...["caros", "caras", "caro", "cara"].map((p): [string, "precio_desc"] => [
     `mas ${p}`,
     "precio_desc",
@@ -182,9 +182,11 @@ export function interpretarSeguimiento(texto: string, opciones: Opciones): Cambi
       break;
     }
   }
+  if (i.orden) cambios.push({ tipo: "orden", orden: i.orden });
   for (const [frase, orden] of ORDEN) {
     if (quitarFrase(resto, frase)) {
-      cambios.push({ tipo: "orden", orden });
+      // «De menor a mayor precio» ya puede venir leído.
+      if (!i.orden) cambios.push({ tipo: "orden", orden });
       break;
     }
   }

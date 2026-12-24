@@ -188,7 +188,14 @@ test("tras «¿de qué año es?», un año escrito contesta la pregunta", () => 
   assert.match(textos(r.bloques)[0], /¿De qué año es tu Prueba Uno\?/);
   assert.deepEqual(r.estado.vehiculoPendiente, { marca: "prueba", modelo: "uno" });
 
-  for (const respuesta of ["2010", "del 2010", "año 2010"]) {
+  for (const respuesta of [
+    "2010",
+    "del 2010",
+    "año 2010",
+    "2010 por favor",
+    "es 2010, muchas gracias",
+    "2010 porfa",
+  ]) {
     const siguiente = responder(r.estado, escrito(respuesta), CON_VEHICULOS);
     assert.equal(textos(siguiente.bloques)[0], "Prueba Uno 2010", respuesta);
     // Ya contestó: la pregunta no queda pendiente.

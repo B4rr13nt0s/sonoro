@@ -35,6 +35,13 @@ export function tituloChats(numeroSonoro: string): string {
   return numeroSonoro ? `Chats del ${numeroSonoro}` : "Chats";
 }
 
+/** Lo que dice la lista cuando ningún chat está con Byron. */
+export function textoSinChats(pausado: boolean): string {
+  return pausado
+    ? "Ningún chat está marcado como tuyo, pero el bot está en pausa: los contestas todos tú."
+    : "Ningún chat está contigo: el bot los atiende todos.";
+}
+
 // El mismo día calendario que `diaGuatemala` (dueno.ts), sin importarlo.
 const FORMATO_DIA = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Guatemala",

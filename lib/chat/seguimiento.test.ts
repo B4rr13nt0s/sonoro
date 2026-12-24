@@ -84,10 +84,19 @@ test("disponibilidad", () => {
 });
 
 test("orden", () => {
-  for (const t of ["más baratos", "los más económicos", "de menor a mayor"]) {
+  for (const t of [
+    "más baratos",
+    "los más económicos",
+    "de menor a mayor",
+    "la más económica",
+    "las más económicas",
+    "alguno más barato?",
+    "de menor precio",
+    "lo más barato",
+  ]) {
     assert.deepEqual(seg(t), [{ tipo: "orden", orden: "precio_asc" }], t);
   }
-  for (const t of ["más caros", "de mayor a menor"]) {
+  for (const t of ["más caros", "de mayor a menor", "de mayor precio", "de mayor a menor precio"]) {
     assert.deepEqual(seg(t), [{ tipo: "orden", orden: "precio_desc" }], t);
   }
 });
