@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { CarritoView } from "@/components/cart/CarritoView";
 import { catalogoParaCarrito } from "@/lib/cart/catalogo.ts";
 import { listAllProducts } from "@/lib/catalog/index.ts";
+import { RETIRADOS } from "@/lib/catalog/retirados.ts";
 import { metadataPagina } from "@/lib/seo/metadata.ts";
 
 // El carrito vive en localStorage — no hay nada que pre-renderizar por
@@ -23,5 +24,5 @@ export const metadata: Metadata = metadataPagina({
 // de una descarga que falle. Con los inactivos, para distinguir «ya no está a
 // la venta» de un sku que no existe.
 export default async function CarritoPage() {
-  return <CarritoView catalogo={catalogoParaCarrito(await listAllProducts())} />;
+  return <CarritoView catalogo={catalogoParaCarrito(await listAllProducts(), RETIRADOS)} />;
 }

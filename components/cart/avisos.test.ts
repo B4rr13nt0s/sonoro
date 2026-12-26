@@ -55,3 +55,16 @@ test("conserva el orden de los cambios", () => {
   assert.match(avisos[0], /^Se quitó/);
   assert.match(avisos[1], /^El precio/);
 });
+
+test("avisosDeCambios: un código corregido, mientras la línea siga", () => {
+  const cambio = {
+    tipo: "codigo_corregido" as const,
+    sku: "MSA1",
+    nombreSnapshot: "Tweeters MSA1",
+    skuNuevo: "MSA1V",
+  };
+  assert.deepEqual(avisosDeCambios([cambio], new Set(["MSA1V"])), [
+    "El código de Tweeters MSA1 cambió: ahora es MSA1V.",
+  ]);
+  assert.deepEqual(avisosDeCambios([cambio], new Set()), []);
+});

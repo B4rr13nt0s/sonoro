@@ -24,7 +24,13 @@ import {
 
 import { bajarCatalogoCarrito } from "./catalogo.ts";
 import { cartReducer, type CartAction } from "./reducer.ts";
-import { reconcile, revisarEntrada, SIN_CAMBIOS, type CambioCarrito } from "./reconcile.ts";
+import {
+  codigosConocidos,
+  reconcile,
+  revisarEntrada,
+  SIN_CAMBIOS,
+  type CambioCarrito,
+} from "./reconcile.ts";
 import {
   CART_STORAGE_KEY,
   leerCarrito,
@@ -90,6 +96,9 @@ type CartContextValue = {
   catalogoListo: boolean;
   // /carrito entrega acá el catálogo que trae su página.
   recibirCatalogo: (catalogo: CatalogoSku[]) => void;
+  // /carrito avisa si la última descarga falló. El catálogo que queda puede ser
+  // de antes de una publicación: un producto que no trae no se da por retirado.
+  marcarSinDescarga: (fallo: boolean) => void;
   // Devuelve las unidades que de verdad entraron: 0 si no acepta el producto
   // —lo que reconcile() quitaría: agotado, inactivo, fuera del catálogo— o si
   // la línea ya está en el tope de 99, y menos de las pedidas si lo toca. Si el
@@ -232,6 +241,7 @@ export function CartProvider({
 }) {
   const [recibido, setRecibido] = useState<CatalogoSku[] | null>(null);
   const base = recibido ?? catalogoInicial ?? null;
+  const [sinDescarga, marcarSinDescarga] = useState(false);
   // Lo que se volvió a consultar porque llegó de otra pestaña (ver abajo).
   const [consultados, setConsultados] = useState<Consultados>(NADA_CONSULTADO);
   // Estado inicial vacío tanto en el server como en el primer render del
@@ -279,7 +289,7 @@ export function CartProvider({
   // está. Si la descarga falla, no se quita.
   const porVerificar = useMemo(() => {
     if (!base) return SIN_SKUS;
-    const conocidos = new Set([...base, ...consultados.nuevos].map((p) => p.sku));
+    const conocidos = codigosConocidos([...base, ...consultados.nuevos]);
     return ajenos.filter((sku) => !conocidos.has(sku) && !consultados.skus.has(sku));
   }, [base, ajenos, consultados]);
 
@@ -304,9 +314,15 @@ export function CartProvider({
 
   const catalogo = useMemo(() => {
     if (!base) return null;
-    if (porVerificar.length === 0 && consultados.nuevos.length === 0) return base;
+    if (porVerificar.length === 0 && consultados.nuevos.length === 0 && !sinDescarga) return base;
     const precios = new Map(guardado.items.map((i) => [i.sku, i.unitPriceCents]));
-    const sinVerificar = porVerificar.map((sku): CatalogoSku => ({
+    const conocidos = codigosConocidos([...base, ...consultados.nuevos]);
+    const dudosos = sinDescarga
+      ? guardado.items
+          .map((i) => i.sku)
+          .filter((sku) => !conocidos.has(sku) && !consultados.skus.has(sku))
+      : SIN_SKUS;
+    const sinVerificar = [...new Set([...porVerificar, ...dudosos])].map((sku): CatalogoSku => ({
       sku,
       activo: true,
       disponibilidad: "disponible",
@@ -314,7 +330,7 @@ export function CartProvider({
     }));
     // `base` al final: si ya lo trae, manda el suyo.
     return [...consultados.nuevos, ...sinVerificar, ...base];
-  }, [base, porVerificar, consultados, guardado]);
+  }, [base, porVerificar, consultados, guardado, sinDescarga]);
 
   // Un carrito vacío no tiene nada que corregir: quien no ha agregado nada no
   // baja el catálogo. Si falla, el contador sigue mostrando lo guardado y se
@@ -428,6 +444,7 @@ export function CartProvider({
     hydrated,
     catalogoListo: catalogo !== null,
     recibirCatalogo: setRecibido,
+    marcarSinDescarga,
     addItem,
     ...acciones,
   };

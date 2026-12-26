@@ -29,6 +29,11 @@ export function avisosDeCambios(
           );
         }
         break;
+      case "codigo_corregido":
+        if (skusEnCarrito.has(cambio.skuNuevo)) {
+          avisos.push(`El código de ${cambio.nombreSnapshot} cambió: ahora es ${cambio.skuNuevo}.`);
+        }
+        break;
       case "eliminado_inactivo":
       case "eliminado_no_existe":
         avisos.push(`Se quitó ${cambio.nombreSnapshot} del carrito: ya no está a la venta.`);
