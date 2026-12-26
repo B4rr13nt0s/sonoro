@@ -165,8 +165,10 @@ export default async function MarcaPage(props: PageProps<"/marcas/[marca]">) {
           >
             <LogoMarca
               marca={marca}
+              // En un teléfono la caja mide menos que el tope: sin el 100% el
+              // logo se salía y quedaba cortado por los dos lados.
               className={`max-h-[160px] lg:max-h-[220px] ${
-                LOGOS_ANCHOS.has(marca.slug) ? "max-w-[640px]" : "max-w-[380px]"
+                LOGOS_ANCHOS.has(marca.slug) ? "max-w-[min(640px,100%)]" : "max-w-[min(380px,100%)]"
               }`}
               sizes={LOGOS_ANCHOS.has(marca.slug) ? "640px" : "380px"}
             />

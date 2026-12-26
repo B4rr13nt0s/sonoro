@@ -132,6 +132,13 @@ export function estadoChatValido(valor: unknown): EstadoChat | null {
   if (typeof v.conversacion === "string" && v.conversacion !== "") {
     estado.conversacion = v.conversacion;
   }
+  const d = v.descartada as Record<string, unknown> | null | undefined;
+  if (typeof d?.texto === "string" && typeof d.porque === "string") {
+    estado.descartada = { texto: d.texto, porque: d.porque };
+  }
+  if (typeof v.devueltoEn === "number" && Number.isFinite(v.devueltoEn)) {
+    estado.devueltoEn = v.devueltoEn;
+  }
   return estado;
 }
 

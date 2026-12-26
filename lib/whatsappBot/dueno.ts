@@ -11,8 +11,16 @@ export const MOTIVO_TOPE = `Llegó al tope de ${TOPE_DIARIO} respuestas del día
 export const MOTIVO_SIN_VUELTAS = "Escribió varios mensajes seguidos y falta contestarle";
 /** Zernio no confirmó la respuesta del bot: quizá no llegó (procesar.ts). */
 export const MOTIVO_ENVIO_INCIERTO = "No se confirmó si le llegó la última respuesta del bot";
+/** Zernio rechazó o no pudo mandar la respuesta: el cliente no recibió nada (procesar.ts). */
+export const MOTIVO_ENVIO_FALLIDO = "No se pudo enviar la respuesta del bot: falta contestarle";
 /** Tope de cada lista de precios guardada con el chat (se quedan los más nuevos). */
 export const MAX_PRECIOS = 200;
+
+/** Una respuesta que la revisión no dejó enviar y qué le vio, para leerla en /admin/bot. */
+export interface RespuestaDescartada {
+  texto: string;
+  porque: string;
+}
 
 /**
  * Los precios que el bot puede escribir, en arreglos (se guardan en JSON con
@@ -36,6 +44,10 @@ export interface EstadoChat {
   precios: PreciosDelChat;
   /** Id de la conversación de Zernio, el último que trajo un evento: el envío lo usa. */
   conversacion?: string;
+  /** La respuesta que la revisión no dejó enviar, hasta que el chat vuelve al bot. */
+  descartada?: RespuestaDescartada;
+  /** Cuándo se devolvió el chat al bot por última vez, en milisegundos. */
+  devueltoEn?: number;
 }
 
 export type Accion = "contestar" | "traspasar" | "nada";
@@ -128,12 +140,15 @@ export function aplicarEvento(
   // El tope del día vuelve a empezar: con el conteo en 50, el primer mensaje
   // del cliente le devolvía el chat a Byron.
   if (evento.tipo === "devolver") {
+    const sigue = { ...actual };
+    delete sigue.descartada;
     return {
       estado: {
-        ...actual,
+        ...sigue,
         dueno: "bot",
         motivo: null,
         desde: ahora.getTime(),
+        devueltoEn: ahora.getTime(),
         respuestasHoy: 0,
       },
       accion: "nada",
@@ -144,6 +159,11 @@ export function aplicarEvento(
   if (actual.dueno === "byron") return { estado: actual, accion: "nada" };
 
   if (evento.tipo === "eco") {
+    // Un mensaje de Byron anterior a «Devolver al bot» que llega tarde no le
+    // quita al bot el chat que Byron ya devolvió.
+    if (actual.devueltoEn !== undefined && evento.ts <= actual.devueltoEn) {
+      return { estado: actual, accion: "nada" };
+    }
     return { estado: pasarAByron(actual, "Byron escribió en el chat", ahora), accion: "nada" };
   }
   if (evento.tipo === "no_texto") {

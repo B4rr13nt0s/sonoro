@@ -33,6 +33,23 @@ function Fila({ fila, accion }: { fila: FilaChat; accion: (id: string) => Promis
       fila.ultimo
         ? h("p", { className: "text-texto-secundario text-[14px] break-words" }, `«${fila.ultimo}»`)
         : null,
+      fila.descartada
+        ? h(
+            "details",
+            { className: "text-[14px]" },
+            h("summary", { className: "cursor-pointer" }, "Respuesta que no se envió"),
+            h(
+              "p",
+              { className: "text-texto-secundario mt-2 break-words whitespace-pre-line" },
+              fila.descartada.texto,
+            ),
+            h(
+              "p",
+              { className: "mt-2 break-words whitespace-pre-line" },
+              `Por qué: ${fila.descartada.porque}`,
+            ),
+          )
+        : null,
     ),
     h(
       "form",

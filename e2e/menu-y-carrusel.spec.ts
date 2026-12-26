@@ -121,3 +121,19 @@ test.describe("carrusel 3D: gestos solo con canvas vivo", () => {
     expect(resultado.menuDelEnlace).toBe(false);
   });
 });
+
+test("el logo de la página de una marca entra en un teléfono", async ({ page }) => {
+  for (const ancho of [320, 390]) {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    for (const marca of ["memphis", "rockford-fosgate", "cerwin-vega", "pioneer", "focal", "kbt"]) {
+      await page.goto(`/marcas/${marca}`);
+      const logo = page.locator("section").first().getByRole("img");
+      await expect
+        .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+      const caja = (await logo.boundingBox())!;
+      expect(caja.x, `${marca} a ${ancho} px`).toBeGreaterThanOrEqual(0);
+      expect(caja.x + caja.width, `${marca} a ${ancho} px`).toBeLessThanOrEqual(ancho);
+    }
+  }
+});

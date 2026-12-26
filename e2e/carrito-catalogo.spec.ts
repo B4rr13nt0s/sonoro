@@ -47,7 +47,8 @@ async function conCarritoViejo(page: Page) {
   );
 }
 
-async function esperarCarritoCorregido(page: Page) {
+// `conocido`: el catálogo está al día, así que lo que no trae ya no se vende.
+async function esperarCarritoCorregido(page: Page, conocido = true) {
   await expect(
     page.getByText(
       `El precio de ${PRODUCTO.nombre} cambió de ${formatQ(PRECIO_VIEJO)} a ${formatQ(PRODUCTO.precioCents)}.`,
@@ -55,12 +56,12 @@ async function esperarCarritoCorregido(page: Page) {
   ).toBeVisible();
   await expect(
     page.getByText("Se quitó Producto retirado del carrito: ya no está a la venta."),
-  ).toBeVisible();
+  ).toHaveCount(conocido ? 1 : 0);
   const href = await page.getByRole("link", { name: "Pedir por WhatsApp" }).getAttribute("href");
   const mensaje = new URL(href ?? "").searchParams.get("text") ?? "";
   expect(mensaje).toContain(formatQ(PRODUCTO.precioCents));
   expect(mensaje).not.toContain(formatQ(PRECIO_VIEJO));
-  expect(mensaje).not.toContain("Producto retirado");
+  expect(mensaje.includes("Producto retirado")).toBe(!conocido);
 }
 
 test("ninguna página lleva el catálogo del carrito, salvo /carrito", async ({ request }) => {
@@ -100,11 +101,45 @@ test("el contador del nav descuenta lo que ya no se vende", async ({ page }) => 
   await expect(page.getByRole("link", { name: /^Carrito\s*1$/ }).first()).toBeVisible();
 });
 
+// Sin descarga no se sabe si lo que la página no conoce se retiró o es nuevo: se
+// queda. Lo demás se corrige igual.
 test("/carrito corrige y avisa aunque la descarga del catálogo falle", async ({ page }) => {
   await page.route(`**${RUTA}`, (r) => r.abort());
   await conCarritoViejo(page);
   await page.goto("/carrito");
-  await esperarCarritoCorregido(page);
+  await esperarCarritoCorregido(page, false);
+  expect(await page.evaluate(() => localStorage.getItem("sonoro:cart"))).toContain("NO-EXISTE-1");
+});
+
+test("un código corregido en el libro cambia la línea en vez de quitarla", async ({ page }) => {
+  const retirados = JSON.parse(readFileSync("data/retirados.json", "utf-8")) as {
+    sku: string;
+    reemplazo?: string;
+    codigoCorregido?: boolean;
+  }[];
+  const viejo = retirados.find(
+    (r) => r.codigoCorregido && VENDIBLES.some((p) => p.slug === r.reemplazo),
+  );
+  if (!viejo) throw new Error("ningún código corregido sigue a la venta");
+  const hoy = VENDIBLES.find((p) => p.slug === viejo.reemplazo)!;
+  await conCarritoViejo(page);
+  await page.evaluate(
+    ([sku, precio]) => {
+      const carrito = JSON.parse(localStorage.getItem("sonoro:cart") ?? "{}");
+      carrito.items = [
+        { ...carrito.items[0], sku, unitPriceCents: precio, nombreSnapshot: "Viejo" },
+      ];
+      localStorage.setItem("sonoro:cart", JSON.stringify(carrito));
+    },
+    [viejo.sku, hoy.precioCents] as const,
+  );
+  await page.goto("/carrito");
+  await expect(
+    page.getByText(`El código de Viejo cambió: ahora es ${hoy.sku}.`, { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("ya no está a la venta")).toHaveCount(0);
+  const href = await page.getByRole("link", { name: "Pedir por WhatsApp" }).getAttribute("href");
+  expect(new URL(href ?? "").searchParams.get("text")).toContain(`(${hoy.sku})`);
 });
 
 test("un producto que la página guardada no conoce no se borra ni se avisa como retirado", async ({
@@ -127,7 +162,9 @@ test("un producto que la página guardada no conoce no se borra ni se avisa como
   await conCarritoViejo(page);
   await page.goto("/carrito");
   const pedir = page.getByRole("link", { name: "Pedir por WhatsApp" });
-  await expect(pedir).toBeVisible();
+  // Con correcciones sin avisar todavía no se puede pedir: el pedido salía sin él.
+  await expect(page.getByRole("button", { name: "Actualizando precios…" })).toBeDisabled();
+  await expect(pedir).toHaveCount(0);
   const guardado = () => page.evaluate(() => localStorage.getItem("sonoro:cart"));
   expect(await guardado()).toContain("NO-EXISTE-1");
   await expect(page.getByText("ya no está a la venta")).toHaveCount(0);
@@ -171,7 +208,7 @@ test("llegar a /carrito desde el nav, sin recargar, también corrige", async ({ 
   const enlace = page.getByRole("link", { name: /^Carrito\s*2$/ }).first();
   await enlace.click();
   await expect(page).toHaveURL(/\/carrito$/);
-  await esperarCarritoCorregido(page);
+  await esperarCarritoCorregido(page, false);
 });
 
 test("la foto de una línea del carrito se ve entera, sin recortar", async ({ page }) => {

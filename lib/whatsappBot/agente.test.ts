@@ -296,11 +296,12 @@ test("dos veces un precio inventado → traspaso silencioso", async () => {
     texto(`Perdón, cuesta ${formatQ(654_321)}.`),
   ]);
   const r = await turno(cliente);
-  assert.deepEqual(r, {
-    tipo: "traspaso_silencioso",
-    motivo: "Respuesta descartada por la revisión",
-    causa: "revision",
-  });
+  assert.ok(r.tipo === "traspaso_silencioso");
+  assert.equal(r.causa, "revision");
+  assert.equal(r.motivo, "Respuesta descartada por la revisión");
+  // Lo que no salió, con su porqué, para leerlo en /admin/bot.
+  assert.equal(r.descartada?.texto, `Perdón, cuesta ${formatQ(654_321)}.`);
+  assert.match(r.descartada?.porque ?? "", /6,543\.21/);
 });
 
 test("repetir un precio de un turno anterior no dispara el reintento", async () => {
@@ -654,4 +655,51 @@ test("comoPedirBot: primero por el chat, y el sitio como otra opción", () => {
   const t = comoPedirBot("https://sonoro.gt/");
   assert.ok(t.indexOf("en esta misma conversación") < t.indexOf("nuestro sitio web"));
   assert.ok(t.endsWith("https://sonoro.gt/"));
+});
+
+test("revisión de sentido: solo si los montos pasan, con un reintento y lo último del cliente", async () => {
+  const vistos: string[][] = [];
+  const revisar = async (t: string, delCliente: string) => {
+    vistos.push([t, delCliente]);
+    return t.includes("mañana") ? "«mañana»: No prometa fechas." : null;
+  };
+  const { cliente, peticiones } = clienteFalso([
+    texto(`Cuesta ${formatQ(123_456)}, se lo llevo mañana.`),
+    texto("El tiempo de entrega varía según el departamento."),
+  ]);
+  const r = await turno(cliente, { revisar });
+  assert.equal(r.tipo, "texto");
+  // La primera la frenó la regla de montos: no se gastó una revisión en ella.
+  assert.deepEqual(vistos, [
+    ["El tiempo de entrega varía según el departamento.", cliente1[0].texto],
+  ]);
+  assert.equal(peticiones.length, 2);
+
+  const dos = clienteFalso([texto("Se lo llevo mañana."), texto("Mañana mismo, mañana.")]);
+  const s = await turno(dos.cliente, { revisar });
+  assert.ok(s.tipo === "traspaso_silencioso");
+  assert.match(JSON.stringify(dos.peticiones[1].messages.at(-1)), /No prometa fechas/);
+  assert.deepEqual(s.descartada, {
+    texto: "Mañana mismo, mañana.",
+    porque: "«mañana»: No prometa fechas.",
+  });
+});
+
+test("revisión de sentido: el mensaje de pasar_a_byron también pasa por ella", async () => {
+  const mensaje =
+    "Según nuestra documentación, el radio es compatible, pero antes de confirmarle al 100% permítame consultarle a nuestro instalador.";
+  const correr = async (veredicto: string | null) => {
+    const { cliente } = clienteFalso([
+      herramienta({
+        id: "p",
+        name: "pasar_a_byron",
+        input: { motivo: "Confirmar", pidio_persona: false, mensaje },
+      }),
+    ]);
+    const r = await turno(cliente, { revisar: async () => veredicto });
+    assert.ok(r.tipo === "traspaso");
+    return r.mensaje;
+  };
+  assert.equal(await correr(null), mensaje);
+  assert.equal(await correr("no"), undefined);
 });

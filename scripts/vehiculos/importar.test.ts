@@ -1,11 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import type { Celda } from "../catalogo/contrato.ts";
+import type { Vehiculo } from "../../lib/vehiculos/types.ts";
+import type { Celda, LibroCrudo } from "../catalogo/contrato.ts";
 import { importarVehiculos } from "./importar.ts";
-import { FILA_VALIDA, filaVehiculo, libroVehiculos } from "./libro-de-prueba.ts";
+import { FILA_VALIDA, filaVehiculo, LISTAS_DE_PRUEBA, libroVehiculos } from "./libro-de-prueba.ts";
 
 const ctx = { skusCatalogo: new Set(["KSM-8", "OEMBKT60", "OEMBKT69"]), anioActual: 2026 };
+
+/** El primer vehículo que publicaría ese libro. */
+function publicado(libro: LibroCrudo): Vehiculo {
+  const r = importarVehiculos(libro, ctx);
+  assert.ok(r.tipo === "listo" && r.archivo);
+  return r.archivo.vehiculos[0];
+}
 
 function fila(valores: Record<string, Celda> = {}): Celda[] {
   return filaVehiculo({ ...FILA_VALIDA, ...valores });
@@ -105,14 +113,15 @@ test("schemaVersion es 1", () => {
 
 test("perder de golpe una parte grande de lo publicado aborta, salvo que se acepte", () => {
   const libro = libroVehiculos({ vehiculos: [fila()] });
-  const r = importarVehiculos(libro, { ...ctx, publicadosAntes: 100 });
+  const cien = Array<Vehiculo>(100).fill(publicado(libro));
+  const r = importarVehiculos(libro, { ...ctx, publicados: cien });
   assert.ok(r.tipo === "abortar");
   assert.match(r.motivos[0], /hoy hay 100: faltan 99/);
   assert.equal(
-    importarVehiculos(libro, { ...ctx, publicadosAntes: 100, aceptarBaja: true }).tipo,
+    importarVehiculos(libro, { ...ctx, publicados: cien, aceptarBaja: true }).tipo,
     "listo",
   );
-  assert.equal(importarVehiculos(libro, { ...ctx, publicadosAntes: 1 }).tipo, "listo");
+  assert.equal(importarVehiculos(libro, { ...ctx, publicados: cien.slice(0, 1) }).tipo, "listo");
 });
 
 test("un accesorio con #N/A rechaza la fila: vacío querría decir «cabe»", () => {
@@ -126,14 +135,40 @@ test("un accesorio con #N/A rechaza la fila: vacío querría decir «cabe»", ()
   assert.match(r.reporte, /accesorio_1: la celda tiene un error de la hoja/);
 });
 
-test("perder de golpe los accesorios aborta aunque estén todos los vehículos", () => {
-  const r = importarVehiculos(libroVehiculos(), { ...ctx, accesoriosAntes: 100 });
+test("vaciar una columna aborta aunque estén todos los vehículos, y dice cuál", () => {
+  const modelos = Array.from({ length: 60 }, (_, i) => `Modelo ${i}`);
+  // Seis de sesenta: lejos del 20 % de los accesorios.
+  const conTercera = (i: number, accesorio_3: Celda): Record<string, Celda> =>
+    i < 6
+      ? {
+          ubicacion_2: "Adelante",
+          medida_2: '5.25"',
+          ubicacion_3: "Bandeja trasera",
+          medida_3: '6x9"',
+          accesorio_3,
+        }
+      : {};
+  const libro = (accesorio: Celda, extra: Record<string, Celda> = {}) =>
+    libroVehiculos({
+      listas: [...LISTAS_DE_PRUEBA, ["Adelante", null]],
+      vehiculos: modelos.map((modelo, i) =>
+        fila({ modelo, ...conTercera(i, accesorio), ...extra }),
+      ),
+    });
+  const bueno = importarVehiculos(libro("otro"), ctx);
+  assert.ok(bueno.tipo === "listo" && bueno.archivo);
+  const conPublicados = { ...ctx, publicados: bueno.archivo.vehiculos };
+
+  assert.equal(importarVehiculos(libro("otro"), conPublicados).tipo, "listo");
+  const r = importarVehiculos(libro(null), conPublicados);
   assert.ok(r.tipo === "abortar");
-  assert.match(r.motivos[0], /accesorio_N/);
-  const aceptada = importarVehiculos(libroVehiculos(), {
-    ...ctx,
-    accesoriosAntes: 100,
-    aceptarBaja: true,
-  });
-  assert.equal(aceptada.tipo, "listo");
+  assert.equal(r.motivos.length, 1);
+  assert.match(r.motivos[0], /«accesorio_3» publicaría 0 dato\(s\) y hoy hay 6/);
+  assert.equal(
+    importarVehiculos(libro(null), { ...conPublicados, aceptarBaja: true }).tipo,
+    "listo",
+  );
+  const sinRadio = importarVehiculos(libro("otro", { radio_2din: null }), conPublicados);
+  assert.ok(sinRadio.tipo === "abortar");
+  assert.match(sinRadio.motivos[0], /«radio_2din»/);
 });

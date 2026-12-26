@@ -215,3 +215,10 @@ test("sumarPrecios: une sin repetir, lo repetido pasa al final y cada lista se c
   assert.deepEqual(r.productos.slice(0, 1), [2]);
   assert.deepEqual(r.productos.slice(-2), [5000, 5001]);
 });
+
+test("devolver borra la respuesta descartada", () => {
+  const conByron = pasarAByron(aplicarEvento(null, { tipo: "devolver" }, AHORA).estado, "x", AHORA);
+  const e = { ...conByron, descartada: { texto: "a", porque: "b" } };
+  assert.equal("descartada" in aplicarEvento(e, { tipo: "devolver" }, AHORA).estado, false);
+  assert.ok(e.descartada);
+});

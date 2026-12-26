@@ -25,7 +25,7 @@ import type {
 import type { EntradaHistorial } from "./almacen.ts";
 import type { ContextoBot } from "./catalogo.ts";
 import type { ConfigBot } from "./config.ts";
-import type { PreciosDelChat } from "./dueno.ts";
+import type { PreciosDelChat, RespuestaDescartada } from "./dueno.ts";
 import { ejecutarHerramienta, HERRAMIENTAS } from "./herramientas.ts";
 import {
   ETIQUETA_SISTEMA,
@@ -63,6 +63,8 @@ export type ResultadoTurno =
       tipo: "traspaso_silencioso";
       motivo: string;
       causa: CausaSilencio;
+      /** Solo con la causa «revision»: lo que no se envió y por qué. */
+      descartada?: RespuestaDescartada;
       /** Solo con un error: el estado HTTP, si lo hubo. */
       status?: number;
       /** Solo con un error: el `type` del error de la API, o el nombre del error. */
@@ -199,12 +201,14 @@ export async function responderTurno(e: {
   preciosPrevios: PreciosDelChat;
   ahora: Date;
   cliente: ClienteClaude;
+  /** La revisión de sentido (revision.ts), ya con su cliente; sin ella, solo la de montos. */
+  revisar?: (texto: string, mensajeCliente: string) => Promise<string | null>;
 }): Promise<ResultadoTurno> {
   // Una línea al log por cada silencio: causa, estado y modelo. Nunca el
   // texto del cliente ni el de la respuesta.
   const callar = (
     causa: CausaSilencio,
-    extra: { status?: number; errorTipo?: string } = {},
+    extra: { status?: number; errorTipo?: string; descartada?: RespuestaDescartada } = {},
   ): ResultadoTurno => {
     console.error(
       `[bot] traspaso silencioso causa=${causa} status=${extra.status ?? "-"} ` +
@@ -230,6 +234,13 @@ export async function responderTurno(e: {
   const deLasPersonas = e.historial
     .filter((h) => h.autor !== "bot")
     .flatMap((h) => montosDeLaPersona(h.texto));
+
+  const ultimoDelCliente = e.historial.findLast((h) => h.autor === "cliente")?.texto ?? "";
+  /** La corrección que pide lo que se va a enviar, o null: primero lo exacto, después el sentido. */
+  const correccionDe = async (texto: string): Promise<string | null> =>
+    revisarRespuesta(texto, { productos, otros: new Set([...otros, ...deLasPersonas]) }) ??
+    (await e.revisar?.(texto, ultimoDelCliente)) ??
+    null;
 
   const messages: BetaMessageParam[] = [
     ...historia,
@@ -264,12 +275,7 @@ export async function responderTurno(e: {
         if (traspaso) {
           const mensaje = mensajeTraspaso(traspaso.input);
           // Sin reintento: si no pasa la revisión, sale la frase fija.
-          const sirve =
-            mensaje !== null &&
-            revisarRespuesta(mensaje, {
-              productos,
-              otros: new Set([...otros, ...deLasPersonas]),
-            }) === null;
+          const sirve = mensaje !== null && (await correccionDe(mensaje)) === null;
           return {
             tipo: "traspaso",
             motivo: motivoValido(traspaso.input),
@@ -312,10 +318,7 @@ export async function responderTurno(e: {
       const texto = textoDe(respuesta.content);
       if (!texto) return callar("sin_texto");
 
-      const correccion = revisarRespuesta(texto, {
-        productos,
-        otros: new Set([...otros, ...deLasPersonas]),
-      });
+      const correccion = await correccionDe(texto);
       if (correccion === null) {
         return {
           tipo: "texto",
@@ -323,7 +326,9 @@ export async function responderTurno(e: {
           precios: { productos: unicos(productos), otros: unicos(otros) },
         };
       }
-      if (reintentado) return callar("revision");
+      if (reintentado) {
+        return callar("revision", { descartada: { texto, porque: correccion } });
+      }
       reintentado = true;
 
       // Un solo reintento: la respuesta rechazada no se repite y la corrección

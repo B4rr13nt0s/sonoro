@@ -23,63 +23,72 @@
     "slug": "memphis-nano-10spx",
     "nombre": "Subwoofer amplificado de 10\" NANO 10SPX",
     "motivo": "Código corregido a NANO10SPX en el libro (octubre de 2026): cambió el sku y con él el slug.",
-    "reemplazo": "memphis-nano10spx"
+    "reemplazo": "memphis-nano10spx",
+    "codigoCorregido": true
   },
   {
     "sku": "STAGE 245F",
     "slug": "jbl-stage-245f",
     "nombre": "Bocinas coaxiales de 4\" STAGE2 45F",
     "motivo": "Código corregido a STAGE2 45F en el libro (octubre de 2026): cambió el sku y con él el slug.",
-    "reemplazo": "jbl-stage2-45f"
+    "reemplazo": "jbl-stage2-45f",
+    "codigoCorregido": true
   },
   {
     "sku": "CLASSIC BULK KIT",
     "slug": "soundskins-classic-bulk-kit",
     "nombre": "Classic - Rollo a granel",
     "motivo": "Código corregido a CLASSIC BLACK en el libro (octubre de 2026): cambió el sku y con él el slug.",
-    "reemplazo": "soundskins-classic-black-kit"
+    "reemplazo": "soundskins-classic-black-kit",
+    "codigoCorregido": true
   },
   {
     "sku": "CLASSIC LITE BK",
     "slug": "soundskins-classic-lite-bk",
     "nombre": "Classic Lite - Negro",
     "motivo": "Código corregido a CLASSIC LITE BLACK en el libro (octubre de 2026): cambió el sku y con él el slug.",
-    "reemplazo": "soundskins-classic-lite-black"
+    "reemplazo": "soundskins-classic-lite-black",
+    "codigoCorregido": true
   },
   {
     "sku": "SSK HTSHLD",
     "slug": "soundskins-ssk-htshld",
     "nombre": "Heat Shield - Barrera térmica",
     "motivo": "Código corregido a HEAT SHIELD en el libro (octubre de 2026): cambió el sku y con él el slug.",
-    "reemplazo": "soundskins-ssk-heat-shield"
+    "reemplazo": "soundskins-ssk-heat-shield",
+    "codigoCorregido": true
   },
   {
     "sku": "SS PRO1",
     "slug": "soundskins-ss-pro1",
     "nombre": "SoundSkins Pro - Lámina de tres capas",
     "motivo": "Código corregido a PRO DOOR KIT en el libro (octubre de 2026): cambió el sku y con él el slug.",
-    "reemplazo": "soundskins-pro-door-kit"
+    "reemplazo": "soundskins-pro-door-kit",
+    "codigoCorregido": true
   },
   {
     "sku": "WAVY",
     "slug": "soundskins-wavy",
     "nombre": "Wavy - Espuma acústica de 8 mm",
     "motivo": "Código corregido a WAVY FOAM en el libro (octubre de 2026): cambió el sku y con él el slug.",
-    "reemplazo": "soundskins-wavy-foam"
+    "reemplazo": "soundskins-wavy-foam",
+    "codigoCorregido": true
   },
   {
     "sku": "TAPE",
     "slug": "soundskins-tape",
     "nombre": "Foam Tape - Cinta de espuma acústica",
     "motivo": "Código corregido a SILENT TAPE en el libro (octubre de 2026): cambió el sku y con él el slug.",
-    "reemplazo": "soundskins-silent-tape"
+    "reemplazo": "soundskins-silent-tape",
+    "codigoCorregido": true
   },
   {
     "sku": "SPK RINGS V3",
     "slug": "soundskins-spk-rings-v3",
     "nombre": "Rings V3 - Kit de sellado para bocinas",
     "motivo": "Código corregido a SPEAKER RINGS en el libro (octubre de 2026); el slug no cambió.",
-    "reemplazo": "soundskins-spk-rings-v3"
+    "reemplazo": "soundskins-spk-rings-v3",
+    "codigoCorregido": true
   },
   {
     "sku": "CVP10D4",
@@ -92,6 +101,7 @@
     "slug": "memphis-msa1",
     "nombre": "Tweeters MSeries de 1\" MSA1",
     "motivo": "Código corregido a MSA1V en el libro (diciembre de 2026): cambió el sku y con él el slug.",
-    "reemplazo": "memphis-msa1v"
+    "reemplazo": "memphis-msa1v",
+    "codigoCorregido": true
   }
 ]

@@ -182,3 +182,46 @@ test("revisarEntrada: la regla que comparten reconcile() y addItem()", () => {
   const disponible = entrada({});
   assert.deepEqual(revisarEntrada(disponible), { entrada: disponible });
 });
+
+test("reconcile: un código corregido cambia la línea en vez de quitarla", () => {
+  const catalogo: CatalogoSku[] = [
+    {
+      sku: "MSA1V",
+      activo: true,
+      disponibilidad: "disponible",
+      precioCents: 80000,
+      codigosAnteriores: ["MSA1"],
+      nombre: "Tweeters MSA1V",
+    },
+  ];
+  const vieja = item({ sku: "MSA1", nombreSnapshot: "Tweeters MSA1", unitPriceCents: 70000 });
+  const { cart, cambios } = reconcile(carrito([vieja]), catalogo);
+  assert.deepEqual(
+    cart.items.map((i) => [i.sku, i.nombreSnapshot, i.unitPriceCents]),
+    [["MSA1V", "Tweeters MSA1V", 80000]],
+  );
+  assert.deepEqual(
+    cambios.map((c) => [c.tipo, c.sku]),
+    [
+      ["codigo_corregido", "MSA1"],
+      ["precio_actualizado", "MSA1V"],
+    ],
+  );
+
+  // Con el nuevo ya en el carrito, queda una sola línea, con el tope de siempre.
+  const nueva = item({ sku: "MSA1V", unitPriceCents: 80000, qty: 60 });
+  const juntas = reconcile(carrito([nueva, { ...vieja, qty: 50 }]), catalogo);
+  assert.deepEqual(
+    juntas.cart.items.map((i) => [i.sku, i.qty, i.unitPriceCents]),
+    [["MSA1V", 99, 80000]],
+  );
+
+  // Si ese producto además se agotó, solo se avisa eso.
+  const agotado = catalogo.map((p) => ({ ...p, disponibilidad: "agotado" as const }));
+  const sinEl = reconcile(carrito([vieja]), agotado);
+  assert.deepEqual(sinEl.cart.items, []);
+  assert.deepEqual(
+    sinEl.cambios.map((c) => c.tipo),
+    ["eliminado_agotado"],
+  );
+});

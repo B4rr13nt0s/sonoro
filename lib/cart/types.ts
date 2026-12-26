@@ -62,4 +62,9 @@ export type CatalogoSku = {
   activo: boolean;
   disponibilidad: Disponibilidad;
   precioCents: number;
+  // Solo en un producto cuyo código se corrigió en el libro: los códigos con que
+  // se vendió antes, para que una línea guardada con uno de ellos siga siendo
+  // este producto, y su nombre de hoy, que trae el código nuevo.
+  codigosAnteriores?: string[];
+  nombre?: string;
 };

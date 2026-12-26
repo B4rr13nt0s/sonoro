@@ -190,6 +190,29 @@ test.describe("carrusel 3D: un modelo que no baja a la primera", () => {
   });
 });
 
+test.describe("carrusel 3D: el decoder de Draco no baja a la primera", () => {
+  test.use({
+    viewport: { width: 1280, height: 1200 },
+    contextOptions: { reducedMotion: "reduce" },
+  });
+
+  test("se vuelve a pedir y el modelo sale", async ({ page }) => {
+    let pedidos = 0;
+    await page.route("**/draco/*.wasm", (r) => {
+      pedidos += 1;
+      return pedidos === 1 ? r.abort() : r.continue();
+    });
+    await page.goto("/");
+    await expect
+      .poll(async () => (await modeloEnCuadro(page)).fraccion, { timeout: 60_000 })
+      .toBeGreaterThan(HAY_MODELO);
+    // El modelo, no la imagen estática.
+    await expect(page.locator(`${CAJA} canvas`)).toBeVisible();
+    await expect(page.locator(`${CAJA} img`)).toHaveCount(0);
+    expect(pedidos).toBeGreaterThan(1);
+  });
+});
+
 test.describe("carrusel 3D: con prefers-reduced-motion", () => {
   test.use({
     viewport: { width: 1280, height: 1200 },

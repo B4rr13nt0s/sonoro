@@ -6,6 +6,7 @@ import { crearAlmacenUpstash } from "@/lib/whatsappBot/almacen.ts";
 import { cargarContextoBot } from "@/lib/whatsappBot/catalogo.ts";
 import { leerEntornoBot, type EntornoBot } from "@/lib/whatsappBot/config.ts";
 import { datosNegocio } from "@/lib/whatsappBot/instrucciones.ts";
+import { revisarSentido, revisionActiva } from "@/lib/whatsappBot/revision.ts";
 import { enviarTexto } from "@/lib/whatsappBot/zernio.ts";
 import type { Dependencias } from "@/lib/whatsappBot/procesar.ts";
 import {
@@ -41,14 +42,22 @@ function dependenciasReales(inicio: number): (entorno: EntornoBot) => Dependenci
     almacen: crearAlmacenUpstash(),
     entorno,
     enviar: (destino, texto) => enviarTexto(destino, texto, entorno),
-    turno: async (e) =>
-      responderTurno({
+    turno: async (e) => {
+      const cliente = clienteConPlazo(clienteAnthropic(), venceClaude(inicio));
+      return responderTurno({
         ...e,
         // Memorizado por proceso (catalogo.ts): el catálogo no cambia entre deploys.
         ctx: await cargarContextoBot(),
         negocio: datosNegocio(process.env),
-        cliente: clienteConPlazo(clienteAnthropic(), venceClaude(inicio)),
-      }),
+        cliente,
+        ...(revisionActiva(process.env)
+          ? {
+              revisar: (texto: string, mensajeCliente: string) =>
+                revisarSentido({ texto, mensajeCliente, cliente }),
+            }
+          : {}),
+      });
+    },
     esperar: (ms) => new Promise((r) => setTimeout(r, ms)),
     ahora: () => new Date(),
   });

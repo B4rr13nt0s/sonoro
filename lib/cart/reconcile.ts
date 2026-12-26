@@ -14,12 +14,14 @@
 // carrito corregido. Lo bajo pedido sí se puede pedir y
 // no es un cambio: /carrito lo lee de la disponibilidad actual
 // (useCart().disponibilidadPorSku).
-import type { Cart, CartItem, CatalogoSku } from "./types.ts";
+import { MAX_CANTIDAD_POR_LINEA, type Cart, type CartItem, type CatalogoSku } from "./types.ts";
 
 export type CambioCarrito =
   | { tipo: "eliminado_no_existe"; sku: string; nombreSnapshot: string }
   | { tipo: "eliminado_inactivo"; sku: string; nombreSnapshot: string }
   | { tipo: "eliminado_agotado"; sku: string; nombreSnapshot: string }
+  // `sku` es el código viejo: el nuevo puede traer además su cambio de precio.
+  | { tipo: "codigo_corregido"; sku: string; nombreSnapshot: string; skuNuevo: string }
   | {
       tipo: "precio_actualizado";
       sku: string;
@@ -52,6 +54,48 @@ export function revisarEntrada(
   return { entrada };
 }
 
+/** Los códigos que conoce el catálogo, también los que un producto llevó antes. */
+export function codigosConocidos(catalogo: readonly CatalogoSku[]): Set<string> {
+  return new Set(catalogo.flatMap((p) => [p.sku, ...(p.codigosAnteriores ?? [])]));
+}
+
+/**
+ * Las líneas con el código de hoy. Una guardada con un código que se corrigió
+ * es el mismo producto: cambia de código en vez de salir como «ya no está a la
+ * venta». Si el carrito ya traía el nuevo, las dos quedan en una.
+ */
+function conCodigosDeHoy(
+  items: readonly CartItem[],
+  porSku: ReadonlyMap<string, CatalogoSku>,
+  catalogo: readonly CatalogoSku[],
+  cambios: CambioCarrito[],
+): CartItem[] {
+  const corregidos = new Map(
+    catalogo.flatMap((p) => (p.codigosAnteriores ?? []).map((viejo) => [viejo, p] as const)),
+  );
+  const lineas = new Map<string, CartItem>();
+  for (const item of items) {
+    const actual = porSku.has(item.sku) ? undefined : corregidos.get(item.sku);
+    if (actual && !("motivo" in revisarEntrada(actual))) {
+      cambios.push({
+        tipo: "codigo_corregido",
+        sku: item.sku,
+        nombreSnapshot: item.nombreSnapshot,
+        skuNuevo: actual.sku,
+      });
+    }
+    const linea = actual
+      ? { ...item, sku: actual.sku, nombreSnapshot: actual.nombre ?? item.nombreSnapshot }
+      : item;
+    const previa = lineas.get(linea.sku);
+    lineas.set(
+      linea.sku,
+      previa ? { ...previa, qty: Math.min(MAX_CANTIDAD_POR_LINEA, previa.qty + linea.qty) } : linea,
+    );
+  }
+  return [...lineas.values()];
+}
+
 export function reconcile(
   cart: Cart,
   catalogo: CatalogoSku[],
@@ -59,29 +103,32 @@ export function reconcile(
   const porSku = new Map(catalogo.map((p) => [p.sku, p]));
   const cambios: CambioCarrito[] = [];
 
-  const items = cart.items.reduce<CartItem[]>((acumulado, item) => {
-    const revision = revisarEntrada(porSku.get(item.sku));
-    if ("motivo" in revision) {
-      cambios.push({ tipo: revision.motivo, sku: item.sku, nombreSnapshot: item.nombreSnapshot });
-      return acumulado;
-    }
-    const actual = revision.entrada;
+  const items = conCodigosDeHoy(cart.items, porSku, catalogo, cambios).reduce<CartItem[]>(
+    (acumulado, item) => {
+      const revision = revisarEntrada(porSku.get(item.sku));
+      if ("motivo" in revision) {
+        cambios.push({ tipo: revision.motivo, sku: item.sku, nombreSnapshot: item.nombreSnapshot });
+        return acumulado;
+      }
+      const actual = revision.entrada;
 
-    if (actual.precioCents !== item.unitPriceCents) {
-      cambios.push({
-        tipo: "precio_actualizado",
-        sku: item.sku,
-        nombreSnapshot: item.nombreSnapshot,
-        precioAnteriorCents: item.unitPriceCents,
-        precioActualCents: actual.precioCents,
-      });
-      acumulado.push({ ...item, unitPriceCents: actual.precioCents });
-      return acumulado;
-    }
+      if (actual.precioCents !== item.unitPriceCents) {
+        cambios.push({
+          tipo: "precio_actualizado",
+          sku: item.sku,
+          nombreSnapshot: item.nombreSnapshot,
+          precioAnteriorCents: item.unitPriceCents,
+          precioActualCents: actual.precioCents,
+        });
+        acumulado.push({ ...item, unitPriceCents: actual.precioCents });
+        return acumulado;
+      }
 
-    acumulado.push(item);
-    return acumulado;
-  }, []);
+      acumulado.push(item);
+      return acumulado;
+    },
+    [],
+  );
 
   // Sin nada que corregir, el MISMO carrito y la misma lista vacía:
   // lib/cart/context.ts deriva esto en cada render, y un objeto nuevo cada

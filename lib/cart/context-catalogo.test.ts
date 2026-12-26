@@ -141,3 +141,35 @@ test("si la descarga falla, el carrito queda como estaba; /carrito trae el suyo"
   assert.equal(carrito().catalogoListo, true);
   assert.equal(carrito().items[0].unitPriceCents, 245000);
 });
+
+test("si la última descarga falló, lo que el catálogo no conoce no se da por retirado", async (t) => {
+  const carrito = await montar(t, [linea("RECIEN-PUBLICADO", 50000), linea("SUBIO", 200000)], () =>
+    Promise.reject(new Error("sin red")),
+  );
+  await act(async () => {
+    carrito().recibirCatalogo(CATALOGO);
+    carrito().marcarSinDescarga(true);
+  });
+  // El precio que sí se conoce se corrige igual.
+  assert.deepEqual(
+    carrito().cambios.map((c) => c.tipo),
+    ["precio_actualizado"],
+  );
+  await act(async () => carrito().descartarCambios());
+  assert.deepEqual(
+    loadCart().items.map((i) => [i.sku, i.unitPriceCents]),
+    [
+      ["RECIEN-PUBLICADO", 50000],
+      ["SUBIO", 245000],
+    ],
+  );
+  // Con una descarga buena que no lo trae, sí.
+  await act(async () => {
+    carrito().recibirCatalogo([...CATALOGO]);
+    carrito().marcarSinDescarga(false);
+  });
+  assert.deepEqual(
+    carrito().cambios.map((c) => c.tipo),
+    ["eliminado_no_existe"],
+  );
+});

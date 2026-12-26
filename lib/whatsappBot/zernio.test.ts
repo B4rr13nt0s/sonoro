@@ -114,7 +114,7 @@ test("4xx/5xx → lanza con estado, error.code y error.type, sin el texto, el n�
     );
     try {
       await assert.rejects(
-        enviarTexto({ numero: "50255551234" }, "texto secreto", entorno),
+        enviarTexto({ numero: "50255551234" }, "texto secreto", entorno, 0),
         (error: Error) => {
           assert.match(error.message, new RegExp(String(estado)));
           assert.match(error.message, /1234/);
@@ -201,6 +201,47 @@ test("un rechazo claro (400, otro 409) no se reintenta", async () => {
         (error: Error) => error.name !== ENVIO_INCIERTO,
       );
       assert.equal(f.claves.length, 1);
+    } finally {
+      f.restaurar();
+    }
+  }
+});
+
+test("una falla pasajera (429, 503) se reintenta con la misma clave, y si sigue no es incierta", async () => {
+  for (const estado of [429, 503]) {
+    const falla = new Response("{}", { status: estado });
+    const pasajera = conFetchEnOrden([
+      falla,
+      new Response(JSON.stringify(RESPUESTA_OK), { status: 200 }),
+    ]);
+    try {
+      assert.equal(await enviarTexto(DESTINO, "Hola", entorno, 0), "wamid.X");
+      assert.equal(new Set(pasajera.claves).size, 1);
+    } finally {
+      pasajera.restaurar();
+    }
+    const siempre = conFetchEnOrden([falla]);
+    try {
+      await assert.rejects(
+        enviarTexto(DESTINO, "Hola", entorno, 0),
+        (error: Error) => error.name !== ENVIO_INCIERTO && error.message.includes(String(estado)),
+      );
+      assert.equal(siempre.claves.length, 3);
+    } finally {
+      siempre.restaurar();
+    }
+  }
+});
+
+test("un 500 o un 502 deja en duda si salió, aunque el intento siguiente se rechace claro", async () => {
+  for (const estados of [[500], [502], [502, 429], [500, 400]]) {
+    const f = conFetchEnOrden(estados.map((status) => new Response("{}", { status })));
+    try {
+      await assert.rejects(
+        enviarTexto(DESTINO, "Hola", entorno, 0),
+        (error: Error) => error.name === ENVIO_INCIERTO,
+        estados.join(),
+      );
     } finally {
       f.restaurar();
     }

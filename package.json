@@ -21,6 +21,7 @@
     "fotos:logos": "tsx scripts/fotos/logos-marcas.mjs",
     "fotos:preparar": "tsx scripts/fotos/preparar.ts",
     "bot:evaluar": "tsx --env-file-if-exists=.env.local scripts/bot/evaluar.ts",
+    "bot:medir": "tsx --env-file-if-exists=.env.local scripts/bot/medir.ts",
     "bot:conectar": "tsx --env-file-if-exists=.env.local scripts/bot/conectar-zernio.ts",
     "prepare": "husky"
   },

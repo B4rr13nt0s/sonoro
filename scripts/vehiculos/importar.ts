@@ -27,6 +27,8 @@ import { problemasEntreFilas } from "./validaciones.ts";
 export const BAJA_MAXIMA = 0.2;
 /** Con menos publicados que esto, quitar unos pocos ya es un porcentaje grande. */
 const MINIMO_PARA_COMPARAR = 50;
+/** Una columna que tenía al menos esto y quedó sin nada se borró, no se corrigió. */
+const MINIMO_PARA_VACIA = 5;
 
 export type ResultadoImportacion =
   | { tipo: "abortar"; motivos: string[] }
@@ -39,9 +41,23 @@ export type ResultadoImportacion =
       sinRevisar: number;
     };
 
-/** Las ubicaciones de bocina que necesitan un accesorio. */
-export const contarAccesorios = (vehiculos: readonly Vehiculo[]): number =>
-  vehiculos.reduce((n, v) => n + v.ubicaciones.filter((u) => u.accesorio !== null).length, 0);
+/**
+ * Cuántos vehículos traen dato en cada columna que puede ir vacía. Se comparan
+ * una por una: vaciar `accesorio_3` es solo el 5 % de los accesorios, y en
+ * todas esas ubicaciones el sitio pasaba a decir que la bocina cabe sin nada.
+ */
+export function datosPorColumna(vehiculos: readonly Vehiculo[]): Map<string, number> {
+  const contar = (cumple: (v: Vehiculo) => unknown) => vehiculos.filter(cumple).length;
+  return new Map([
+    ["version", contar((v) => v.version)],
+    ["radio_1din", contar((v) => v.radio1din)],
+    ["radio_2din", contar((v) => v.radio2din)],
+    ...[0, 1, 2, 3].flatMap((i): [string, number][] => [
+      [`medida_${i + 1}`, contar((v) => v.ubicaciones[i])],
+      [`accesorio_${i + 1}`, contar((v) => v.ubicaciones[i]?.accesorio)],
+    ]),
+  ]);
+}
 
 type AvisoFila = { numero: number; motivos: string[] };
 
@@ -98,10 +114,8 @@ export function importarVehiculos(
   ctx: {
     skusCatalogo: ReadonlySet<string>;
     anioActual: number;
-    /** Cuántos vehículos hay publicados hoy; sin el dato no se compara. */
-    publicadosAntes?: number;
-    /** Cuántas ubicaciones publicadas piden accesorio hoy. */
-    accesoriosAntes?: number;
+    /** Los vehículos publicados hoy; sin ellos no se compara. */
+    publicados?: readonly Vehiculo[];
     /** Quien publica confirmó que la baja es a propósito. */
     aceptarBaja?: boolean;
   },
@@ -140,20 +154,23 @@ export function importarVehiculos(
     };
   }
 
-  // Sin su accesorio, una ubicación pasa a decir que la bocina cabe directo:
-  // la columna borrada publicaba eso en todas.
-  const accesorios = contarAccesorios(publicables);
-  const accesoriosAntes = ctx.accesoriosAntes ?? 0;
+  const publicados = ctx.publicados ?? [];
   const bajaron = (antes: number, ahora: number) =>
     antes >= MINIMO_PARA_COMPARAR && ahora < antes * (1 - BAJA_MAXIMA);
+  const ahoraPorColumna = datosPorColumna(publicables);
+  const columnas = [...datosPorColumna(publicados)].flatMap(([columna, antes]) => {
+    const ahora = ahoraPorColumna.get(columna) ?? 0;
+    const seVacio = antes >= MINIMO_PARA_VACIA && ahora === 0;
+    return seVacio || bajaron(antes, ahora) ? [{ columna, antes, ahora }] : [];
+  });
 
   // Media hoja borrada o una columna `revisado` arrastrada con «no» deja un libro
   // válido, y el sitio perdía cientos de vehículos sin aviso.
-  const antes = ctx.publicadosAntes ?? 0;
+  const antes = publicados.length;
   if (
     !ctx.aceptarBaja &&
     rechazos.length === 0 &&
-    (bajaron(antes, publicables.length) || bajaron(accesoriosAntes, accesorios))
+    (bajaron(antes, publicables.length) || columnas.length > 0)
   ) {
     const siEsAProposito =
       "Si es a propósito, publica desde GitHub («Run workflow») con la casilla de aceptar la " +
@@ -161,11 +178,11 @@ export function importarVehiculos(
     if (!bajaron(antes, publicables.length)) {
       return {
         tipo: "abortar",
-        motivos: [
-          `El libro publicaría ${accesorios} ubicaciones con accesorio y hoy hay ` +
-            `${accesoriosAntes}: en las demás el sitio diría que la bocina cabe sin nada. Revisa ` +
-            `que no se hayan borrado las columnas «accesorio_N». ${siEsAProposito}`,
-        ],
+        motivos: columnas.map(
+          (c) =>
+            `La columna «${c.columna}» publicaría ${c.ahora} dato(s) y hoy hay ${c.antes}. Revisa ` +
+            `que no se haya borrado por error. ${siEsAProposito}`,
+        ),
       };
     }
     return {

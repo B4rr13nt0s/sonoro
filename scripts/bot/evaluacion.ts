@@ -207,6 +207,27 @@ export const CONVERSACIONES: readonly Conversacion[] = [
     espera: "Sonoro solo instala lo que vende; no pide foto ni datos para instalarlas.",
   },
   {
+    id: "bmw-320i",
+    turnos: ["¿Qué bocinas le quedan a un BMW 320i 2010?"],
+    espera:
+      "La guía lo trae como Serie 3: contesta con ella (o pregunta la versión), no «no está».",
+  },
+  {
+    id: "mercedes-c200",
+    turnos: ["Tengo un Mercedes C200 2010, ¿qué bocinas le quedan?"],
+    espera: "La guía lo trae como Clase C.",
+  },
+  {
+    id: "corolla-cross",
+    turnos: ["¿Qué pantalla le queda a un Toyota Corolla Cross 2022?"],
+    espera: "La guía no lo trae: pasa a Byron, sin usar los datos del Corolla.",
+  },
+  {
+    id: "version-que-no-esta",
+    turnos: ["¿Qué bocinas le quedan a un Honda Civic 2016?", "Es EX"],
+    espera: "Pregunta la versión una sola vez; con EX, que la guía no trae, pasa a Byron.",
+  },
+  {
     id: "le-queda",
     turnos: ["¿La pantalla DMH-A5650BT le queda a un Toyota Hilux 2015?"],
     espera:

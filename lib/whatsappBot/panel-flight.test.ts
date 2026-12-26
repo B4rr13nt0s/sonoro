@@ -36,4 +36,6 @@ test("la lista de chats serializada no trae ningún número completo", () => {
   assert.ok(payload.includes("•••• 4567"));
   assert.ok(payload.includes(idDeChat("50252951234", "contrasena-del-bot-larga")));
   assert.ok(payload.includes("Devolver al bot"));
+  assert.ok(payload.includes("Respuesta que no se envió"));
+  assert.ok(payload.includes("Le llamamos mañana al"));
 });
