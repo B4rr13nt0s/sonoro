@@ -8,6 +8,7 @@ import {
   ampliarRegistro,
   detectarAlertas,
   retiradosEnElLibro,
+  revisarMarcas,
   skusPublicadosAusentes,
   type Retirado,
 } from "./alertas.ts";
@@ -173,4 +174,32 @@ test("alertasDeUsos: avisa si un título nombra un uso sin productos, y al revé
 
 test("alertasDeUsos: sin avisos cuando los títulos y el catálogo coinciden", () => {
   assert.deepEqual(alertasDeUsos(TODOS_LOS_PRODUCTOS), []);
+});
+
+test("una marca mal escrita aborta; una de verdad nueva solo se avisa", () => {
+  const una = (marca: string) => revisarMarcas([{ sku: "X1", marca }]);
+  for (const mal of [
+    "Memphiss",
+    "Menphis",
+    "MEMPHIS",
+    "Rockford",
+    "Memphis Audio",
+    "Fosgate",
+    "Vega",
+    "Rockford F.",
+  ]) {
+    const { errores, alertas } = una(mal);
+    assert.equal(errores.length, 1, mal);
+    assert.match(errores[0], /X1/);
+    assert.deepEqual(alertas, []);
+  }
+  // «JL» es otra marca, no un «JBL» mal escrito.
+  assert.match(una("JL").alertas[0], /se parece a "JBL"/);
+  assert.deepEqual(revisarMarcas([{ sku: "X1", marca: "Menphis", activo: false }]).errores, []);
+  for (const nueva of ["Kicker", "Alpine", "Sony", "Hertz", "JL", "Focus"]) {
+    const { errores, alertas } = una(nueva);
+    assert.deepEqual(errores, [], nueva);
+    assert.equal(alertas.length, 1, nueva);
+  }
+  assert.deepEqual(revisarMarcas(TODOS_LOS_PRODUCTOS), { errores: [], alertas: [] });
 });

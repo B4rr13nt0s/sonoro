@@ -16,6 +16,7 @@ import {
   type UbicacionVehiculo,
   type Vehiculo,
 } from "../../lib/vehiculos/types.ts";
+import { celdasIlegibles } from "../catalogo/contrato.ts";
 import type { FilaVehiculoCruda, Listas } from "./contrato.ts";
 
 export interface FilaVehiculo {
@@ -60,7 +61,7 @@ function partirMedidas(valor: string): string[] {
 
 export function normalizarFilaVehiculo(fila: FilaVehiculoCruda, ctx: ContextoFila): ResultadoFila {
   const { celdas, numero } = fila;
-  const motivos: string[] = [];
+  const motivos: string[] = celdasIlegibles(celdas);
 
   const crudoRevisado = texto(celdas.revisado).toLowerCase();
   let revisado: boolean | null = null;

@@ -65,7 +65,13 @@ function lista(nombre: string): string[] {
 
 const CAMPOS_LISTA = Object.keys(VALUE_LABELS) as CampoLista[];
 
-test("LISTAS: la hoja no trae una lista que el código no conozca", () => {
+// Cuidan el código contra la hoja, y corren en el CI. Al publicar no: quien
+// publica puede ordenar LISTAS (las notas de abajo se mezclan con los valores) y
+// no puede arreglar el código; los valores de los productos ya los valida el
+// importador.
+const DE_LISTAS = { skip: process.env.PUBLICANDO === "1" && "al publicar no frena" };
+
+test("LISTAS: la hoja no trae una lista que el código no conozca", DE_LISTAS, () => {
   const conocidas = new Set<string>([
     "marca", // abierta: se agrega una marca escribiéndola, sin cambio de código
     "categoria",
@@ -84,7 +90,7 @@ test("LISTAS: la hoja no trae una lista que el código no conozca", () => {
   }
 });
 
-test("LISTAS: categoria_uso solo combina usos que el esquema conoce", () => {
+test("LISTAS: categoria_uso solo combina usos que el esquema conoce", DE_LISTAS, () => {
   const usos = new Set<string>(USOS);
   for (const valor of lista("categoria_uso")) {
     for (const uso of valor.split(",").map((u) => u.trim())) {
@@ -93,7 +99,7 @@ test("LISTAS: categoria_uso solo combina usos que el esquema conoce", () => {
   }
 });
 
-test("LISTAS: todo valor de los campos de lista tiene traducción", () => {
+test("LISTAS: todo valor de los campos de lista tiene traducción", DE_LISTAS, () => {
   for (const campo of CAMPOS_LISTA) {
     const tabla: Record<string, string> = VALUE_LABELS[campo];
     for (const valor of lista(campo)) {
@@ -102,7 +108,7 @@ test("LISTAS: todo valor de los campos de lista tiene traducción", () => {
   }
 });
 
-test("LISTAS: VALUE_LABELS no traduce valores que no están en la hoja", () => {
+test("LISTAS: VALUE_LABELS no traduce valores que no están en la hoja", DE_LISTAS, () => {
   // El sentido inverso: una clave con typo («coaxial-2V») o de un valor que
   // salió de LISTAS dejaría el valor real sin traducir sin que nada fallara.
   for (const campo of CAMPOS_LISTA) {
@@ -113,15 +119,19 @@ test("LISTAS: VALUE_LABELS no traduce valores que no están en la hoja", () => {
   }
 });
 
-test("LISTAS: medidas, impedancias y calibres coinciden con la hoja", () => {
-  assert.deepEqual([...MEDIDAS], lista("medida"));
-  assert.deepEqual(IMPEDANCIAS_OHM.map(String), lista("impedancia_ohm"));
-  assert.deepEqual(CALIBRES_AWG.map(String), lista("calibre_awg"));
+// Sin importar el orden: en la hoja se puede ordenar LISTAS de la A a la Z, y
+// estas pruebas corren al publicar.
+const sinOrden = (valores: readonly string[]) => [...valores].sort();
+
+test("LISTAS: medidas, impedancias y calibres coinciden con la hoja", DE_LISTAS, () => {
+  assert.deepEqual(sinOrden(MEDIDAS), sinOrden(lista("medida")));
+  assert.deepEqual(sinOrden(IMPEDANCIAS_OHM.map(String)), sinOrden(lista("impedancia_ohm")));
+  assert.deepEqual(sinOrden(CALIBRES_AWG.map(String)), sinOrden(lista("calibre_awg")));
 });
 
-test("LISTAS: disponibilidad y categorías coinciden con el esquema y el sitio", () => {
-  assert.deepEqual(lista("disponibilidad"), DisponibilidadSchema.options);
-  assert.deepEqual([...lista("categoria")].sort(), CATEGORIAS_SITIO.map((c) => c.nombre).sort());
+test("LISTAS: disponibilidad y categorías coinciden con el esquema y el sitio", DE_LISTAS, () => {
+  assert.deepEqual(sinOrden(lista("disponibilidad")), sinOrden(DisponibilidadSchema.options));
+  assert.deepEqual(sinOrden(lista("categoria")), sinOrden(CATEGORIAS_SITIO.map((c) => c.nombre)));
 });
 
 test("toda medida tiene equivalencia", () => {

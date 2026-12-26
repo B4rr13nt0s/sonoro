@@ -51,6 +51,7 @@ import {
   ampliarRegistro,
   detectarAlertas,
   retiradosEnElLibro,
+  revisarMarcas,
   skusPublicadosAusentes,
   type Retirado,
 } from "./catalogo/alertas.ts";
@@ -222,6 +223,19 @@ function main(): void {
   }
   const productosConFotos = productosValidos.filter((p) => p.imagenes.length > 0).length;
 
+  // Solo activos: un producto con activo=FALSE no aparece en ningún listado
+  // de cara al cliente, así que su conteo tampoco suma en brands.json ni en
+  // taxonomy.json — si no, «N productos» no coincide con la rejilla.
+  const productosActivos = productosValidos.filter((p) => p.activo);
+  const brands = agruparPor(productosActivos, (p) => p.marca);
+  const marcas = revisarMarcas(productosValidos);
+  const deMarcas = [...marcas.errores, ...colisionesDeSlug(brands)];
+  if (deMarcas.length > 0) {
+    // Al abortar no se escribe el reporte: las filas rechazadas van aquí.
+    abortar([...deMarcas, ...rechazos.map((r) => `${r.donde} (sku "${r.sku}"): ${r.detalle}`)]);
+    return;
+  }
+
   const huboCatalogoAnterior = existsSync(RUTA_CATALOG);
   const catalogoAnterior: Producto[] = huboCatalogoAnterior
     ? (JSON.parse(readFileSync(RUTA_CATALOG, "utf-8")) as Producto[])
@@ -240,22 +254,12 @@ function main(): void {
     ...resultadoFotos.ignorados,
     ...alertasDeFotos(diferenciasFotos),
     ...alertasDeUsos(productosValidos),
+    ...marcas.alertas,
   ];
   alertas.forEach((alerta) => console.warn(`⚠ ALERTA: ${alerta}`));
 
   const diffPrecios = calcularDiffPrecios(catalogoAnterior, productosValidos);
 
-  // Solo activos: un producto con activo=FALSE no aparece en ningún listado
-  // de cara al cliente, así que su conteo tampoco suma en brands.json ni en
-  // taxonomy.json — si no, «N productos» no coincide con la rejilla.
-  const productosActivos = productosValidos.filter((p) => p.activo);
-
-  const brands = agruparPor(productosActivos, (p) => p.marca);
-  const colisiones = colisionesDeSlug(brands);
-  if (colisiones.length > 0) {
-    abortar(colisiones);
-    return;
-  }
   // Categorías: lista fija de CATEGORIAS_SITIO, no agrupada dinámicamente
   // como las marcas — una categoría sin productos todavía sigue generando su
   // ruta estática con 0 productos en vez de devolver 404. El conteo suma los

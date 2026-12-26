@@ -104,6 +104,11 @@ edita el archivo y vuelve a pegarlo en el libro.
 | Llega un correo de ejecución fallida              | Abre la ejecución: el resumen trae el reporte (`import-errors.md`, `vehiculos-errores.md`). Corrige la fila en el libro y vuelve a pulsar. |
 | «El slug de … cambió … y no tiene redirección 301» | Un slug publicado no cambia sin su redirección. Deja el slug como estaba, o agrega la redirección en el código y vuelve a pulsar.   |
 | «La cuenta de servicio no tiene acceso al libro» | Comparte el libro con el correo de la cuenta de servicio como lector (paso 2).                                                    |
+| «Sheets la convirtió en número o fecha» o «en fecha» | Selecciona la celda, ponle **Formato → Número → Texto sin formato**, vuelve a escribir el dato y pulsa de nuevo. |
+| «marca "…": ¿es "…"?» | La marca está mal escrita en esa fila. Corrígela y vuelve a pulsar. Si es otra marca, hay que agregarla en el código. |
+| «la celda tiene un error de la hoja (#N/A)» | Una fórmula de esa celda falla. Corrígela, o escribe el dato a mano, y pulsa de nuevo. |
+| «El libro publicaría N ubicaciones con accesorio» | Revisa que no se hayan borrado las columnas «accesorio_N». Si es a propósito, lánzalo desde GitHub con la casilla de aceptar la baja. |
+| «El libro publicaría N vehículos y hoy hay M» | Revisa que no se hayan borrado filas ni cambiado «revisado». Si es a propósito, lánzalo desde GitHub con la casilla de aceptar la baja. |
 | La ejecución chocó al guardar en `main`           | Otro cambio entró al mismo tiempo. Vuelve a pulsar.                                                                                |
 
 Las fotos todavía no pasan por aquí: siguen en `assets/productos/` y `npm run fotos:preparar` (CLAUDE.md §

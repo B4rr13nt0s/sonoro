@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as XLSX from "xlsx";
 
-import { leerLibro, validarLibro, type Celda } from "./contrato.ts";
+import { celdasIlegibles, leerLibro, validarLibro, type Celda } from "./contrato.ts";
 import {
   COMUN,
   HOJAS_IGNORADAS,
@@ -197,4 +197,25 @@ test("validarLibro: dos slugs que solo difieren en mayúsculas son el mismo slug
   assert.deepEqual(ofensores, [
     'slug "memphis-aaa-1" duplicado: AMPLIFICADORES fila 2, RECEPTORES fila 2',
   ]);
+});
+
+test("leerLibro: una fórmula con error y una fecha no pasan por vacías ni por número", () => {
+  const hoja = XLSX.utils.aoa_to_sheet([
+    ["sku", "precio", "precio_antes", "profundidad_mm"],
+    ["ACX 165", 800, 900, 46026],
+  ]);
+  hoja.C2 = { t: "e", v: 0x2a, w: "#N/A" };
+  hoja.D2 = { t: "n", v: 46026, z: "d/m/yyyy" };
+  const libro = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(libro, hoja, "KITS");
+  const buffer = XLSX.write(libro, { type: "buffer", bookType: "xlsx" }) as Uint8Array;
+
+  const [encabezado, fila] = leerLibro(buffer).hojas.get("KITS")!;
+  assert.equal(fila[1], 800);
+  const motivos = celdasIlegibles(
+    Object.fromEntries(encabezado.map((columna, i) => [String(columna), fila[i]])),
+  );
+  assert.equal(motivos.length, 2);
+  assert.match(motivos[0], /^precio_antes: .*#N\/A/);
+  assert.match(motivos[1], /^profundidad_mm: Sheets la convirtió en fecha/);
 });

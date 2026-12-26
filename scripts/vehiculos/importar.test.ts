@@ -102,3 +102,38 @@ test("schemaVersion es 1", () => {
   assert.ok(r.tipo === "listo");
   assert.equal(r.archivo?.schemaVersion, 1);
 });
+
+test("perder de golpe una parte grande de lo publicado aborta, salvo que se acepte", () => {
+  const libro = libroVehiculos({ vehiculos: [fila()] });
+  const r = importarVehiculos(libro, { ...ctx, publicadosAntes: 100 });
+  assert.ok(r.tipo === "abortar");
+  assert.match(r.motivos[0], /hoy hay 100: faltan 99/);
+  assert.equal(
+    importarVehiculos(libro, { ...ctx, publicadosAntes: 100, aceptarBaja: true }).tipo,
+    "listo",
+  );
+  assert.equal(importarVehiculos(libro, { ...ctx, publicadosAntes: 1 }).tipo, "listo");
+});
+
+test("un accesorio con #N/A rechaza la fila: vacío querría decir «cabe»", () => {
+  const r = importarVehiculos(
+    libroVehiculos({ vehiculos: [fila(), fila({ modelo: "Yaris", accesorio_1: "#N/A" })] }),
+    ctx,
+  );
+  assert.ok(r.tipo === "listo");
+  assert.equal(r.rechazadas, 1);
+  assert.equal(r.archivo, null);
+  assert.match(r.reporte, /accesorio_1: la celda tiene un error de la hoja/);
+});
+
+test("perder de golpe los accesorios aborta aunque estén todos los vehículos", () => {
+  const r = importarVehiculos(libroVehiculos(), { ...ctx, accesoriosAntes: 100 });
+  assert.ok(r.tipo === "abortar");
+  assert.match(r.motivos[0], /accesorio_N/);
+  const aceptada = importarVehiculos(libroVehiculos(), {
+    ...ctx,
+    accesoriosAntes: 100,
+    aceptarBaja: true,
+  });
+  assert.equal(aceptada.tipo, "listo");
+});

@@ -11,13 +11,14 @@
 // lee y escribe. Con filas rechazadas se escribe el reporte pero no
 // data/vehiculos.json, que se queda en la última importación buena, y el
 // build no continúa.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import type { Vehiculo, VehiculosArchivo } from "../lib/vehiculos/types.ts";
 import { leerLibro, type LibroCrudo } from "./catalogo/contrato.ts";
 import { alResumen } from "./publicar/resumen.ts";
-import { importarVehiculos } from "./vehiculos/importar.ts";
+import { contarAccesorios, importarVehiculos } from "./vehiculos/importar.ts";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RUTA_LIBRO = path.join(RAIZ, "data", "source", "vehiculos.xlsx");
@@ -50,8 +51,24 @@ function main(): void {
     return;
   }
 
+  let publicados: Vehiculo[] = [];
+  try {
+    if (existsSync(RUTA_VEHICULOS)) {
+      publicados = (JSON.parse(readFileSync(RUTA_VEHICULOS, "utf-8")) as VehiculosArchivo)
+        .vehiculos;
+    }
+  } catch (error) {
+    abortar([
+      `No se pudo leer ${path.relative(RAIZ, RUTA_VEHICULOS)}: ${(error as Error).message}`,
+    ]);
+    return;
+  }
+
   const resultado = importarVehiculos(libro, {
     skusCatalogo,
+    publicadosAntes: publicados.length,
+    accesoriosAntes: contarAccesorios(publicados),
+    aceptarBaja: ["1", "true"].includes(process.env.ACEPTAR_BAJA_VEHICULOS ?? ""),
     anioActual: new Date().getFullYear(),
   });
   if (resultado.tipo === "abortar") {
