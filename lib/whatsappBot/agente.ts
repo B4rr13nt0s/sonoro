@@ -34,7 +34,7 @@ import {
   PREFIJO_BYRON,
   type DatosNegocio,
 } from "./instrucciones.ts";
-import { preciosEnTexto, revisarRespuesta } from "./seguridad.ts";
+import { montosDeLaPersona, revisarRespuesta } from "./seguridad.ts";
 
 export type ClienteClaude = Pick<Anthropic, "beta">;
 
@@ -223,12 +223,13 @@ export async function responderTurno(e: {
 
   // Lo permitido: lo de turnos anteriores, más lo que devuelvan las
   // herramientas en este. Los montos que escribió el cliente (su presupuesto)
-  // se pueden repetir, pero no se guardan: salen del historial en cada turno.
+  // o Byron desde la app (un precio que acordó) se pueden repetir, pero no se
+  // guardan: salen del historial en cada turno.
   const productos = new Set(e.preciosPrevios.productos);
   const otros = new Set(e.preciosPrevios.otros);
-  const delCliente = e.historial
-    .filter((h) => h.autor === "cliente")
-    .flatMap((h) => preciosEnTexto(h.texto));
+  const deLasPersonas = e.historial
+    .filter((h) => h.autor !== "bot")
+    .flatMap((h) => montosDeLaPersona(h.texto));
 
   const messages: BetaMessageParam[] = [
     ...historia,
@@ -265,8 +266,10 @@ export async function responderTurno(e: {
           // Sin reintento: si no pasa la revisión, sale la frase fija.
           const sirve =
             mensaje !== null &&
-            revisarRespuesta(mensaje, { productos, otros: new Set([...otros, ...delCliente]) }) ===
-              null;
+            revisarRespuesta(mensaje, {
+              productos,
+              otros: new Set([...otros, ...deLasPersonas]),
+            }) === null;
           return {
             tipo: "traspaso",
             motivo: motivoValido(traspaso.input),
@@ -311,7 +314,7 @@ export async function responderTurno(e: {
 
       const correccion = revisarRespuesta(texto, {
         productos,
-        otros: new Set([...otros, ...delCliente]),
+        otros: new Set([...otros, ...deLasPersonas]),
       });
       if (correccion === null) {
         return {

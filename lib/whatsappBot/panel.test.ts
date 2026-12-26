@@ -16,7 +16,8 @@ import {
   numeroValido,
   ultimoMensajeLegible,
 } from "./panel.ts";
-import { textoSinChats, tituloChats } from "./vistaPanel.ts";
+import { leerEntornoBot } from "./config.ts";
+import { situacionDelBot, textoSinChats, tituloChats } from "./vistaPanel.ts";
 import { ESCRITURA_MS } from "./procesar.ts";
 
 test("tituloChats: el número de Sonoro en su forma local", () => {
@@ -281,8 +282,42 @@ test("un chat sin número visible se puede devolver y se muestra sin el BSUID en
   assert.equal(numeroEnmascarado(bsuid), "Número oculto •••• 1918");
 });
 
-test("textoSinChats: con el bot en pausa no dice que los atiende el bot", () => {
-  assert.match(textoSinChats(false), /el bot los atiende todos/);
-  assert.doesNotMatch(textoSinChats(true), /el bot los atiende/);
-  assert.match(textoSinChats(true), /pausa/);
+test("el panel solo dice que el bot atiende todo cuando de verdad lo hace", () => {
+  const entorno = {
+    WHATSAPP_BOT_ENABLED: "true",
+    ZERNIO_API_KEY: "a",
+    ZERNIO_ACCOUNT_ID: "b",
+    ZERNIO_WEBHOOK_SECRET: "c",
+  };
+  const situacion = (
+    extra: Record<string, string | undefined> = {},
+    pausado = false,
+    conexiones = { almacen: true, claude: true },
+  ) => situacionDelBot(leerEntornoBot({ ...entorno, ...extra }), { ...conexiones, pausado });
+  assert.equal(situacion({}, false, { almacen: false, claude: true }), "sin_almacen");
+  assert.equal(situacion({}, false, { almacen: true, claude: false }), "sin_claude");
+  assert.equal(
+    situacion({ WHATSAPP_BOT_NUMEROS_PRUEBA: "50211112222" }, false, {
+      almacen: false,
+      claude: true,
+    }),
+    "sin_almacen",
+  );
+  assert.equal(situacion(), "encendido");
+  assert.equal(situacion({}, true), "pausado");
+  assert.equal(situacion({ WHATSAPP_BOT_ENABLED: undefined }), "apagado");
+  assert.equal(situacion({ ZERNIO_API_KEY: "" }), "sin_configurar");
+  assert.equal(situacion({ WHATSAPP_BOT_NUMEROS_PRUEBA: "+502 1111-2222" }), "prueba");
+
+  assert.match(textoSinChats("encendido"), /el bot los atiende todos/);
+  for (const s of [
+    "pausado",
+    "apagado",
+    "sin_configurar",
+    "sin_almacen",
+    "sin_claude",
+    "prueba",
+  ] as const) {
+    assert.doesNotMatch(textoSinChats(s), /el bot los atiende/);
+  }
 });

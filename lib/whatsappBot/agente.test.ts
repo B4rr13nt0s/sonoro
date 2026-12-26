@@ -323,17 +323,26 @@ test("el presupuesto que escribió el cliente se puede repetir", async () => {
   assert.equal(peticiones.length, 1);
 });
 
-test("un monto que escribió Byron no cuenta como permitido", async () => {
+test("un monto que escribió Byron se puede repetir; otro no", async () => {
   const historial: EntradaHistorial[] = [
-    { autor: "byron", texto: "Ese le sale en Q 3,000", ts: 1 },
+    { autor: "byron", texto: "Ese se lo dejo en 3,000 ya instalado", ts: 1 },
     { autor: "cliente", texto: "¿Y cuánto era?", ts: 2 },
   ];
-  const { cliente } = clienteFalso([
-    texto(`Eran ${formatQ(300_000)}.`),
-    texto(`Eran ${formatQ(300_000)}.`),
-  ]);
-  const r = await turno(cliente, { historial });
-  assert.equal(r.tipo, "traspaso_silencioso");
+  const bien = await turno(clienteFalso([texto(`Eran ${formatQ(300_000)}.`)]).cliente, {
+    historial,
+  });
+  assert.equal(bien.tipo, "texto");
+  const otro = texto(`Eran ${formatQ(310_000)}.`);
+  const mal = await turno(clienteFalso([otro, otro]).cliente, { historial });
+  assert.equal(mal.tipo, "traspaso_silencioso");
+});
+
+test("el presupuesto del cliente escrito sin moneda se puede repetir", async () => {
+  const historial: EntradaHistorial[] = [
+    { autor: "cliente", texto: "tengo 1500 para un subwoofer", ts: 1 },
+  ];
+  const { cliente } = clienteFalso([texto(`Con ${formatQ(150_000)} hay opciones.`)]);
+  assert.equal((await turno(cliente, { historial })).tipo, "texto");
 });
 
 test("pasar_a_byron → traspaso con su motivo, sin más llamadas", async () => {

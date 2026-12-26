@@ -31,6 +31,8 @@ import type { ResultadoTurno, responderTurno } from "./agente.ts";
 import type { Almacen, EntradaHistorial } from "./almacen.ts";
 import { configInicial, enListaDePrueba, type EntornoBot } from "./config.ts";
 import {
+  MOTIVO_ENVIO_INCIERTO,
+  MOTIVO_SIN_VUELTAS,
   MOTIVO_TOPE,
   TOPE_DIARIO,
   aplicarEvento,
@@ -41,16 +43,21 @@ import {
   type Accion,
   type EstadoChat,
 } from "./dueno.ts";
-import { numeroOculto } from "./zernio.ts";
+import { ENVIO_INCIERTO, numeroOculto } from "./zernio.ts";
 import { FRASE_ESPERA, FRASE_TRASPASO } from "./textos.ts";
 import type { ClaseNoTexto, EventoWhatsApp } from "./webhook.ts";
 
 /** Cuánto se espera, con el candado tomado, a que el cliente termine de escribir. */
 export const ESPERA_RAFAGA_MS = 3000;
-/** Turnos de Claude como máximo por procesamiento (mensajes que llegan mientras se contesta). */
-export const MAX_VUELTAS = 3;
 /**
- * Vida del candado. Cubre la espera y tres turnos con herramientas; si el
+ * Turnos de Claude como máximo por procesamiento (mensajes que llegan mientras
+ * se contesta). Al acabarse con mensajes pendientes, el chat pasa a Byron. Si
+ * antes se acaba el tiempo de la función, `clienteConPlazo` (ruta.ts) hace
+ * fallar la llamada y también pasa a Byron.
+ */
+export const MAX_VUELTAS = 6;
+/**
+ * Vida del candado. Cubre la espera y los turnos con herramientas; si el
  * proceso muere con el candado tomado, el chat queda sin bot hasta que vence.
  * Debe ser al menos el `maxDuration` de la ruta (Task 9): si vence antes de
  * terminar, otro evento podría contestar en paralelo.
@@ -201,13 +208,14 @@ function respuestasDeHoy(estado: EstadoChat, ahora: Date): number {
  * (`message.sent`) lo que mandó el bot y le pasara el chat a Byron:
  * ANTES de enviar anota la huella del texto (el eco es otro webhook y puede
  * llegar antes de que Zernio responda este envío; `procesarEvento` lo reconoce
- * por la huella), y después marca su id como visto. true si se envió.
+ * por la huella), y después marca su id como visto. «incierto»: Zernio no
+ * confirmó, y el mensaje quizá llegó.
  */
 async function enviarYRecordar(
   numero: string,
   texto: string,
   deps: Dependencias,
-): Promise<boolean> {
+): Promise<"enviado" | "incierto" | "fallo"> {
   await deps.almacen.anotarEnvio(numero, huellaTexto(texto), VIDA_ENVIO_MS);
   // Para entonces el evento ya guardó su conversación: cubre la respuesta, la
   // frase de espera y el aviso. Un BSUID sin conversación lanza y cae abajo.
@@ -221,10 +229,10 @@ async function enviarYRecordar(
     console.error(
       `[bot] no se pudo enviar al chat ${numeroOculto(numero)}: ${detalle.slice(0, 200)}`,
     );
-    return false;
+    return error instanceof Error && error.name === ENVIO_INCIERTO ? "incierto" : "fallo";
   }
   if (id) await deps.almacen.marcarVisto(id);
-  return true;
+  return "enviado";
 }
 
 /** ¿Lo último que escribió el bot le pide una foto al cliente? */
@@ -245,7 +253,7 @@ export function avisoDe(r: Extract<ResultadoTurno, { tipo: "traspaso" }>): strin
  */
 async function enviarAviso(numero: string, frase: string, deps: Dependencias): Promise<void> {
   if (await deps.almacen.leerPausa()) return;
-  if (!(await enviarYRecordar(numero, frase, deps))) return;
+  if ((await enviarYRecordar(numero, frase, deps)) === "fallo") return;
   await conEscritura(numero, deps, "aviso de traspaso", () =>
     agregarAlHistorial(deps.almacen, numero, {
       autor: "bot",
@@ -289,14 +297,19 @@ async function contestar(
     if (!estado || estado.dueno !== "bot") return fin();
     const sinContestar = pendientes(historial);
     if (sinContestar.length === 0) return { listo: true, vueltas };
+    if (await almacen.leerPausa()) return fin();
     if (vueltas >= maxVueltas) {
-      // Solo el conteo: nada del texto ni el número completo.
+      // Solo el conteo: nada del texto ni el número completo. El chat pasa a
+      // Byron: si no, lo último que escribió quedaba sin respuesta y sin
+      // aparecer en /admin/bot.
       console.error(
         `[bot] chat ${numeroOculto(numero)}: se acabaron las vueltas con pendientes=${sinContestar.length}`,
       );
+      if (await guardarConByron(numero, MOTIVO_SIN_VUELTAS, deps)) {
+        await enviarAviso(numero, FRASE_ESPERA, deps);
+      }
       return fin();
     }
-    if (await almacen.leerPausa()) return fin();
 
     const ahora = deps.ahora();
     // El tope se revisa en cada vuelta: un mensaje que entró con 49
@@ -335,7 +348,8 @@ async function contestar(
 
     // La pausa también pudo ponerse mientras Claude generaba.
     if (await almacen.leerPausa()) return fin();
-    if (!(await enviarYRecordar(numero, r.texto, deps))) return fin();
+    const envio = await enviarYRecordar(numero, r.texto, deps);
+    if (envio === "fallo") return fin();
 
     // Lo de después del envío, todo junto con el candado de escritura y
     // releyendo: si un eco pasó el chat a Byron durante el envío, no se pisa.
@@ -366,6 +380,12 @@ async function contestar(
       });
     });
     if (!guardado) return fin();
+    if (envio === "incierto") {
+      // La respuesta quedó guardada como dada, para no repetirla; si no llegó,
+      // la ve Byron en /admin/bot.
+      await guardarConByron(numero, MOTIVO_ENVIO_INCIERTO, deps);
+      return fin();
+    }
   }
 }
 
@@ -443,7 +463,7 @@ export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias)
   // 6. Candado. Si otro procesamiento lo tiene, él contesta lo nuevo.
   let restantes = MAX_VUELTAS;
   let primera = true;
-  while (restantes > 0) {
+  for (;;) {
     if (!(await almacen.tomarCandado(numero, CANDADO_MS))) return;
     let r: { listo: boolean; vueltas: number };
     try {
@@ -457,6 +477,7 @@ export async function procesarEvento(evento: EventoWhatsApp, deps: Dependencias)
     restantes -= r.vueltas;
     // Un mensaje que llegó entre la última revisión y el soltar encontró el
     // candado tomado y se fue confiando en este procesamiento: se mira otra vez.
+    // Sin vueltas restantes también: `contestar` lo pasa a Byron.
     if (pendientes(await almacen.leerHistorial(numero)).length === 0) return;
   }
 }

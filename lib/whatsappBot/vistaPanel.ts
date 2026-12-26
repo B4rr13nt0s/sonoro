@@ -12,7 +12,7 @@
 import { createHmac } from "node:crypto";
 
 import { enmascarar } from "../chat/enmascarar.ts";
-import { esBsuid } from "./config.ts";
+import { esBsuid, type EntornoBot } from "./config.ts";
 import type { ChatConByron, EntradaHistorial } from "./almacen.ts";
 
 /**
@@ -35,11 +35,79 @@ export function tituloChats(numeroSonoro: string): string {
   return numeroSonoro ? `Chats del ${numeroSonoro}` : "Chats";
 }
 
+/**
+ * Si el bot contesta de verdad. La pausa del panel es solo una de las razones
+ * para que no: apagado (`WHATSAPP_BOT_ENABLED`) o sin las variables de Zernio, el
+ * webhook no procesa nada, y con la lista de prueba solo atiende a esos números.
+ */
+export type SituacionBot =
+  "sin_configurar" | "apagado" | "sin_almacen" | "pausado" | "sin_claude" | "prueba" | "encendido";
+
+/** `almacen`: Redis contestó. `claude`: está ANTHROPIC_API_KEY. */
+export function situacionDelBot(
+  entorno: EntornoBot | null,
+  { almacen, claude, pausado }: { almacen: boolean; claude: boolean; pausado: boolean },
+): SituacionBot {
+  if (!entorno) return "sin_configurar";
+  if (!entorno.habilitado) return "apagado";
+  if (!almacen) return "sin_almacen";
+  if (pausado) return "pausado";
+  if (!claude) return "sin_claude";
+  return entorno.numerosPrueba ? "prueba" : "encendido";
+}
+
+/** El estado del bot como se lee en el panel: el título y lo que significa. */
+export const TEXTO_SITUACION: Readonly<Record<SituacionBot, { titulo: string; detalle: string }>> =
+  {
+    sin_configurar: {
+      titulo: "sin configurar",
+      detalle:
+        "Faltan variables de Zernio (ZERNIO_API_KEY, ZERNIO_ACCOUNT_ID o ZERNIO_WEBHOOK_SECRET): el bot no contesta ningún chat.",
+    },
+    apagado: {
+      titulo: "apagado",
+      detalle: "WHATSAPP_BOT_ENABLED no es «true»: el bot no contesta ningún chat.",
+    },
+    sin_almacen: {
+      titulo: "sin almacén",
+      detalle:
+        "No hay conexión con el almacén de chats (Upstash): mientras siga así, el bot no contesta ningún chat.",
+    },
+    sin_claude: {
+      titulo: "sin clave de Claude",
+      detalle:
+        "Falta ANTHROPIC_API_KEY: el bot no puede contestar y cada chat que recibe pasa a ti sin aviso.",
+    },
+    pausado: {
+      titulo: "pausado",
+      detalle: "Ningún chat recibe respuesta del bot hasta que lo reanudes.",
+    },
+    prueba: {
+      titulo: "encendido, solo números de prueba",
+      detalle:
+        "Solo contesta a los números de WHATSAPP_BOT_NUMEROS_PRUEBA: los demás chats los contestas tú y no salen aquí.",
+    },
+    encendido: {
+      titulo: "encendido",
+      detalle: "Con el bot pausado ningún chat se contesta: todos quedan contigo.",
+    },
+  };
+
 /** Lo que dice la lista cuando ningún chat está con Byron. */
-export function textoSinChats(pausado: boolean): string {
-  return pausado
-    ? "Ningún chat está marcado como tuyo, pero el bot está en pausa: los contestas todos tú."
-    : "Ningún chat está contigo: el bot los atiende todos.";
+export function textoSinChats(situacion: SituacionBot): string {
+  switch (situacion) {
+    case "encendido":
+      return "Ningún chat está contigo: el bot los atiende todos.";
+    case "prueba":
+      return "Ningún chat de prueba está contigo. Los demás no los ve el bot: los contestas tú.";
+    case "pausado":
+      return "Ningún chat está marcado como tuyo, pero el bot está en pausa: los contestas todos tú.";
+    case "sin_claude":
+    case "sin_almacen":
+    case "apagado":
+    case "sin_configurar":
+      return "Ningún chat está marcado como tuyo, pero el bot no está funcionando: los contestas todos tú.";
+  }
 }
 
 // El mismo día calendario que `diaGuatemala` (dueno.ts), sin importarlo.

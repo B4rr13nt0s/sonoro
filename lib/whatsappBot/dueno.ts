@@ -7,6 +7,10 @@ import type { EventoWhatsApp } from "./webhook.ts";
 export const TOPE_DIARIO = 50;
 /** El motivo con que un chat pasa a Byron al llegar al tope del día (aquí y en procesar.ts). */
 export const MOTIVO_TOPE = `Llegó al tope de ${TOPE_DIARIO} respuestas del día`;
+/** Siguió escribiendo mientras el bot contestaba y se acabaron las vueltas (procesar.ts). */
+export const MOTIVO_SIN_VUELTAS = "Escribió varios mensajes seguidos y falta contestarle";
+/** Zernio no confirmó la respuesta del bot: quizá no llegó (procesar.ts). */
+export const MOTIVO_ENVIO_INCIERTO = "No se confirmó si le llegó la última respuesta del bot";
 /** Tope de cada lista de precios guardada con el chat (se quedan los más nuevos). */
 export const MAX_PRECIOS = 200;
 
@@ -121,9 +125,17 @@ export function aplicarEvento(
 ): { estado: EstadoChat; accion: Accion } {
   const actual = alDia(estado ?? nuevo(ahora), ahora);
 
+  // El tope del día vuelve a empezar: con el conteo en 50, el primer mensaje
+  // del cliente le devolvía el chat a Byron.
   if (evento.tipo === "devolver") {
     return {
-      estado: { ...actual, dueno: "bot", motivo: null, desde: ahora.getTime() },
+      estado: {
+        ...actual,
+        dueno: "bot",
+        motivo: null,
+        desde: ahora.getTime(),
+        respuestasHoy: 0,
+      },
       accion: "nada",
     };
   }

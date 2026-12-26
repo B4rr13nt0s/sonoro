@@ -136,6 +136,12 @@ test("byron + devolver: vuelve al bot sin escribir", () => {
   assert.equal(r.accion, "nada");
 });
 
+test("devolver un chat que llegó al tope lo deja contestar otra vez el mismo día", () => {
+  const e = estado({ dueno: "byron", motivo: "tope", respuestasHoy: TOPE_DIARIO });
+  const { estado: devuelto } = aplicarEvento(e, { tipo: "devolver" }, AHORA);
+  assert.equal(aplicarEvento(devuelto, texto("hola"), AHORA).accion, "contestar");
+});
+
 test("diaGuatemala usa la hora de Guatemala", () => {
   assert.equal(diaGuatemala(new Date("2026-12-18T05:30:00Z")), "2026-12-17");
   assert.equal(diaGuatemala(new Date("2026-12-18T06:30:00Z")), "2026-12-18");
