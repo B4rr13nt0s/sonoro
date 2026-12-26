@@ -75,14 +75,7 @@ function cumple(producto: ProductoBuscable, acote: Acote, marcas: readonly Marca
     case "marca":
       return marcas.find((m) => m.slug === acote.slug)?.nombre === producto.marca;
     case "precio":
-      return (
-        (acote.min === undefined ||
-          (acote.minIncluye
-            ? producto.precioCents >= acote.min
-            : producto.precioCents > acote.min)) &&
-        (acote.max === undefined ||
-          (acote.maxExcluye ? producto.precioCents < acote.max : producto.precioCents <= acote.max))
-      );
+      return entraEnPrecio(producto.precioCents, acote);
     case "disponibilidad":
       return producto.disponibilidad === "disponible";
   }
@@ -315,10 +308,44 @@ export function cercanosEnLista(
   return { productos, valores: elegidos.sort((a, b) => a - b) };
 }
 
+type AcotePrecio = Extract<Acote, { campo: "precio" }>;
+
 /**
- * El enlace a /buscar con lo mismo acotado: categoría, marca, medida o
- * canales, disponibilidad y orden como parámetros; el precio como texto que la
- * búsqueda ya entiende («más de 1495 hasta 3195»).
+ * El tramo de precio en la dirección, en quetzales: `800-1500`, `-1500`,
+ * `800-`. Una «i» detrás del mínimo lo incluye y una «x» detrás del máximo lo
+ * excluye, que es lo contrario de lo normal (ver `Acote`).
+ */
+export function precioAUrl(a: AcotePrecio): string {
+  const min = a.min !== undefined ? `${a.min / 100}${a.minIncluye ? "i" : ""}` : "";
+  const max = a.max !== undefined ? `${a.max / 100}${a.maxExcluye ? "x" : ""}` : "";
+  return `${min}-${max}`;
+}
+
+/** Lo contrario de `precioAUrl`; `null` si no se reconoce: no filtra. */
+export function leerPrecio(valor: string | null): AcotePrecio | null {
+  const m = /^(?:(\d{1,7}(?:\.\d{1,2})?)(i?))?-(?:(\d{1,7}(?:\.\d{1,2})?)(x?))?$/.exec(valor ?? "");
+  if (!m || (!m[1] && !m[3])) return null;
+  return {
+    campo: "precio",
+    ...(m[1] ? { min: Math.round(Number(m[1]) * 100) } : {}),
+    ...(m[3] ? { max: Math.round(Number(m[3]) * 100) } : {}),
+    ...(m[2] ? { minIncluye: true as const } : {}),
+    ...(m[4] ? { maxExcluye: true as const } : {}),
+  };
+}
+
+/** Si un precio en centavos entra en el tramo. */
+export function entraEnPrecio(precioCents: number, a: AcotePrecio): boolean {
+  return (
+    (a.min === undefined || precioCents > a.min || (!!a.minIncluye && precioCents === a.min)) &&
+    (a.max === undefined || precioCents < a.max || (!a.maxExcluye && precioCents === a.max))
+  );
+}
+
+/**
+ * El enlace a /buscar con lo mismo acotado, todo como parámetros. El precio iba
+ * pegado al texto («subwoofer mas de Q800 hasta Q1500») y se mezclaba con lo
+ * escrito: «bocinas menos de 2000» y un tramo eran dos topes distintos.
  */
 export function hrefAcotado(
   visible: string,
@@ -328,21 +355,10 @@ export function hrefAcotado(
 ): string {
   const params = new URLSearchParams();
   let q = visible;
-  for (const a of acotes) {
-    if (a.campo === "precio") {
-      // Con «Q» delante, porque un número sin unidad ni «Q» se lee como
-      // potencia si el texto habla de potencia («amplificadores potencia»).
-      const partes = [
-        a.min !== undefined ? `${a.minIncluye ? "desde" : "mas de"} Q${a.min / 100}` : "",
-        a.max !== undefined ? `${a.maxExcluye ? "menos de" : "hasta"} Q${a.max / 100}` : "",
-      ].filter(Boolean);
-      q = `${q} ${partes.join(" ")}`;
-    }
-  }
   // /buscar no muestra nada sin «q». Si lo escrito era solo una marca que ya se
   // cambió o se quitó, la consulta sale de lo acotado; sin nada, es el catálogo.
   if (q.trim() === "") {
-    const deQue = (["marca", "categoria", "medida", "canales"] as const)
+    const deQue = (["marca", "categoria", "medida", "canales", "precio"] as const)
       .map((campo) => acotes.find((a) => a.campo === campo))
       .find(Boolean);
     if (!deQue) return "/catalogo";
@@ -354,6 +370,7 @@ export function hrefAcotado(
     if (a.campo === "marca") params.set("marca", describirAcote(a, marcas));
     if (a.campo === "medida") params.set("medida", String(a.pulgadas));
     if (a.campo === "canales") params.set("canales", String(a.canales));
+    if (a.campo === "precio") params.set("precio", precioAUrl(a));
     if (a.campo === "disponibilidad") params.set("disp", "disponible");
   }
   if (orden) params.set("orden", orden);

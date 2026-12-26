@@ -69,6 +69,25 @@ export const SINONIMOS: Readonly<Record<string, readonly string[]>> = {
 // carro» solo pide «bocinas»). Se descartan de la consulta, salvo que sean
 // lo único que se escribió.
 export const PALABRAS_VACIAS: ReadonlySet<string> = new Set([
+  "pero",
+  // «Me cotiza…», «¿habrá…?», «me interesa», «info»: también son cómo se pide.
+  "cotiza",
+  "cotizan",
+  "cotizas",
+  "cotizame",
+  "habra",
+  "habran",
+  "tendra",
+  "tendran",
+  "tendrian",
+  "tendras",
+  "interesa",
+  "interesan",
+  "quisiera",
+  "estoy",
+  "estamos",
+  "info",
+  "informacion",
   "a",
   "que",
   "de",
@@ -156,6 +175,11 @@ export const PALABRAS_VACIAS: ReadonlySet<string> = new Set([
   "precios",
   "costo",
   "costos",
+  // «que cueste menos de 1500», «algo que valga 500»: lo mismo, dicho con verbo.
+  "cueste",
+  "cuesten",
+  "valga",
+  "valgan",
   // «subwoofers marca memphis»: la palabra presenta a la marca, no la busca.
   // Ningún producto la trae en nombre, categoría ni specs.
   "marca",
@@ -187,9 +211,40 @@ export const PALABRAS_VACIAS: ReadonlySet<string> = new Set([
 export const MULETILLAS: ReadonlySet<string> = new Set(
   (
     "solo solamente unicamente nomas nada gracias porfa porfavor favor ahora ahorita sobra " +
-    "total efectivo ofrece aprox aproximadamente quetzal quetzales presupuesto algo"
+    "total efectivo ofrece aprox aproximadamente quetzal quetzales presupuesto algo " +
+    // «Un par de bocinas», «quiero ver radios», «las mejores bocinas»: como
+    // texto calzaban con un pedazo de otra palabra («par» en «parlante»).
+    "par ver juego juegos mejor mejores original originales"
   ).split(" "),
 );
+
+// Cómo se escriben las marcas, para «sin Memphis» o «no Rockford». Una marca
+// nueva se agrega acá; mientras no esté, «sin X» se busca como cualquier texto.
+export const MARCAS_ESCRITAS: Readonly<Record<string, string>> = {
+  // El orden importa: la grafía larga va antes que la corta que la abre.
+  memphis: "Memphis",
+  mempis: "Memphis",
+  menphis: "Memphis",
+  memfis: "Memphis",
+  "rockford fosgate": "Rockford Fosgate",
+  "rockfort fosgate": "Rockford Fosgate",
+  "rokford fosgate": "Rockford Fosgate",
+  rockford: "Rockford Fosgate",
+  rockfort: "Rockford Fosgate",
+  rokford: "Rockford Fosgate",
+  rocford: "Rockford Fosgate",
+  "cerwin vega": "Cerwin Vega",
+  "cervin vega": "Cerwin Vega",
+  cerwin: "Cerwin Vega",
+  cervin: "Cerwin Vega",
+  pioneer: "Pioneer",
+  pionner: "Pioneer",
+  pioner: "Pioneer",
+  kbt: "KBT",
+  focal: "Focal",
+  jbl: "JBL",
+  soundskins: "SoundSkins",
+};
 
 // Marcas y modelos de carro comunes acá, y las palabras genéricas. Un número
 // como 2015 tras «tengo» es plata salvo que detrás venga una de estas: ahí es el
@@ -217,8 +272,8 @@ export const PALABRAS_BIEN_ESCRITAS: ReadonlySet<string> = new Set(
     "abajo atras centro derecho frente abierto",
     "potente fuerte malo mala peor mediano mediana delgado delgada roto rota",
     "cara caro rojo roja plateado plateada",
-    "factura local envio xela algo voces vatio vatios",
-    "tablero consola mapa casa reparan combo",
+    "factura local envio xela algo voces vatio vatios cita",
+    "tablero consola mapa casa reparan combo personas pasajeros",
   ].flatMap((linea) => linea.split(" ")),
 );
 

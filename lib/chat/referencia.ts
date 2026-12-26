@@ -120,7 +120,18 @@ const CARRITO = [
   "llevo",
   "quiero",
 ];
-const PRECIO = ["cuanto cuesta", "cuanto vale", "cuanto sale", "precio", "cuesta"];
+const PRECIO = [
+  "cuanto cuesta",
+  "cuanto cuestan",
+  "cuanto vale",
+  "cuanto valen",
+  "cuanto sale",
+  "cuanto salen",
+  "precio",
+  "precios",
+  "cuesta",
+  "cuestan",
+];
 
 /** Qué se pide del producto referido, con lo que quedó del mensaje (`resto`). */
 export function accionDe(textoResto: string): Accion {

@@ -107,6 +107,75 @@
 ["cual es el numero"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
 ["donde quedan?"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
 ["pasame su numero"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["cuanto van a tardar en llegar"]	T:No encontramos productos para «cuanto van a tardar en llegar». · W:Consultar disponibilidad por WhatsApp
+["cuanto me van a cobrar"]	T:No encontramos productos para «cuanto me van a cobrar». · W:Consultar disponibilidad por WhatsApp
+["cuando me van a entregar"]	F:parcial {} cuando me van a entrega · P1:MEMBX →/buscar?q=cuando+me+van+a+entregar · O:Hablar con Sonoro
+["gracias amigo"]	T:No encontramos productos para «gracias amigo». · W:Consultar disponibilidad por WhatsApp
+["buen dia caballero"]	T:No encontramos productos para «caballero». · W:Consultar disponibilidad por WhatsApp
+["hola hombre, que radios tienen"]	F:parcial {} · P19:SMC3,MXA1MC,DMH-Z5150BT →/buscar?q=hombre+que+radios+tienen · O:Hablar con Sonoro
+["tienen tubo de escape"]	T:No encontramos productos para «tubo de escape». · W:Consultar disponibilidad por WhatsApp
+["necesitan cita previa?"]	T:No encontramos productos para «necesitan cita previa». · W:Consultar disponibilidad por WhatsApp
+["ando de paseo"]	T:No encontramos productos para «ando de paseo». · W:Consultar disponibilidad por WhatsApp
+["bocinas para mi van"]	T:¿De qué año es tu Toyota Van? · O:1987–1990|1984–1986
+["que le queda a mi van"]	T:¿De qué año es tu Toyota Van? · O:1987–1990|1984–1986
+["toyota previa 1995"]	T:Toyota Previa 1995 · T:Receptores: 5 caben y 6 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Tablero superior · 4" o 5": 9 bocinas, caben con accesorios. · T:Paneles laterales traseros · 5.25": 4 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Tablero superior · 4" o 5"|Paneles laterales traseros · 5.25" · T: →/buscar?vehiculo=toyota&modelo=previa&anio=1995
+["ford escape 2012"]	T:Ford Escape 2012 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Puertas delanteras · 6x8": no hay bocinas de esa medida en el catálogo. · T:Atrás · 6x8": no hay bocinas de esa medida en el catálogo. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores · T: →/buscar?vehiculo=ford&modelo=escape&anio=2012
+["para mi escape"]	T:¿De qué año es tu Ford Escape? · O:2013–2016|2008–2012|2006–2007|2004–2005|2001–2003
+["isuzu amigo"]	T:¿De qué año es tu Isuzu Amigo? · O:1998–2000|1989–1994
+["chevrolet caballero 1980"]	T:Chevrolet Caballero 1980 · T:Pantalla de 9" DMH-AP6650BT: puede ir, pero su marco depende del vehículo; escríbenos por … · T:Tablero superior · 3.5": 1 bocina, cabe con accesorios. · T:Puertas delanteras · 4": 9 bocinas, caben con accesorios. · T:Postes traseros · 4x6": 1 bocina, cabe con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Tablero superior · 3.5"|Puertas delanteras · 4"|Postes traseros · 4x6" · T: →/buscar?vehiculo=chevrolet&modelo=caballero&anio=1980
+["cuanto cuesta instalarlo"]	T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Buscar un producto|Hablar con Sonoro
+["cuanto sale la instalada"]	T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Buscar un producto|Hablar con Sonoro
+["me lo instalan"]	T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Buscar un producto|Hablar con Sonoro
+["ya vienen instaladas?"]	T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Buscar un producto|Hablar con Sonoro
+["cobran por instalarlas"]	T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Buscar un producto|Hablar con Sonoro
+["abren domingo?"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["puedo pasar hoy?"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["me pasas el catalogo"]	T:Estas son las categorías del catálogo. · O:Bocinas|Subwoofers|Amplificadores|Receptores|Ecualizadores|Kits|Insonorización|Accesorios|…
+["cuanto?"]	T:Escribe el nombre o el código del producto junto con lo que quieres saber.
+["info"]	T:Busca un producto por nombre, marca, código o medida, o elige un tema. · O:Buscar un producto|Envíos|Garantía|Instalación|Pagos en cuotas|Cómo pedir|Hablar con Sonor…
+["informacion"]	T:Busca un producto por nombre, marca, código o medida, o elige un tema. · O:Buscar un producto|Envíos|Garantía|Instalación|Pagos en cuotas|Cómo pedir|Hablar con Sonor…
+["ayuda porfa"]	T:No encontramos productos para «ayuda porfa». · W:Consultar disponibilidad por WhatsApp
+["hay promo?"]	T:Eso te lo confirma Sonoro directamente. · W:Hablar con Sonoro · O:Buscar un producto
+["tienen promociones"]	T:Eso te lo confirma Sonoro directamente. · W:Hablar con Sonoro · O:Buscar un producto
+["abren sabado"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["a que hora puedo pasar"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["que radios tienen de bajo presupuesto"]	T:Encontré 19 resultados. · F:exacta {De menor a mayor precio} · P19:MVH-S235BT,MVH-S325BT,DEH-S4250BT →/buscar?q=que+radios+tienen+de+bajo+presupuesto · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["cuanto cuesta el MJP1244 instalado"]	T:Subwoofer MOJO Pro de 12" MJP1244 cuesta Q 3,095.00, o Q 515.84 al mes × 6. · P1:MJP1244 →/buscar?q=MJP1244 · O:Hablar con Sonoro · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces…
+["precio del MJP1244 instalado"]	T:Subwoofer MOJO Pro de 12" MJP1244 cuesta Q 3,095.00, o Q 515.84 al mes × 6. · P1:MJP1244 →/buscar?q=MJP1244 · O:Hablar con Sonoro · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces…
+["pantalla instalada"]	T:Encontré 10 resultados. · P10:DMH-Z5150BT,DMH-AP6650BT,DMH-ZS9350BT →/buscar?q=pantalla · A:Medida|Marca|Precio · O:Hablar con Sonoro · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces…
+["subwoofers 12 instalados"]	T:Encontré 27 resultados. · P27:P3SD4-12,MM1224,PRXL12FT →/buscar?q=subwoofers+12 · A:Categoría|Marca|Precio · O:Hablar con Sonoro · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces…
+["cuanto cuesta una bocina instalada"]	T:Hay 124 resultados. ¿Qué medida buscas? · P124:MS69V,MXA69L,MS60V →/buscar?q=bocina · A:Medida|Categoría|Marca|Precio · O:Hablar con Sonoro · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces…
+["me puede pasar el catalogo"]	T:Estas son las categorías del catálogo. · O:Bocinas|Subwoofers|Amplificadores|Receptores|Ecualizadores|Kits|Insonorización|Accesorios|…
+["me puede pasar las marcas"]	T:Estas son las marcas del catálogo. · O:Memphis|Rockford Fosgate|Cerwin Vega|Pioneer|KBT|Focal|JBL|SoundSkins|Hablar con Sonoro
+["me puede pasar los productos"]	T:Estas son las categorías del catálogo. · O:Bocinas|Subwoofers|Amplificadores|Receptores|Ecualizadores|Kits|Insonorización|Accesorios|…
+["puedo pasar manana?"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["buenas, info"]	T:Busca un producto por nombre, marca, código o medida, o elige un tema. · O:Buscar un producto|Envíos|Garantía|Instalación|Pagos en cuotas|Cómo pedir|Hablar con Sonor…
+["me cotiza un amplificador para 4 bocinas"]	T:Encontré 50 resultados. · P50:MX800.4,VIV400.4V2,M2-300X4 →/buscar?q=me+cotiza+un+amplificador+para+4+bocinas · A:Categoría|Canales|Marca|Precio · O:Hablar con Sonoro
+["abren el 25 de diciembre?"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["abren el 31?"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["atienden el 1 de enero?"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["tienen ofertas este mes?"]	T:Eso te lo confirma Sonoro directamente. · W:Hablar con Sonoro · O:Buscar un producto
+["feliz navidad"]	T:Busca un producto por nombre, marca, código o medida, o elige un tema. · O:Buscar un producto|Envíos|Garantía|Instalación|Pagos en cuotas|Cómo pedir|Hablar con Sonor…
+["hola feliz navidad"]	T:Busca un producto por nombre, marca, código o medida, o elige un tema. · O:Buscar un producto|Envíos|Garantía|Instalación|Pagos en cuotas|Cómo pedir|Hablar con Sonor…
+["felices fiestas"]	T:Busca un producto por nombre, marca, código o medida, o elige un tema. · O:Buscar un producto|Envíos|Garantía|Instalación|Pagos en cuotas|Cómo pedir|Hablar con Sonor…
+["feliz año nuevo"]	T:Busca un producto por nombre, marca, código o medida, o elige un tema. · O:Buscar un producto|Envíos|Garantía|Instalación|Pagos en cuotas|Cómo pedir|Hablar con Sonor…
+["me pasa la ubicacion"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["en que zona estan?"]	T:Teléfono: +502 0000-0000 · O:Buscar un producto|Hablar con Sonoro
+["precio de bocinas menos de 500"]	T:Encontré 17 resultados. · F:exacta {Precio menos de Q 500.00} · P17:XED62,XED52,XED57 →/buscar?q=bocinas+menos+de+500 · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["precio de bocinas de menos de 500"]	T:Encontré 17 resultados. · F:exacta {Precio menos de Q 500.00} · P17:XED62,XED52,XED57 →/buscar?q=bocinas+menos+de+500 · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["precio de subwoofers entre 1000 y 2000"]	T:Encontré 19 resultados. · F:exacta {Precio entre Q 1,000.00 y Q 2,000.00} · P19:KSL-8B,PRXL12FT,COR2-124D →/buscar?q=subwoofers+entre+1000+y+2000 · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["precio de bocinas hasta 500"]	T:Encontré 17 resultados. · F:exacta {Precio hasta Q 500.00} · P17:XED62,XED52,XED57 →/buscar?q=bocinas+hasta+500 · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["cuanto cuestan las bocinas de menos de 500"]	T:Encontré 17 resultados. · F:exacta {Precio menos de Q 500.00} · P17:XED62,XED52,XED57 →/buscar?q=bocinas+menos+de+500 · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["cuanto cuesta un subwoofer de 8 a 10 pulgadas"]	T:Encontré 20 resultados. · F:exacta {Tamaño entre 8" y 10"} · P20:T1S2-10S,M2D4-10IB,NANO10SPX →/buscar?q=subwoofer+de+8+a+10+pulgadas +datos · A:Medida|Marca|Precio · O:Hablar con Sonoro
+["cuanto cuestan las bocinas"]	T:Hay 124 resultados. ¿Qué medida buscas? · P124:MS69V,MXA69L,MS60V →/buscar?q=bocinas · A:Medida|Categoría|Marca|Precio · O:Hablar con Sonoro
+["cuanto valen los subwoofers de 12"]	T:Encontré 27 resultados. · P27:P3SD4-12,MM1224,PRXL12FT →/buscar?q=subwoofers+12 · A:Categoría|Marca|Precio · O:Hablar con Sonoro
+["cuanto salen las pantallas"]	T:Encontré 10 resultados. · P10:DMH-Z5150BT,DMH-AP6650BT,DMH-ZS9350BT →/buscar?q=pantallas · A:Medida|Marca|Precio · O:Hablar con Sonoro
+["precios de bocinas"]	T:Hay 124 resultados. ¿Qué medida buscas? · P124:MS69V,MXA69L,MS60V →/buscar?q=bocinas · A:Medida|Categoría|Marca|Precio · O:Hablar con Sonoro
+["precios de amplificadores memphis"]	T:Encontré 19 resultados. · P19:MJP1500.1,PRX1500.1V2,MX800.4 →/buscar?q=amplificadores+memphis · A:Categoría|Canales|Precio · O:Hablar con Sonoro
+["que precios tienen"]	T:Escribe el nombre o el código del producto junto con lo que quieres saber.
+["cuanto cuestan"]	T:Escribe el nombre o el código del producto junto con lo que quieres saber.
+["precios"]	T:Escribe el nombre o el código del producto junto con lo que quieres saber.
+["radio para escape"]	T:¿De qué año es tu Ford Escape? · O:2013–2016|2008–2012|2006–2007|2004–2005|2001–2003
 ["bocinas","6.5"]	T:Ahora de 6.5". Quedan 42. · F:exacta {6.5"} · P42:MS60V,MXA60L,T1650 →/buscar?q=bocinas&medida=6.5 · A:Marca|Precio · O:Hablar con Sonoro
 ["bocinas","6.5","solo memphis"]	T:Ahora solo Memphis. Quedan 14. · F:exacta {6.5"; Memphis} · P14:MS60V,MXA60L,PRX603 →/buscar?q=bocinas&medida=6.5&marca=Memphis · A:Precio · O:Hablar con Sonoro
 ["bocinas","6.5","solo memphis","mas baratos"]	T:Ordené de menor a mayor precio. Quedan 14. · F:exacta {6.5"; Memphis} · P14:SRX62V,MXA602SLB,SRXP62V2 →/buscar?q=bocinas&medida=6.5&marca=Memphis&orden=precio_asc · A:Precio · O:Hablar con Sonoro
@@ -117,7 +186,7 @@
 ["bocinas memphis","la de menor precio"]	T:Ordené de menor a mayor precio. Quedan 42. · P42:SRX1,OEMBKT60,OEMBKT69 →/buscar?q=bocinas+memphis&orden=precio_asc · A:Categoría|Medida|Precio · O:Hablar con Sonoro
 ["bocinas memphis","el mas caro"]	T:Ordené de mayor a menor precio. Quedan 42. · P42:CANAMX365FE,MM84TB,MXA46SB28 →/buscar?q=bocinas+memphis&orden=precio_desc · A:Categoría|Medida|Precio · O:Hablar con Sonoro
 ["bocinas memphis","y de 6?"]	T:Ahora de 6". Quedan 14. · F:exacta {6"} · P14:MS60V,MXA60L,PRX603 →/buscar?q=bocinas+memphis&medida=6 · A:Precio · O:Hablar con Sonoro
-["bocinas memphis","menos de 2000"]	T:Ahora de menos de Q 2,000.00. Quedan 25. · F:exacta {Precio menos de Q 2,000.00} · P25:PRX6903,PRX603,SRX693V →/buscar?q=bocinas+memphis+menos+de+Q2000 · A:Categoría|Medida · O:Hablar con Sonoro
+["bocinas memphis","menos de 2000"]	T:Ahora de menos de Q 2,000.00. Quedan 25. · F:exacta {Precio menos de Q 2,000.00} · P25:PRX6903,PRX603,SRX693V →/buscar?q=bocinas+memphis&precio=-2000x · A:Categoría|Medida · O:Hablar con Sonoro
 ["bocinas memphis","y rockford?"]	T:Ahora solo Rockford Fosgate. Quedan 35. · F:exacta {Rockford Fosgate} · P35:T1650,T1693,P1694 →/buscar?q=bocinas&marca=Rockford+Fosgate · A:Categoría|Medida|Precio · O:Hablar con Sonoro
 ["subwoofers"]	T:Hay 62 resultados. ¿Qué medida buscas? · P62:T1S2-10S,M2D4-10IB,NANO10SPX →/buscar?q=subwoofers · A:Medida|Categoría|Marca|Precio · O:Hablar con Sonoro
 ["subwoofers","de 10"]	T:Ahora de 10". Quedan 15. · F:exacta {10"} · P15:T1S2-10S,M2D4-10IB,NANO10SPX →/buscar?q=subwoofers&medida=10 · A:Marca|Precio · O:Hablar con Sonoro
@@ -134,8 +203,8 @@
 ["corolla 2010","gracias"]	T:Con gusto. ¿Te ayudo con algo más?
 ["bocinas","alguno mas barato?"]	T:Ordené de menor a mayor precio. Quedan 124. · P124:KBT-S250,KSM-8,KHL-2 →/buscar?q=bocinas&orden=precio_asc · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
 ["radios"]	T:Encontré 19 resultados. · P19:SMC3,MXA1MC,DMH-Z5150BT →/buscar?q=radios · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
-["radios","tengo 1500"]	T:Ahora hasta Q 1,500.00. Quedan 7. · F:exacta {Precio hasta Q 1,500.00} · P7:DEH-S4250BT,MVH-S325BT,DEH-X5000BT →/buscar?q=radios+hasta+Q1500 · A:Categoría|Marca · O:Hablar con Sonoro
-["radios","tengo 2000 maximo"]	T:Ahora hasta Q 2,000.00. Quedan 9. · F:exacta {Precio hasta Q 2,000.00} · P9:DEH-S4250BT,MVH-S325BT,DMH-G225BT →/buscar?q=radios+hasta+Q2000 · A:Categoría|Marca · O:Hablar con Sonoro
+["radios","tengo 1500"]	T:Ahora hasta Q 1,500.00. Quedan 7. · F:exacta {Precio hasta Q 1,500.00} · P7:DEH-S4250BT,MVH-S325BT,DEH-X5000BT →/buscar?q=radios&precio=-1500 · A:Categoría|Marca · O:Hablar con Sonoro
+["radios","tengo 2000 maximo"]	T:Ahora hasta Q 2,000.00. Quedan 9. · F:exacta {Precio hasta Q 2,000.00} · P9:DEH-S4250BT,MVH-S325BT,DMH-G225BT →/buscar?q=radios&precio=-2000 · A:Categoría|Marca · O:Hablar con Sonoro
 ["radios","el segundo"]	P1:MXA1MC →/producto/memphis-mxa1mc · O:Hablar con Sonoro
 ["pantallas"]	T:Encontré 10 resultados. · P10:DMH-Z5150BT,DMH-AP6650BT,DMH-ZS9350BT →/buscar?q=pantallas · A:Medida|Marca|Precio · O:Hablar con Sonoro
 ["pantallas","me llevo la primera"]	T:Aquí está Pantalla de 7" DMH-Z5150BT para agregarlo al carrito. · P1:DMH-Z5150BT →/producto/pioneer-dmh-z5150bt · O:Hablar con Sonoro
@@ -145,7 +214,7 @@
 ["bocinas","de menor precio"]	T:Ordené de menor a mayor precio. Quedan 124. · P124:KBT-S250,KSM-8,KHL-2 →/buscar?q=bocinas&orden=precio_asc · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
 ["toyota corolla","2010 porfa"]	T:Toyota Corolla 2010 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Puertas delanteras · 6.5": 34 bocinas, caben con accesorios. · T:Bandeja trasera · 6x9": 16 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Puertas delanteras · 6.5"|Bandeja trasera · 6x9" · T: →/buscar?vehiculo=toyota&modelo=corolla&anio=2010
 ["toyota corolla","es 2010, muchas gracias"]	T:Toyota Corolla 2010 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Puertas delanteras · 6.5": 34 bocinas, caben con accesorios. · T:Bandeja trasera · 6x9": 16 bocinas, caben con accesorios. · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores|Puertas delanteras · 6.5"|Bandeja trasera · 6x9" · T: →/buscar?vehiculo=toyota&modelo=corolla&anio=2010
-["radios","tengo 1500 nomas"]	T:Ahora hasta Q 1,500.00. Quedan 7. · F:exacta {Precio hasta Q 1,500.00} · P7:DEH-S4250BT,MVH-S325BT,DEH-X5000BT →/buscar?q=radios+hasta+Q1500 · A:Categoría|Marca · O:Hablar con Sonoro
+["radios","tengo 1500 nomas"]	T:Ahora hasta Q 1,500.00. Quedan 7. · F:exacta {Precio hasta Q 1,500.00} · P7:DEH-S4250BT,MVH-S325BT,DEH-X5000BT →/buscar?q=radios&precio=-1500 · A:Categoría|Marca · O:Hablar con Sonoro
 ["chevrolet"]	T:¿Qué modelo de Chevrolet? · O:Astro|Avalanche|Aveo|Beretta|Blazer|Blazer tamaño completo|Caballero|Camaro|Caprice|Captiv… · T:¿No está tu vehículo? · W:Escríbenos por WhatsApp
 ["chevrolet","el spark"]	T:Chevrolet Spark 2013–2015 · T:Receptores: 11 caben con accesorios. · T:Pantalla de 9" DMH-AP6650BT: también puede ir, pero su marco depende del vehículo; escríbe… · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Receptores · T: →/buscar?vehiculo=chevrolet&modelo=spark&anio=2013
 ["kia"]	T:¿Qué modelo de Kia? · O:Amanti|Borrego|Forte|Forte Koup|Optima|Rio|Rio5|Rondo|Sedona|Sephia|Sorento|Soul|Spectra|S… · T:¿No está tu vehículo? · W:Escríbenos por WhatsApp
@@ -155,4 +224,54 @@
 ["amplificadores"]	T:Hay 60 resultados. ¿De cuántos canales? · P60:M5-1500X5,MJP1500.1,PRX1500.1V2 →/buscar?q=amplificadores · A:Canales|Categoría|Marca|Precio · O:Hablar con Sonoro
 ["amplificadores","de mayor a menor precio"]	T:Ordené de mayor a menor precio. Quedan 60. · P60:RZR19PXP-STG6,RZR19PXP-STG4,M5-1500X5 →/buscar?q=amplificadores&orden=precio_desc · A:Categoría|Canales|Marca|Precio · O:Hablar con Sonoro
 ["bocinas 6.5"]	T:Encontré 44 resultados. · P44:MS60V,MXA60L,T1650 →/buscar?q=bocinas+6.5 · A:Categoría|Marca|Precio · O:Hablar con Sonoro
-["bocinas 6.5","algo mas barato que 1500"]	T:Ahora de menos de Q 1,500.00. Quedan 21. · F:exacta {Precio menos de Q 1,500.00} · P21:HEDPS65,P1650,CLUB 6520 →/buscar?q=bocinas+6.5+menos+de+Q1500 · A:Categoría|Marca · O:Hablar con Sonoro
+["bocinas 6.5","algo mas barato que 1500"]	T:Ahora de menos de Q 1,500.00. Quedan 21. · F:exacta {Precio menos de Q 1,500.00} · P21:HEDPS65,P1650,CLUB 6520 →/buscar?q=bocinas+6.5&precio=-1500x · A:Categoría|Marca · O:Hablar con Sonoro
+["bocinas","que no sean memphis"]	T:Quité Memphis. Quedan 82. · P82:T1650,T1693,165 AC →/buscar?q=bocinas+sin+Memphis · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","no memphis por favor"]	T:Quité Memphis. Quedan 82. · P82:T1650,T1693,165 AC →/buscar?q=bocinas+sin+Memphis · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","menos kbt"]	T:Quité KBT. Quedan 108. · P108:MS69V,MXA69L,MS60V →/buscar?q=bocinas+sin+KBT · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","no quiero kbt"]	T:Quité KBT. Quedan 108. · P108:MS69V,MXA69L,MS60V →/buscar?q=bocinas+sin+KBT · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","no de 6.5"]	T:Quedan 124. · P124:MS69V,MXA69L,MS60V →/buscar?q=bocinas · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","no los disponibles"]	T:Solo los disponibles. Quedan 122. · F:exacta {Disponibles} · P122:MS69V,MXA69L,MS60V →/buscar?q=bocinas&disp=disponible · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","sin memphis"]	T:Quité Memphis. Quedan 82. · P82:T1650,T1693,165 AC →/buscar?q=bocinas+sin+Memphis · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","no tienen memphis?"]	T:Ahora solo Memphis. Quedan 42. · F:exacta {Memphis} · P42:MS69V,MXA69L,MS60V →/buscar?q=bocinas&marca=Memphis · A:Categoría|Medida|Precio · O:Hablar con Sonoro
+["bocinas","no, memphis"]	T:Ahora solo Memphis. Quedan 42. · F:exacta {Memphis} · P42:MS69V,MXA69L,MS60V →/buscar?q=bocinas&marca=Memphis · A:Categoría|Medida|Precio · O:Hablar con Sonoro
+["bocinas","no mas memphis"]	T:Ahora solo Memphis. Quedan 42. · F:exacta {Memphis} · P42:MS69V,MXA69L,MS60V →/buscar?q=bocinas&marca=Memphis · A:Categoría|Medida|Precio · O:Hablar con Sonoro
+["bocinas","del mas caro al mas barato"]	T:Ordené de mayor a menor precio. Quedan 124. · P124:X317-STG6,X317-STG4,RZR19PXP-STG6 →/buscar?q=bocinas&orden=precio_desc · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","de mayor a menor"]	T:Ordené de mayor a menor precio. Quedan 124. · P124:X317-STG6,X317-STG4,RZR19PXP-STG6 →/buscar?q=bocinas&orden=precio_desc · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas baratas","las mas caras"]	T:Ordené de mayor a menor precio. Quedan 124. · P124:X317-STG6,X317-STG4,RZR19PXP-STG6 →/buscar?q=bocinas+baratas&orden=precio_desc · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["subwoofers","sin caja"]	T:Quedan 62. · P62:T1S2-10S,M2D4-10IB,NANO10SPX →/buscar?q=subwoofers · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["cuantos watts tiene el MJP1244","cuanto cuesta instalarlo"]	T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Buscar un producto|Hablar con Sonoro
+["bocinas","no memphis"]	T:Quité Memphis. Quedan 82. · P82:T1650,T1693,165 AC →/buscar?q=bocinas+sin+Memphis · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","no memphis","solo jbl"]	T:Ahora solo JBL. Quedan 4. · F:exacta {JBL} · P4:CLUB 6520,STAGE2 634,STAGE2 45F →/buscar?q=bocinas&marca=JBL · O:Hablar con Sonoro
+["bocinas","no memphis","quita la marca"]	T:Quité la marca. Quedan 124. · P124:MS69V,MXA69L,MS60V →/buscar?q=bocinas · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","no memphis","quita los filtros"]	T:Quité los filtros. Quedan 124. · P124:MS69V,MXA69L,MS60V →/buscar?q=bocinas · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","no memphis","no kbt"]	T:Quité KBT. Quedan 66. · P66:T1650,T1693,165 AC →/buscar?q=bocinas+sin+memphis+sin+KBT · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","no memphis","no kbt","solo memphis"]	T:Ahora solo Memphis. Quedan 42. · F:exacta {Memphis} · P42:MS69V,MXA69L,MS60V →/buscar?q=bocinas&marca=Memphis · A:Categoría|Medida|Precio · O:Hablar con Sonoro
+["bocinas","no memphis","de 6.5"]	T:Ahora de 6.5". Quedan 28. · F:exacta {Sin Memphis; 6.5"} · P28:T1650,165 AC,HEDPS65 →/buscar?q=bocinas+sin+memphis&medida=6.5 · A:Marca|Precio · O:Hablar con Sonoro
+["subwoofers","no de 10"]	T:Quedan 62. · P62:T1S2-10S,M2D4-10IB,NANO10SPX →/buscar?q=subwoofers · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["subwoofers","no de 10","de 12"]	T:Ahora de 12". Quedan 20. · F:exacta {12"} · P20:P3SD4-12,MM1224,PRXL12FT →/buscar?q=subwoofers&medida=12 · A:Marca|Precio · O:Hablar con Sonoro
+["subwoofers 12"]	T:Encontré 27 resultados. · P27:P3SD4-12,MM1224,PRXL12FT →/buscar?q=subwoofers+12 · A:Categoría|Marca|Precio · O:Hablar con Sonoro
+["subwoofers 12","no de 12"]	T:Quedan 27. · P27:P3SD4-12,MM1224,PRXL12FT →/buscar?q=subwoofers+12 · A:Categoría|Marca|Precio · O:Hablar con Sonoro
+["subwoofers","no memphis o rockford"]	T:Quité Memphis. Quité Rockford Fosgate. Quedan 19. · P19:VR10,KSL-8B,TS-W312D4 →/buscar?q=subwoofers+sin+Memphis+sin+Rockford+Fosgate · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","menos de 12"]	T:Ninguno es de 12". El más cercano es de 8". · P10:M2WL-8HB,MM84TB,MJP8 →/buscar?q=bocinas · O:Hablar con Sonoro
+["bocinas","500 quetzales minimo"]	T:Ahora desde Q 500.00. Quedan 107. · F:exacta {Precio desde Q 500.00} · P107:MS69V,MXA69L,MS60V →/buscar?q=bocinas&precio=500i- · A:Categoría|Medida|Marca · O:Hablar con Sonoro
+["subwoofers","sin cajon"]	T:Quedan 62. · P62:T1S2-10S,M2D4-10IB,NANO10SPX →/buscar?q=subwoofers · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["MJP1244"]	T:Encontré 1 resultado. · P1:MJP1244 →/buscar?q=MJP1244 · O:Hablar con Sonoro
+["MJP1244","y cuanto sale ya instalado"]	T:Subwoofer MOJO Pro de 12" MJP1244 cuesta Q 3,095.00, o Q 515.84 al mes × 6. · P1:MJP1244 →/buscar?q=MJP1244 · O:Hablar con Sonoro · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces…
+["bocinas","cuanto cuesta el primero instalado?"]	T:Bocinas convertibles MClass de 6x9" MS69V cuesta Q 2,795.00, o Q 465.84 al mes × 6. · P1:MS69V →/buscar?q=MS69V · O:Hablar con Sonoro · T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces…
+["cuantos watts tiene el MJP1244","ya viene instalado?"]	T:Incluye instalación básica. En caso de que se requiera una instalación más compleja, acces… · O:Buscar un producto|Hablar con Sonoro
+["habra subwoofers de 12"]	T:Encontré 27 resultados. · P27:P3SD4-12,MM1224,PRXL12FT →/buscar?q=habra+subwoofers+de+12 · A:Categoría|Marca|Precio · O:Hablar con Sonoro
+["habra subwoofers de 12","los mas baratos"]	T:Ordené de menor a mayor precio. Quedan 27. · P27:H712GRL,PRXG12,SDR-124D →/buscar?q=habra+subwoofers+de+12&orden=precio_asc · A:Categoría|Marca|Precio · O:Hablar con Sonoro
+["me cotiza un amplificador para 4 bocinas","solo memphis"]	T:Ahora solo Memphis. Quedan 16. · F:exacta {Memphis} · P16:MX800.4,VIV400.4V2,MJP800.4 →/buscar?q=me+cotiza+un+amplificador+para+4+bocinas&marca=Memphis · A:Canales|Precio · O:Hablar con Sonoro
+["bocinas","nada de memphis"]	T:Quité Memphis. Quedan 82. · P82:T1650,T1693,165 AC →/buscar?q=bocinas+sin+Memphis · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","pero nada de focal"]	T:Quité Focal. Quedan 117. · P117:MS69V,MXA69L,MS60V →/buscar?q=bocinas+sin+Focal · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","cualquier marca menos memphis"]	T:Quité Memphis. Quedan 82. · P82:T1650,T1693,165 AC →/buscar?q=bocinas+sin+Memphis · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","cuanto cuestan?"]	T:Escribe el nombre o el código del producto junto con lo que quieres saber.
+["bocinas","memphis no"]	T:Quité Memphis. Quedan 82. · P82:T1650,T1693,165 AC →/buscar?q=bocinas+sin+Memphis · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","ni memphis ni jbl"]	T:Quité Memphis. Quité JBL. Quedan 78. · P78:T1650,T1693,165 AC →/buscar?q=bocinas+sin+Memphis+sin+JBL · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","que no sean ni memphis ni kbt"]	T:Quité Memphis. Quité KBT. Quedan 66. · P66:T1650,T1693,165 AC →/buscar?q=bocinas+sin+Memphis+sin+KBT · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["bocinas","memphis, no?"]	T:Ahora solo Memphis. Quedan 42. · F:exacta {Memphis} · P42:MS69V,MXA69L,MS60V →/buscar?q=bocinas&marca=Memphis · A:Categoría|Medida|Precio · O:Hablar con Sonoro
+["cuantos watts tiene el MJP1244","y cuanto cuestan?"]	T:Subwoofer MOJO Pro de 12" MJP1244 cuesta Q 3,095.00, o Q 515.84 al mes × 6. · P1:MJP1244 →/buscar?q=MJP1244 · O:Hablar con Sonoro
+["bocinas","2000 o mas"]	T:Ahora desde Q 2,000.00. Quedan 39. · F:exacta {Precio desde Q 2,000.00} · P39:MS69V,MXA69L,MS60V →/buscar?q=bocinas&precio=2000i- · A:Categoría|Medida|Marca · O:Hablar con Sonoro
+["bocinas","de 2000 para arriba"]	T:Ahora desde Q 2,000.00. Quedan 39. · F:exacta {Precio desde Q 2,000.00} · P39:MS69V,MXA69L,MS60V →/buscar?q=bocinas&precio=2000i- · A:Categoría|Medida|Marca · O:Hablar con Sonoro
+["bocinas","no quiero nada que no sea jbl"]	T:Ahora solo JBL. Quedan 4. · F:exacta {JBL} · P4:CLUB 6520,STAGE2 634,STAGE2 45F →/buscar?q=bocinas&marca=JBL · O:Hablar con Sonoro
+["amplificadores","para mas de 4 bocinas"]	T:Estos son los 15 resultados. · P15:P1V2-4,P142,PRXP4 →/buscar?q=para+mas+de+4+bocinas · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro

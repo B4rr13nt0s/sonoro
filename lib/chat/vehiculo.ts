@@ -25,10 +25,12 @@ export const FRASES_VEHICULO: readonly string[] = [
 
 const ANIO_MINIMO = 1940;
 
-// Modelos que casi nunca nombran el carro (siglas y palabras como «baja»):
-// cuentan solo con marca, año, una frase de vehículo, «mi …» o «un …», «carro»,
-// o si son lo único escrito.
-const MODELOS_SOLO_CON_CONTEXTO: ReadonlySet<string> = new Set("baja cc gl tt dl xt gf".split(" "));
+// Modelos que casi nunca nombran el carro (siglas y palabras corrientes como
+// «van» o «amigo»): cuentan solo con marca, año, una frase de vehículo, «mi …»
+// o «un …», «para la …», «carro», o si son lo único escrito.
+const MODELOS_SOLO_CON_CONTEXTO: ReadonlySet<string> = new Set(
+  "baja cc gl tt dl xt gf van amigo previa caballero escape hombre paseo".split(" "),
+);
 const PRESENTA_UN_CARRO = new Set(["mi", "un"]);
 
 // Los demás cuentan como carro salvo que la palabra de antes diga que es otra
@@ -54,7 +56,13 @@ const tieneFrase = (escrito: readonly string[]) =>
 function seDiceComoCarro(escrito: readonly string[], modelo: readonly string[]): boolean {
   if (escrito.length === modelo.length || tieneFrase(escrito)) return true;
   if (escrito.some((p) => p === "carro" || p === "camioneta" || p === "vehiculo")) return true;
-  return PRESENTA_UN_CARRO.has(escrito[escrito.indexOf(modelo[0]) - 1] ?? "");
+  const i = escrito.indexOf(modelo[0]);
+  const antes = escrito[i - 1] ?? "";
+  // «radio para la Escape»: sin el «para», «el amigo» o «la previa» son otra cosa.
+  if (escrito[i - 2] === "para" && ["el", "la", "una"].includes(antes)) return true;
+  // «Radio para Escape»: nadie pide nada «para escape» de otra forma.
+  if (antes === "para" && modelo[0] === "escape") return true;
+  return PRESENTA_UN_CARRO.has(antes);
 }
 
 /** ¿La palabra de antes dice que esto no es el carro? */

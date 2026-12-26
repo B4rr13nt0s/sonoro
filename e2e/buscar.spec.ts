@@ -134,3 +134,30 @@ test("«subwoofer 8 a 10 pulgadas» filtra por tamaño, no avisa que ninguno es 
   await expect(page.getByText(/Filtros de tu búsqueda/)).toBeVisible();
   await expect(page.getByText(/Ninguno es de/)).toHaveCount(0);
 });
+
+test("el orden elegido en el menú manda sobre el que se escribió", async ({ page }) => {
+  await page.goto("/buscar?q=bocinas%20baratas");
+  const ordenar = page.getByLabel("Ordenar resultados");
+  const aviso = page.getByText(/De menor a mayor precio/);
+  // Lo escrito se anuncia y el menú lo muestra.
+  await expect(ordenar).toHaveValue("precio_asc");
+  await expect(aviso).toBeVisible();
+  await ordenar.selectOption("precio_desc");
+  await expect(aviso).toHaveCount(0);
+  await ordenar.selectOption("relevancia");
+  await expect(page).toHaveURL(/orden=relevancia/);
+  await expect(ordenar).toHaveValue("relevancia");
+  await expect(aviso).toHaveCount(0);
+});
+
+test("el tramo de precio de un enlace del chat filtra y se quita con su ✕", async ({ page }) => {
+  await page.goto("/buscar?q=bocinas&precio=-1500");
+  const total = page.getByRole("heading", { level: 2, name: /resultados?$/ });
+  await expect(total).toBeVisible();
+  const conTope = parseInt((await total.textContent()) ?? "", 10);
+  await page.getByRole("button", { name: /^Quitar filtro: Precio hasta/ }).click();
+  await expect(page).toHaveURL(/\/buscar\?q=bocinas$/);
+  await expect
+    .poll(async () => parseInt((await total.textContent()) ?? "", 10))
+    .toBeGreaterThan(conTope);
+});

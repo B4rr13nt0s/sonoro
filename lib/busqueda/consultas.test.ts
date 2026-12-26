@@ -447,3 +447,50 @@ test("«De menor a mayor precio» solo se dice cuando de verdad se ordenó", () 
     if (r.modo === "parcial") assert.ok(!r.aplicados.includes("De menor a mayor precio"), q);
   }
 });
+
+test("lo negado queda fuera de los resultados", () => {
+  for (const consulta of ["bocinas no memphis", "bocinas que no sean memphis"]) {
+    const r = buscar(productos, consulta, compararRelevancia);
+    assert.ok(r.productos.length > 0, consulta);
+    assert.ok(
+      r.productos.every((p) => p.marca !== "Memphis"),
+      consulta,
+    );
+  }
+  // Lo que se niega sin ser marca no filtra: ni elige ni excluye.
+  const skus = (q: string) => buscar(productos, q, compararRelevancia).productos.map((p) => p.sku);
+  assert.deepEqual(skus("bocinas no de 6.5"), skus("bocinas"));
+  assert.deepEqual(skus("subwoofer sin caja"), skus("subwoofer"));
+});
+
+test("«me cotiza», «habrá», «me interesa» e «info» no se buscan", () => {
+  // Los mismos productos; el orden puede variar por la frase entera en el nombre.
+  const skus = (q: string) =>
+    buscar(productos, q, compararRelevancia)
+      .productos.map((p) => p.sku)
+      .sort();
+  for (const [dicho, igual] of [
+    ["me cotiza bocinas jbl", "bocinas jbl"],
+    ["habra subwoofers de 12", "subwoofers de 12"],
+    ["me interesa un radio", "un radio"],
+    ["tendran amplificadores", "amplificadores"],
+    ["quisiera unas bocinas", "unas bocinas"],
+    ["estoy buscando bocinas jbl", "bocinas jbl"],
+    ["info de bocinas", "bocinas"],
+  ]) {
+    assert.ok(skus(igual).length > 0, igual);
+    assert.deepEqual(skus(dicho), skus(igual), dicho);
+  }
+});
+
+test("«pero nada de focal» muestra lo que no es Focal", () => {
+  const r = buscar(productos, "pero nada de focal", compararRelevancia);
+  assert.ok(r.productos.length > 0);
+  assert.ok(r.productos.every((p) => p.marca !== "Focal"));
+});
+
+test("consultas: «que cueste», «que valga» no se buscan como producto", () => {
+  for (const c of ["que cueste menos de 1500", "algo que valga menos de 1000"]) {
+    assert.ok(buscar(productos, c, compararRelevancia).productos.length > 0, c);
+  }
+});

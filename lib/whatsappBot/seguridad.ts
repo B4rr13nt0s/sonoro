@@ -20,25 +20,125 @@ const MONTO = String.raw`(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?`;
 //     «q 2,450.00», «GTQ 2,450.00» y la forma de formatQ, con espacio duro
 //     (U+00A0). El símbolo no puede venir pegado a otra letra o cifra: en
 //     «SQ 12"» no hay un precio.
-//  2. La palabra detrás: «2,450 quetzales», «2450 quetzal».
+//  2. La moneda detrás: «2,450 quetzales», «2450 quetzal», «2450 GTQ».
+//  3. En dólares: «$300», «US$ 300». Sonoro no da precios en dólares, así que
+//     casi nunca estará permitido.
+//  4. Sin moneda pero con forma de precio, «2,999.00» (miles y dos decimales),
+//     si no lleva una unidad detrás.
+//  5. Sin moneda, tras una palabra de precio: «cuesta 2999», «el total es
+//     3,500», «un costo de unos 350». Solo de tres cifras en adelante y si la
+//     cifra cierra la idea: «precio del 165 AS3» o «total de 900 W» no son
+//     precios, ni «potencia RMS total: 1,200», ni el año de «queda en 2015».
+//  6. En letras: «dos mil quetzales», «cuesta mil quinientos».
+const UNIDAD = String.raw`(?:w|watts?|vatios?|hz|khz|v|mm|cm|m|kg|lbs?|ohms?|ohmios?|Ω|%|"|″)`;
+const DE_POTENCIA = String.raw`(?:potencia|rms|watts?|vatios?|pmpo)(?:\s+(?:rms|m[aá]xim[oa]|pico|nominal|continu[oa]|de|en|salida)){0,3}`;
+const PALABRA_DE_PRECIO =
+  String.raw`(?:cuestan?|cost(?:ar[ií]an?|ar[aá]n?|[oó]|os?)|valen?|valor|valdr[ií]an?|salen?|saldr[ií]an?` +
+  String.raw`|queda(?:n|r[ií]an?)?|precios?|(?<!${DE_POTENCIA}\s)total)`;
+// «Le queda en 2015 y años posteriores»: tras estas palabras y «en», un año.
+const ANIO_DEL_CARRO = String.raw`(?<!(?:salen?|saldr[ií]an?|queda(?:n|r[ií]an?)?)\s+en\s+)|(?!(?:19[4-9]\d|20[0-3]\d)(?!\d))`;
+// «Le queda de 2003 al 2018», «de 2016 en adelante»: son años del carro.
+const VARIOS_ANIOS = String.raw`(?:19[4-9]\d|20[0-3]\d)(?:\s*(?:-|al?|y|o|hasta)\s*(?:19[4-9]\d|20[0-3]\d)(?![\d,.]\d)|\s+en\s+(?:adelante|delante))(?!\d)`;
+// «200 por canal», «1200 en 1 ohm», «900 en RMS»: es potencia.
+const POTENCIA_DETRAS = String.raw`\s+(?:por\s+canal|en\s+(?:\d+(?:\.\d+)?\s*(?:ohms?|ohmios?|Ω)|rms))`;
+const CONECTOR = String.raw`(?:\s+(?:es|son|ser[ií]an?|de|en|a|por|total|final|contado|unos|unas|como|aproximadamente|alrededor|cerca|solo|s[oó]lo|solamente|apenas|tan|aproximado|normal)(?!\p{L})|\s*:)`;
+const CIERRE = String.raw`(?=\s*(?:$|[.,;:!?)](?!\d)|(?:c\/u|cada|con|y|o|por|al|en|iva|más|mas|incluye|incluido|contado)(?!\p{L})))`;
 const PRECIO = new RegExp(
-  String.raw`(?<![\p{L}\p{N}])(?:gtq|q)\.?[ \u00A0]?${MONTO}(?![\d,]\d)` +
-    String.raw`|(?<![\p{L}\p{N}.,])${MONTO}[ \u00A0]*quetzal(?:es)?(?!\p{L})`,
+  [
+    String.raw`(?<![\p{L}\p{N}])(?:gtq|q)\.?\s?${MONTO}(?![\d,]\d)`,
+    String.raw`(?<![\p{L}\p{N}.,])${MONTO}\s*(?:quetzal(?:es)?|gtq)(?!\p{L})`,
+    String.raw`\$\s?${MONTO}(?![\d,]\d)`,
+    String.raw`(?<![\p{L}\p{N}.,-])(\d{1,3}(?:,\d{3})+)\.(\d{2})(?!\d|\s*${UNIDAD}(?!\p{L}))`,
+    String.raw`(?<!\p{L})${PALABRA_DE_PRECIO}${CONECTOR}*\s+(?:${ANIO_DEL_CARRO})(?!${VARIOS_ANIOS})(\d{1,3}(?:,\d{3})+|\d{3,})(?:\.(\d{1,2}))?(?!${POTENCIA_DETRAS})${CIERRE}`,
+  ].join("|"),
   "giu",
 );
 
-/** Los centavos de cada precio escrito en el texto, en orden de aparición. */
-export function preciosEnTexto(texto: string): number[] {
-  const precios: number[] = [];
-  for (const m of texto.matchAll(PRECIO)) {
-    const enteros = m[1] ?? m[3];
-    const decimales = m[1] !== undefined ? m[2] : m[4];
-    precios.push(
-      Number(enteros.replaceAll(",", "")) * 100 +
-        (decimales === undefined ? 0 : Number(decimales.padEnd(2, "0"))),
-    );
+// WhatsApp escribe la negrita como «*9,999.00*», y entre la Q y la cifra puede
+// ir más de un espacio: ninguna de las dos cosas puede esconder un precio.
+const sinFormato = (texto: string) => texto.replace(/[*_~`]/g, "").replace(/[^\S\n]+/gu, " ");
+
+const aCentavos = (enteros: string, decimales: string | undefined) =>
+  Number(enteros.replaceAll(",", "")) * 100 +
+  (decimales === undefined ? 0 : Number(decimales.padEnd(2, "0")));
+
+const EN_LETRAS: Readonly<Record<string, number>> = {
+  ...{ un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7 },
+  ...{ ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15 },
+  ...{ dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veinticinco: 25 },
+  ...{ treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80 },
+  ...{ noventa: 90, cien: 100, ciento: 100, doscientos: 200, trescientos: 300 },
+  ...{ cuatrocientos: 400, quinientos: 500, seiscientos: 600, setecientos: 700 },
+  ...{ ochocientos: 800, novecientos: 900 },
+};
+const LETRAS = String.raw`(?:mil|${Object.keys(EN_LETRAS).join("|")})`;
+const NUMERO_EN_LETRAS = String.raw`((?:\d{1,3}\s)?${LETRAS}(?:\s(?:y\s)?${LETRAS})*)(?!\p{L})`;
+const PRECIO_EN_LETRAS = new RegExp(
+  String.raw`(?<![\p{L}\p{N}])${NUMERO_EN_LETRAS}\s(?:de\s)?quetzal(?:es)?(?!\p{L})` +
+    String.raw`|(?<!\p{L})${PALABRA_DE_PRECIO}${CONECTOR}*\s${NUMERO_EN_LETRAS}(?!\s?${UNIDAD}(?!\p{L}))`,
+  "giu",
+);
+
+/** «dos mil quinientos» → 2500. */
+function numeroEnLetras(texto: string): number {
+  let total = 0;
+  let tramo = 0;
+  for (const p of texto.split(/\s+/)) {
+    if (p === "mil") {
+      total += (tramo || 1) * 1000;
+      tramo = 0;
+    } else if (/^\d+$/.test(p)) tramo += Number(p);
+    else if (Object.hasOwn(EN_LETRAS, p)) tramo += EN_LETRAS[p];
   }
-  return precios;
+  return total + tramo;
+}
+
+/** Desde cien: «cuesta un poco más» o «queda una» no son precios. */
+const preciosEnLetras = (texto: string) =>
+  [...sinTildes(texto).matchAll(PRECIO_EN_LETRAS)]
+    .map((m) => numeroEnLetras((m[1] ?? m[2]).toLowerCase()))
+    .filter((n) => n >= 100)
+    .map((n) => n * 100);
+
+const sinTildes = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+/** Los centavos de cada precio escrito en el texto. */
+export function preciosEnTexto(texto: string): number[] {
+  const limpio = sinFormato(texto);
+  const precios: number[] = [];
+  for (const m of limpio.matchAll(PRECIO)) {
+    // Cada forma captura enteros y decimales: el par que coincidió.
+    let i = 1;
+    while (m[i] === undefined) i += 2;
+    precios.push(aCentavos(m[i], m[i + 1]));
+  }
+  return [...precios, ...preciosEnLetras(limpio)];
+}
+
+const DOLARES = new RegExp(
+  String.raw`(?:us\s?)?\$\s?${MONTO}|${MONTO}\s*(?:d[oó]lares|usd)`,
+  "giu",
+);
+const CIFRA_SUELTA = new RegExp(
+  String.raw`(?<![\p{L}\p{N}.,/-])(\d{1,3}(?:,\d{3})+|\d{3,6})(?:\.(\d{1,2}))?(?![\p{L}\p{N}/-]|[.,]\d|\s*${UNIDAD}(?!\p{L}))`,
+  "gu",
+);
+const MILES = /(?<![\p{L}\p{N}.,])(\d{1,2}(?:\.\d)?)\s?mil(?!\p{L})/giu;
+
+/**
+ * Los montos que escribió una persona en el chat —el presupuesto del cliente
+ * («tengo 1500») o un precio de Byron («se la dejo en 1,375»)—, que el bot
+ * puede repetir. Se lee más suelto que `preciosEnTexto`, sin pedir la moneda:
+ * esto permite un monto, no lo rechaza. Los dólares no: «$300» no autoriza
+ * «Q 300.00».
+ */
+export function montosDeLaPersona(texto: string): number[] {
+  const limpio = sinFormato(texto).replace(DOLARES, " ");
+  return [
+    ...preciosEnTexto(limpio),
+    ...[...limpio.matchAll(CIFRA_SUELTA)].map((m) => aCentavos(m[1], m[2])),
+    ...[...limpio.matchAll(MILES)].map((m) => Math.round(Number(m[1]) * 1000) * 100),
+  ];
 }
 
 const NUMERO_O_PALABRA = String.raw`(?:\d+|un|una|uno|dos|tres|cuatro|cinco|seis|doce|dieciocho|veinticuatro|treinta y seis)`;
@@ -81,9 +181,43 @@ export const PROMESAS_PROHIBIDAS: RegExp[] = [
 const DESCUENTO =
   /(?<![\p{L}])(?:descuentos?|rebaj\p{L}*|precios?\s+especial(?:es)?)(?![\p{L}])|\d\s*(?:%|por\s+ciento)\s+(?:de\s+)?menos(?![\p{L}])/iu;
 const PORCENTAJE = /\d\s*%|(?<![\p{L}])por\s+ciento(?![\p{L}])/iu;
-// «Antes de confirmarle al 100%» es la frase que piden las instrucciones para
-// la compatibilidad, no un descuento.
-const CONFIRMAR_DEL_TODO = /(confirm\p{L}*\s+)al\s+100\s*(?:%|por\s+ciento)/giu;
+// Un porcentaje solo puede ser un dato de la ficha (distorsión, fibra,
+// protección UV, eficiencia), en una oración que no hable de plata.
+const DATO_DE_FICHA =
+  /(?<![\p{L}])(?:distorsi[oó]n|arm[oó]nica|thd|fibra|uv|eficiencia)(?![\p{L}])/iu;
+// «Distorsión armónica total» es el nombre del dato, no el total de una compra.
+const HABLA_DE_PLATA =
+  /(?<![\p{L}])(?:paga\p{L}*|pago|transferencia|precio|cuota\p{L}*|barat\p{L}*|rebaj\p{L}*|descuent\p{L}*|(?<!(?:arm[oó]nica|distorsi[oó]n|thd|eficiencia)\s)total|le\s+(?:hacemos|hago|damos|doy|dejamos|dejo|sale|queda|cuesta)|menos\s+\d)|(?<![\p{L}\p{N}])(?:gtq|q)\.?\s?\d/iu;
+
+const oracionesDe = (texto: string) => texto.split(/(?<=[.!?])\s+|\n+/u);
+// La plata se mira en la parte de la oración que trae el porcentaje: «cuesta
+// Q 3,095.00 y su distorsión es de 0.05%» no habla de un descuento.
+const clausulasDe = (oracion: string) => oracion.split(/[,;](?=\s)|\s+(?:y|e|pero)\s+/u);
+
+const CIEN = /(?<![\d.,])100\s*(?:%|por\s+ciento)/giu;
+/**
+ * «Confirmarle la compatibilidad al 100%», «estar 100% seguros», «100% cobre»:
+ * no son un porcentaje de nada. Se quita el 100 % de cada cláusula que no hable
+ * de plata ni de un descuento.
+ */
+const sinCienDeCortesia = (texto: string) =>
+  oracionesDe(texto)
+    .map((o) =>
+      clausulasDe(o)
+        .map((c) => (HABLA_DE_PLATA.test(c) || DESCUENTO.test(c) ? c : c.replace(CIEN, "")))
+        .join(", "),
+    )
+    .join("\n");
+
+/** «Le hacemos un 10%», «le sale 5% más barato»: un porcentaje que nadie definió. */
+function porcentajeIndebido(texto: string): boolean {
+  return oracionesDe(sinCienDeCortesia(texto)).some(
+    (o) =>
+      PORCENTAJE.test(o) &&
+      (!DATO_DE_FICHA.test(o) ||
+        clausulasDe(o).some((c) => PORCENTAJE.test(c) && HABLA_DE_PLATA.test(c))),
+  );
+}
 
 /**
  * Del descuento solo se puede decir que por transferencia «se le podría hacer»
@@ -91,10 +225,10 @@ const CONFIRMAR_DEL_TODO = /(confirm\p{L}*\s+)al\s+100\s*(?:%|por\s+ciento)/giu;
  * sin cifras; tampoco un porcentaje en otra parte del mensaje.
  */
 function descuentoIndebido(texto: string): boolean {
-  const oraciones = texto.split(/(?<=[.!?])\s+|\n+/u).filter((o) => DESCUENTO.test(o));
+  const oraciones = oracionesDe(texto).filter((o) => DESCUENTO.test(o));
   if (oraciones.length === 0) return false;
   return (
-    PORCENTAJE.test(texto.replace(CONFIRMAR_DEL_TODO, "$1")) ||
+    PORCENTAJE.test(sinCienDeCortesia(texto)) ||
     oraciones.some((o) => !/transferencia/iu.test(o) || !/podr[ií]a/iu.test(o) || /\d/.test(o))
   );
 }
@@ -204,6 +338,11 @@ export function revisarRespuesta(texto: string, permitidos: PreciosPermitidos): 
     problemas.push(
       "Del descuento solo puede decir, en una misma oración y sin porcentajes ni cantidades: " +
         `«${DESCUENTO_BOT}» Si el cliente quiere concretarlo, páselo a Byron.`,
+    );
+  } else if (porcentajeIndebido(texto)) {
+    problemas.push(
+      "No escriba porcentajes: solo los de la ficha técnica (distorsión, eficiencia, materiales) " +
+        "y «confirmarle al 100%», sin hablar de precios en la misma frase.",
     );
   }
 

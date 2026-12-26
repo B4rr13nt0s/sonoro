@@ -2,7 +2,7 @@
 // (docs/superpowers/specs/2026-11-05-buscar-interfaz-design.md, decisiones 10,
 // 11 y 13). Lógica pura: la usan SearchExperience y la barra de filtros.
 import type { Disponibilidad, Uso } from "../catalog/types.ts";
-import { etiquetaCanales } from "./acotar.ts";
+import { describirAcote, etiquetaCanales, type Acote } from "./acotar.ts";
 
 /** Los filtros vigentes de una búsqueda: los de la dirección que existen entre los resultados. */
 export interface Filtros {
@@ -10,6 +10,8 @@ export interface Filtros {
   medida: number | null;
   canales: number | null;
   marca: string | null;
+  /** El tramo de precio de un enlace del chat: sin lista propia, se quita con su ✕. */
+  precio: Extract<Acote, { campo: "precio" }> | null;
   disp: Disponibilidad | null;
   uso: Uso | null;
 }
@@ -56,7 +58,7 @@ export function leerNumero(valor: string | null): number | null {
   return valor !== null && Number.isFinite(numero) && numero > 0 ? numero : null;
 }
 
-export type CampoActivo = "marca" | "medida" | "canales" | "disp" | "uso";
+export type CampoActivo = "marca" | "medida" | "canales" | "precio" | "disp" | "uso";
 
 /**
  * Una píldora con ✕ por cada filtro elegido en una lista, en el orden de la
@@ -74,6 +76,9 @@ export function filtrosActivos(
   if (filtros.canales !== null) {
     activos.push({ campo: "canales", etiqueta: etiquetaCanales(filtros.canales) });
   }
+  if (filtros.precio) {
+    activos.push({ campo: "precio", etiqueta: describirAcote(filtros.precio, []) });
+  }
   if (filtros.disp) activos.push({ campo: "disp", etiqueta: DISPONIBILIDADES[filtros.disp] });
   if (filtros.uso && !usoEscrito)
     activos.push({ campo: "uso", etiqueta: USOS_ETIQUETA[filtros.uso] });
@@ -86,6 +91,7 @@ export const SIN_FILTROS: { [K in keyof Filtros]: null } = {
   medida: null,
   canales: null,
   marca: null,
+  precio: null,
   disp: null,
   uso: null,
 };

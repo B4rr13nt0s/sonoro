@@ -146,6 +146,7 @@ test("banco de conducta: la versión del vehículo y las respuestas del bot", as
     const j = JSON.parse(r.resultado) as {
       error?: string;
       falta?: string;
+      noReconocido?: string;
       noEstaEnLaGuia?: unknown;
       vehiculo?: string;
     };
@@ -154,7 +155,7 @@ test("banco de conducta: la versión del vehículo y las respuestas del bot", as
       j.error
         ? `error: ${recortar(j.error, 90)}`
         : j.falta
-          ? `falta ${j.falta}`
+          ? `falta ${j.falta}${j.noReconocido ? ` (no está «${j.noReconocido}»)` : ""}`
           : j.noEstaEnLaGuia
             ? "no está en la guía"
             : (j.vehiculo ?? "?"),

@@ -23,7 +23,14 @@ import {
 } from "@/lib/catalog/orden.ts";
 import { formatQ } from "@/lib/format/precio.ts";
 
-import { canalesDe, esDeMedida, medidasDe } from "@/lib/busqueda/acotar.ts";
+import {
+  canalesDe,
+  entraEnPrecio,
+  esDeMedida,
+  leerPrecio,
+  medidasDe,
+  precioAUrl,
+} from "@/lib/busqueda/acotar.ts";
 import { hrefPestana, leerPestana, type Pestana } from "@/lib/busqueda/pestana.ts";
 import {
   SIN_FILTROS,
@@ -37,6 +44,8 @@ import {
 } from "@/lib/busqueda/filtros-activos.ts";
 import {
   buscar,
+  interpretar,
+  normalizar,
   specsCoincidentes,
   sugerir,
   type ProductoBuscable,
@@ -66,6 +75,11 @@ export function SearchExperience({
   return <Busqueda productos={productos} marcas={marcas} busqueda={useSearchParams().toString()} />;
 }
 
+/** El orden que pide la propia consulta, si pide alguno. */
+function ordenEscritoEn(consulta: string) {
+  return interpretar(normalizar(consulta).replace(/\s+/g, " ")).orden;
+}
+
 /** «Ver más» empieza en INCREMENTO; lo que no sea un entero mayor, también. */
 function leerVisibles(valor: string | null): number {
   const numero = Number(valor);
@@ -78,6 +92,7 @@ interface Estado {
   medida?: number | null;
   canales?: number | null;
   marca?: string | null;
+  precio?: Filtros["precio"];
   disp?: Disponibilidad | null;
   uso?: Uso | null;
   orden?: Orden;
@@ -93,6 +108,9 @@ function pasa(producto: ProductoBuscable, filtros: Filtros, omitir?: keyof Filtr
     (omitir === "medida" || filtros.medida === null || esDeMedida(producto, filtros.medida)) &&
     (omitir === "canales" || filtros.canales === null || producto.canales === filtros.canales) &&
     (omitir === "marca" || !filtros.marca || producto.marca === filtros.marca) &&
+    (omitir === "precio" ||
+      !filtros.precio ||
+      entraEnPrecio(producto.precioCents, filtros.precio)) &&
     (omitir === "disp" || !filtros.disp || producto.disponibilidad === filtros.disp) &&
     // Sin `uso`, el producto es de carro (igual que en busqueda.ts).
     (omitir === "uso" || !filtros.uso || (producto.uso ?? ["carro"]).includes(filtros.uso))
@@ -127,9 +145,13 @@ export function Busqueda({
   const medidaPedida = leerNumero(params.get("medida"));
   const canalesPedidos = leerNumero(params.get("canales"));
   const marcaPedida = params.get("marca");
+  const precioPedido = params.get("precio");
   const dispPedida = leerDisponibilidad(params.get("disp"));
   const usoPedido = leerUso(params.get("uso"));
-  const ordenActivo = leerOrden(params.get("orden"));
+  // El orden elegido en el menú; sin él, manda el que se haya escrito
+  // («baratas», «del más caro al más barato»), que ya viene en los resultados.
+  const ordenElegido = params.has("orden") ? leerOrden(params.get("orden")) : null;
+  const ordenActivo = ordenElegido ?? "relevancia";
   const visibles = leerVisibles(params.get("ver"));
   const [borrador, setBorrador] = useState(consulta);
   // La lista de sugerencias: abierta solo mientras se teclea, no al volver al
@@ -151,16 +173,18 @@ export function Busqueda({
   // atrás sale de /buscar en vez de recorrer cada consulta o filtro. Next
   // sincroniza useSearchParams con la historia nativa, sin pedir la página de
   // nuevo al servidor. Sin consulta no hay filtros que guardar.
-  function irA({ q, categoria, medida, canales, marca, disp, uso, orden, ver }: Estado) {
+  function irA({ q, categoria, medida, canales, marca, precio, disp, uso, orden, ver }: Estado) {
     const query = new URLSearchParams();
     if (q) query.set("q", q);
     if (q && categoria) query.set("categoria", categoria);
     if (q && medida) query.set("medida", String(medida));
     if (q && canales) query.set("canales", String(canales));
     if (q && marca) query.set("marca", marca);
+    if (q && precio) query.set("precio", precioAUrl(precio));
     if (q && disp) query.set("disp", disp);
     if (q && uso) query.set("uso", uso);
-    if (q && orden && orden !== "relevancia") query.set("orden", orden);
+    // «relevancia» solo se escribe para quitar el orden que pide la consulta.
+    if (q && orden && (orden !== "relevancia" || ordenEscritoEn(q))) query.set("orden", orden);
     if (q && ver && ver > INCREMENTO) query.set("ver", String(ver));
     const texto = query.toString();
     window.history.replaceState(null, "", texto ? `/buscar?${texto}` : "/buscar");
@@ -177,9 +201,17 @@ export function Busqueda({
   // de los listados (destacado → precio ↓ → sku). Sin él, los cubos grandes
   // salían en el orden crudo de la hoja de cálculo.
   const resultado = useMemo(
-    () => (consulta ? buscar(productos, consulta, compararRelevancia) : null),
-    [productos, consulta],
+    () =>
+      consulta
+        ? buscar(productos, consulta, compararRelevancia, { ordenEscrito: ordenElegido === null })
+        : null,
+    [productos, consulta, ordenElegido],
   );
+  // Lo que muestra el menú. En la coincidencia parcial lo escrito no ordena.
+  const ordenMostrado =
+    ordenElegido ??
+    (resultado && resultado.modo !== "parcial" ? ordenEscritoEn(consulta) : null) ??
+    "relevancia";
   const base = useMemo(() => resultado?.productos ?? [], [resultado]);
 
   // Los filtros pedidos en la URL que no existen entre los resultados (enlace
@@ -187,6 +219,7 @@ export function Busqueda({
   const filtros: Filtros = useMemo(() => {
     const categorias = new Set<string>();
     const marcasEnBase = new Set<string>();
+    const precio = leerPrecio(precioPedido);
     for (const producto of base) {
       for (const c of [producto.categoria, ...(producto.categoriasSecundarias ?? [])]) {
         categorias.add(c);
@@ -204,11 +237,21 @@ export function Busqueda({
           ? canalesPedidos
           : null,
       marca: marcaPedida && marcasEnBase.has(marcaPedida) ? marcaPedida : null,
+      precio: precio && base.some((p) => entraEnPrecio(p.precioCents, precio)) ? precio : null,
       disp: dispPedida && base.some((p) => p.disponibilidad === dispPedida) ? dispPedida : null,
       uso:
         usoPedido && base.some((p) => (p.uso ?? ["carro"]).includes(usoPedido)) ? usoPedido : null,
     };
-  }, [base, categoriaPedida, medidaPedida, canalesPedidos, marcaPedida, dispPedida, usoPedido]);
+  }, [
+    base,
+    categoriaPedida,
+    medidaPedida,
+    canalesPedidos,
+    marcaPedida,
+    precioPedido,
+    dispPedida,
+    usoPedido,
+  ]);
 
   // Medida y canales: los valores que traen los resultados, con los OTROS
   // filtros puestos (lib/busqueda/acotar.ts, la misma cuenta que los botones
@@ -305,6 +348,7 @@ export function Busqueda({
     filtros.medida ||
     filtros.canales ||
     filtros.marca ||
+    filtros.precio ||
     filtros.disp ||
     filtros.uso,
   );
@@ -317,9 +361,10 @@ export function Busqueda({
     medida: filtros.medida,
     canales: filtros.canales,
     marca: filtros.marca,
+    precio: filtros.precio,
     disp: filtros.disp,
     uso: filtros.uso,
-    orden: ordenActivo,
+    orden: ordenElegido ?? undefined,
   };
   const cambiar = (parcial: Partial<Estado>) => irA({ ...actual, ...parcial });
 
@@ -535,7 +580,7 @@ export function Busqueda({
                       opcionesCanales={opcionesCanales}
                       opcionesMarca={opcionesMarca}
                       conteoPorDisp={conteoPorDisp}
-                      ordenActivo={ordenActivo}
+                      ordenActivo={ordenMostrado}
                       cambiar={cambiar}
                     />
                   ) : null}

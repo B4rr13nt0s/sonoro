@@ -16,6 +16,9 @@ export type Cambio =
   | { tipo: "acote"; acote: Acote }
   | { tipo: "quitar"; campo?: Acote["campo"] } // sin campo: todos
   | { tipo: "orden"; orden: "precio_asc" | "precio_desc" }
+  // «que no sean Memphis»: la marca queda fuera. `marcas` vacío es algo negado
+  // que no filtra («no de 6.5», «sin caja»): la búsqueda sigue como está.
+  | { tipo: "sin"; marcas: string[] }
   | { tipo: "mas" };
 
 type Marca = { nombre: string; slug: string };
@@ -124,6 +127,10 @@ const MAX_SUELTO = 20;
 function limpio(texto: string): string {
   return (
     normalizar(texto)
+      // «no, Memphis» corrige: el «no,» no niega lo que sigue.
+      .replace(/^[¿¡\s]*no\s*,\s*/, "")
+      // «Memphis, ¿no?»: la muletilla pide confirmar, no niega la marca.
+      .replace(/[,\s]*[¿\s]\s*no\s*\?+/g, " ")
       // La coma de miles se queda («menos de 2,000»): `interpretar` la entiende.
       .replace(/(^|\D),/g, "$1 ")
       .replace(/,(\D|$)/g, " $1")
@@ -174,6 +181,9 @@ export function interpretarSeguimiento(texto: string, opciones: Opciones): Cambi
       },
     });
   }
+
+  const { sin } = i;
+  if (sin.marcas.length > 0 || sin.otros) cambios.push({ tipo: "sin", marcas: sin.marcas });
 
   const resto = { valor: i.resto };
   for (const [frase, campo] of QUITAR) {
@@ -270,6 +280,47 @@ function medidaEscrita(consulta: string): number | null {
   return p ? Number(p.replace('"', "")) : null;
 }
 
+type Negado = Extract<Cambio, { tipo: "sin" }>;
+
+/** La búsqueda escrita sin lo negado, y con la negación detrás para que se aplique. */
+function negando(
+  base: BusquedaAcotable["base"],
+  negado: Negado,
+  marcas: readonly Marca[],
+): BusquedaAcotable["base"] {
+  // Una lista abierta con un botón de categoría pasa a ser su nombre escrito.
+  const categoria =
+    base.tipo === "categoria"
+      ? describirAcote({ campo: "categoria", slug: base.slug }, marcas).toLowerCase()
+      : "";
+  const texto = base.tipo === "texto" ? base : { consulta: categoria, visible: categoria };
+  // Lo que antes se pedía y ahora se niega sale de lo escrito: «bocinas
+  // memphis» y «no memphis».
+  const quitar = (consulta: string) => {
+    const palabras = normalizar(consulta).split(/\s+/).filter(Boolean);
+    const quedan: string[] = [];
+    for (let k = 0; k < palabras.length; k++) {
+      const marca = palabras[k - 1] !== "sin" ? marcaDe(palabras, k, marcas) : null;
+      if (marca && negado.marcas.includes(marca.marca.nombre)) k += marca.largo - 1;
+      else quedan.push(palabras[k]);
+    }
+    return [...quedan, ...negado.marcas.map((m) => `sin ${m}`)].join(" ");
+  };
+  return { tipo: "texto", consulta: quitar(texto.consulta), visible: quitar(texto.visible) };
+}
+
+/** La consulta sin las exclusiones que se le agregaron («sin memphis»). */
+function sinExclusiones(consulta: string, marcas: readonly Marca[]): string {
+  const palabras = normalizar(consulta).split(/\s+/).filter(Boolean);
+  const quedan: string[] = [];
+  for (let k = 0; k < palabras.length; k++) {
+    const marca = palabras[k] === "sin" ? marcaDe(palabras, k + 1, marcas) : null;
+    if (marca) k += marca.largo;
+    else quedan.push(palabras[k]);
+  }
+  return quedan.join(" ");
+}
+
 export function aplicarCambios(
   busqueda: BusquedaAcotable,
   cambios: readonly Cambio[],
@@ -282,11 +333,26 @@ export function aplicarCambios(
     if (c.tipo === "mas") paginaNueva = pagina + 1;
     else if (c.tipo === "orden") orden = c.orden;
     else if (c.tipo === "quitar") acotes = c.campo ? acotes.filter((a) => a.campo !== c.campo) : [];
+    else if (c.tipo === "sin" && c.marcas.length > 0) {
+      base = negando(base, c, marcas);
+      acotes = acotes.filter(
+        (a) => !(a.campo === "marca" && c.marcas.includes(describirAcote(a, marcas))),
+      );
+    }
     // La marca escrita en la consulta exigiría las dos («bocinas memphis» y
     // «¿y Rockford?») o seguiría puesta tras «quita la marca».
     const cambiaMarca =
       (c.tipo === "quitar" && c.campo === "marca") ||
       (c.tipo === "acote" && c.acote.campo === "marca");
+    // Pedir una marca, o quitar la marca o los filtros, suelta las excluidas.
+    const sueltaExcluidas = cambiaMarca || (c.tipo === "quitar" && !c.campo);
+    if (sueltaExcluidas && base.tipo === "texto") {
+      base = {
+        ...base,
+        consulta: sinExclusiones(base.consulta, marcas),
+        visible: sinExclusiones(base.visible, marcas),
+      };
+    }
     if (cambiaMarca && base.tipo === "texto") {
       base = {
         ...base,
@@ -353,6 +419,7 @@ export function fraseCambios(
   }
   if (acotes.some((a) => a.campo === "disponibilidad")) frases.push("Solo los disponibles.");
   for (const c of cambios) {
+    if (c.tipo === "sin") frases.push(...c.marcas.map((m) => `Quité ${m}.`));
     if (c.tipo === "orden") {
       frases.push(
         c.orden === "precio_asc"

@@ -263,3 +263,31 @@ test("leerVehiculo: un modelo que es una palabra común necesita marca, año o d
     assert.equal(carro(texto), modelo, texto);
   }
 });
+
+test("leerVehiculo: «van», «amigo», «previa» y similares no son un carro sin más señas", () => {
+  for (const texto of [
+    "cuanto van a tardar en llegar",
+    "cuanto me van a cobrar",
+    "cuando me van a entregar",
+    "gracias amigo",
+    "necesitan cita previa",
+    "buen dia caballero",
+    "hola hombre, que radios tienen",
+    "tienen tubo de escape",
+    "ando de paseo",
+  ]) {
+    assert.equal(leer(texto), null, texto);
+  }
+  for (const texto of [
+    "bocinas para mi van",
+    "que le queda a mi van",
+    "radio para la escape",
+    "para mi escape",
+    "toyota previa 1995",
+    "ford escape 2012",
+    "chevrolet caballero 1980",
+    "escape",
+  ]) {
+    assert.notEqual(leer(texto), null, texto);
+  }
+});

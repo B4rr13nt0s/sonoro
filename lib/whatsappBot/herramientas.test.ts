@@ -766,3 +766,11 @@ test("compatibilidad_vehiculo: «no venía con pantalla», en pasado, también e
     );
   }
 });
+
+test("compatibilidad_vehiculo: una errata del modelo no es un modelo que falte", async () => {
+  for (const texto of ["toyota corola 2010", "toyota corrolla 2010", "honda sivic 2012"]) {
+    const r = await compat(texto);
+    assert.doesNotMatch(JSON.stringify(r), /noReconocido/, texto);
+  }
+  assert.match(JSON.stringify(await compat("toyota hilux 2010")), /noReconocido/);
+});
