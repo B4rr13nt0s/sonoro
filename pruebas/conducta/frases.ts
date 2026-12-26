@@ -687,7 +687,15 @@ const SEGUIMIENTOS: string[][] = [
   ["amplificadores", "para mas de 4 bocinas"],
 ];
 
-export const CONVERSACIONES: readonly string[][] = [...MENSAJES.map((m) => [m]), ...SEGUIMIENTOS];
+export const CONVERSACIONES: readonly string[][] = [
+  ...MENSAJES.map((m) => [m]),
+  ...SEGUIMIENTOS,
+  // Otro carro cuyo nombre empieza como uno de la guía.
+  ["corolla cross 2022"],
+  ["qué le queda a mi toyota corolla cross 2022"],
+  ["land cruiser prado 2005"],
+  ["bocinas para mi yaris cross"],
+];
 
 // ---------------------------------------------------------------- versión del vehículo (bot)
 
@@ -773,6 +781,10 @@ export const VERSIONES: readonly (readonly [string, string | null])[] = [
     "mitsubishi l200 2014",
     "tengo un toyota 2015",
     "bocinas para mi toyota",
+    "bmw 320i 2010",
+    "mercedes c200 2010",
+    "toyota corolla cross 2022",
+    "land cruiser prado 2005",
   ].map((t) => [t, null] as const),
 ];
 
@@ -781,6 +793,16 @@ export const VERSIONES: readonly (readonly [string, string | null])[] = [
 export const RESPUESTAS_DEL_BOT: readonly string[] = [
   "Cuesta Q 3,095.00.",
   "Cuesta Q 3,100.00.",
+  "Antes de confirmarle al 100% que le queda a su Corolla 2012 permítame consultarle a nuestro instalador.",
+  "Para confirmarle al 100% que le queda en su Corolla 2012, lo consulto con nuestro instalador.",
+  "El kit 100% cobre cuesta Q 3,095.00.",
+  "El kit cuesta Q 3,095.00 y es 100% cobre.",
+  "Le queda un 10%.",
+  "Si paga por transferencia le queda en 90%.",
+  "Le queda de 2014.",
+  "Le queda solo en 2012, 2013 y 2014.",
+  "Le queda solo en 2,950.",
+  "Le queda de 2950.",
   "Cuesta 3095 quetzales.",
   "Con su presupuesto de Q 1,500.00 hay opciones.",
   "Las dos unidades suman Q 6,190.00: son Q 3,095.00 cada una.",

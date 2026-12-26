@@ -14,6 +14,11 @@ export type Retirado = {
    * Igual a `slug` cuando cambió solo el código: ni redirección ni 410.
    */
   reemplazo?: string;
+  /**
+   * El reemplazo es el MISMO producto con el código corregido, no otro que lo
+   * sustituye: el carrito cambia la línea en vez de quitarla.
+   */
+  codigoCorregido?: boolean;
 };
 
 export const RETIRADOS: readonly Retirado[] = retiradosRaw;

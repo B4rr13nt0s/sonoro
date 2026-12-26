@@ -363,3 +363,17 @@ test("revisarRespuesta: años del vehículo y potencias no son precios", () => {
     assert.notEqual(revisarRespuesta(texto, permitidos), null, texto);
   }
 });
+
+test("montosDeLaPersona: la Q detrás, en letras y con «k»", () => {
+  for (const [texto, monto] of [
+    ["Se lo dejo en 1375q", 137500],
+    ["tengo 1,500 Q", 150000],
+    ["tengo dos mil", 200000],
+    ["mil quinientos máximo", 150000],
+    ["unos 2k", 200000],
+  ] as const) {
+    assert.ok(montosDeLaPersona(texto).includes(monto), texto);
+  }
+  assert.deepEqual(montosDeLaPersona("de mil watts"), []);
+  assert.deepEqual(montosDeLaPersona("tengo dos mil dólares"), []);
+});

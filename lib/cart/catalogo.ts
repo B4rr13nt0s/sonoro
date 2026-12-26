@@ -10,26 +10,38 @@
 // - El resto del sitio la baja de RUTA_CATALOGO_CARRITO, y solo si hay algo en
 //   el carrito: sirve para que el contador del nav no cuente lo que /carrito
 //   va a quitar.
+import type { Retirado } from "../catalog/retirados.ts";
 import type { Producto } from "../catalog/types.ts";
 import type { CatalogoSku } from "./types.ts";
 
 export const RUTA_CATALOGO_CARRITO = "/carrito/catalogo.json";
 
-/** Solo lo que necesita el carrito, no el Producto completo. */
+/**
+ * Solo lo que necesita el carrito, no el Producto completo. `retirados` es
+ * RETIRADOS (lib/catalog/retirados.ts): llega como argumento porque este archivo
+ * va en todas las páginas y esa lista no tiene por qué bajar al navegador.
+ */
 export function catalogoParaCarrito(
   productos: readonly Pick<
     Producto,
-    "sku" | "slug" | "imagenes" | "activo" | "disponibilidad" | "precioCents"
+    "sku" | "slug" | "nombre" | "imagenes" | "activo" | "disponibilidad" | "precioCents"
   >[],
+  retirados: readonly Retirado[],
 ): CatalogoSku[] {
-  return productos.map((p) => ({
-    sku: p.sku,
-    slug: p.slug,
-    foto: p.imagenes[0]?.url,
-    activo: p.activo,
-    disponibilidad: p.disponibilidad,
-    precioCents: p.precioCents,
-  }));
+  return productos.map((p) => {
+    const anteriores = retirados
+      .filter((r) => r.codigoCorregido && r.reemplazo === p.slug)
+      .map((r) => r.sku);
+    return {
+      sku: p.sku,
+      slug: p.slug,
+      foto: p.imagenes[0]?.url,
+      activo: p.activo,
+      disponibilidad: p.disponibilidad,
+      precioCents: p.precioCents,
+      ...(anteriores.length > 0 ? { codigosAnteriores: anteriores, nombre: p.nombre } : {}),
+    };
+  });
 }
 
 /**

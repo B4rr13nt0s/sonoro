@@ -5,6 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import type { Group } from "three";
 
+import { esperarDecoder } from "@/components/home/decoder.ts";
+
 import {
   DRACO_DECODER_PATH,
   MODELS,
@@ -32,7 +34,7 @@ export function ProductModel3D({ id, offsetX = 0, anguloRef }: ProductModel3DPro
   // El segundo argumento fija el decoder de Draco en /draco/ (local). Sin
   // él drei cae al CDN de gstatic.com, que es un tercero en el critical
   // path del home — ver Paso 1 del brief.
-  const { scene } = useGLTF(modelUrl(id), DRACO_DECODER_PATH);
+  const { scene } = useGLTF(modelUrl(id), DRACO_DECODER_PATH, true, esperarDecoder);
 
   // Durante una transición el mismo modelo puede estar montado dos veces
   // (saliente y entrante, o el mismo id en dos posiciones del anillo). Sin
@@ -76,5 +78,5 @@ export function olvidarModelo(id: ModelId) {
 
 /** Precarga un .glb en la caché de drei. El carrusel la usa después de que el hero es interactivo. */
 export function preloadModel(id: ModelId) {
-  useGLTF.preload(modelUrl(id), DRACO_DECODER_PATH);
+  useGLTF.preload(modelUrl(id), DRACO_DECODER_PATH, true, esperarDecoder);
 }

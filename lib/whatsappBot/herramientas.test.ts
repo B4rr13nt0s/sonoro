@@ -590,7 +590,7 @@ test("compatibilidad_vehiculo: la DMH-A5650BT lleva su nota de 1-DIN con pantall
 
 const compat = async (texto: string, version: string | null = null) => {
   const r = await correr("compatibilidad_vehiculo", { texto, version });
-  return r.json as { vehiculo?: string; falta?: string };
+  return r.json as { vehiculo?: string; falta?: string; noReconocido?: string };
 };
 
 test("compatibilidad_vehiculo: un número o una palabra de lo que quiere comprar no elige versión", async () => {
@@ -773,4 +773,58 @@ test("compatibilidad_vehiculo: una errata del modelo no es un modelo que falte",
     assert.doesNotMatch(JSON.stringify(r), /noReconocido/, texto);
   }
   assert.match(JSON.stringify(await compat("toyota hilux 2010")), /noReconocido/);
+});
+
+test("compatibilidad_vehiculo: un 320i es un Serie 3 y un C200, un Clase C", async () => {
+  for (const [texto, modelo] of [
+    ["BMW 320i 2010", /^BMW Serie 3 2010/],
+    ["bmw 528 2008", /^BMW Serie 5 2008/],
+    ["mercedes c200 2010", /^Mercedes-Benz Clase C 2010/],
+    ["Mercedes-Benz C-200 2010", /^Mercedes-Benz Clase C 2010/],
+    ["mercedes benz ml350 2008", /^Mercedes-Benz Clase ML 2008/],
+  ] as const) {
+    const r = await compat(texto);
+    assert.match(String(r.vehiculo), modelo, texto);
+    assert.equal(r.noReconocido, undefined, texto);
+  }
+  // Una potencia no es un modelo, y un GL450 no está en la guía.
+  assert.equal((await compat("bmw 2010 amplificador de 520 w")).falta, "modelo");
+  assert.match(JSON.stringify(await compat("mercedes gl450 2010")), /noReconocido/);
+});
+
+test("compatibilidad_vehiculo: el Corolla Cross no es un Corolla", async () => {
+  for (const [texto, nombre] of [
+    ["Toyota Corolla Cross 2012", "corolla cross"],
+    ["corolla cross 2012", "corolla cross"],
+    ["land cruiser prado 2005", "land cruiser prado"],
+    ["toyota landcruiser prado 2005", "land cruiser prado"],
+  ]) {
+    const r = await compat(texto);
+    assert.equal(r.vehiculo, "Toyota", texto);
+    assert.equal(r.noReconocido, nombre, texto);
+  }
+  assert.match(String((await compat("toyota corolla 2012")).vehiculo), /^Toyota Corolla 2012/);
+});
+
+test("compatibilidad_vehiculo: una versión que la guía no trae se dice, para no volver a pedirla", async () => {
+  for (const version of ["EX", "ninguna de esas"]) {
+    const r = await correr("compatibilidad_vehiculo", { texto: "Honda Civic 2016", version });
+    assert.equal(r.json.falta, "versión");
+    assert.equal(r.json.versionNoReconocida, version);
+    assert.match(String(r.json.aviso), /no vuelva a preguntarla/);
+  }
+});
+
+test("buscar_productos: lo más económico es de la categoría que pidió", async () => {
+  for (const [consulta, categoria] of [
+    ["bocinas de 6.5 pulgadas", "Bocinas"],
+    ["subwoofers", "Subwoofers"],
+  ]) {
+    const r = await busqueda({ consulta });
+    const baratos = r.json.masEconomicos as ProductoSalida[];
+    assert.equal(baratos.length, 3);
+    for (const p of baratos) {
+      assert.ok(perteneceACategoria(porSku.get(p.sku)!, categoria), `${consulta}: ${p.nombre}`);
+    }
+  }
 });

@@ -47,6 +47,21 @@ const ANTES_DE_OTRA_COSA: ReadonlyMap<string, ReadonlySet<string>> = new Map(
     express: ["envio", "envios", "entrega"],
   }).map(([modelo, antes]) => [modelo, new Set(antes)]),
 );
+// Con esta palabra detrás el nombre es de OTRO carro, que la guía no trae: el
+// Corolla Cross no es un Corolla. Por el nombre sin separadores.
+const OTRO_CARRO: ReadonlyMap<string, ReadonlySet<string>> = new Map(
+  Object.entries({
+    corolla: ["cross"],
+    yaris: ["cross"],
+    landcruiser: ["prado"],
+    prius: ["c", "v"],
+    eclipse: ["cross"],
+    bronco: ["sport"],
+    rogue: ["sport"],
+    rangerover: ["sport", "evoque", "velar"],
+    cooper: ["countryman", "clubman", "paceman"],
+  }).map(([modelo, detras]) => [modelo, new Set(detras)]),
+);
 const CARRITO = new Set(["carro", "carrito", "carritos"]);
 
 const tieneFrase = (escrito: readonly string[]) =>
@@ -132,6 +147,36 @@ function modelosDe(vehiculos: readonly Vehiculo[]): Modelo[] {
   return [...vistos.values()];
 }
 
+/** La palabra que hace de este modelo otro carro («cross» tras «corolla»), si la hay. */
+function loHaceOtroCarro(texto: readonly string[], m: Modelo): string | null {
+  const detras = OTRO_CARRO.get(m.compacto);
+  if (!detras) return null;
+  for (let i = 0; i < texto.length; i += 1) {
+    for (let largo = 1; largo <= m.palabrasModelo.length; largo += 1) {
+      if (texto.slice(i, i + largo).join("") !== m.compacto) continue;
+      const siguiente = texto[i + largo] ?? "";
+      if (detras.has(siguiente)) return siguiente;
+    }
+  }
+  return null;
+}
+
+/**
+ * Un carro que la guía no trae y cuyo nombre empieza como uno que sí
+ * («Corolla Cross»): cómo se llama y de qué marca es.
+ */
+export function carroParecido(
+  texto: string,
+  vehiculos: readonly Vehiculo[],
+): { marca: string; nombre: string } | null {
+  const escrito = palabras(texto);
+  for (const m of modelosDe(vehiculos)) {
+    const detras = loHaceOtroCarro(escrito, m);
+    if (detras) return { marca: m.marcaSlug, nombre: [...m.palabrasModelo, detras].join(" ") };
+  }
+  return null;
+}
+
 /** Lo que sigue a un número que es potencia, no año: «2000 w», «1200 rms». */
 const UNIDADES_POTENCIA = new Set(["w", "watt", "watts", "vatios", "rms", "wrms"]);
 
@@ -185,7 +230,7 @@ function candidatosDe(
 ): Modelo[] {
   return modelos.filter((m) => {
     const calza = contiene(escrito, m.palabrasModelo) || contieneCompacto(escrito, m.compacto);
-    if (!calza) return false;
+    if (!calza || loHaceOtroCarro(escrito, m)) return false;
     const marcaEscrita = nombraMarca(escrito, m);
     if (anio === undefined && !marcaEscrita) {
       const soloConContexto = MODELOS_SOLO_CON_CONTEXTO.has(m.compacto);
@@ -295,7 +340,11 @@ export function leerVehiculo(
   // Con la misma regla que `elegirModelo`: «mercedes 2010» nombra a
   // «Mercedes-Benz» con una de sus palabras largas, no con la marca entera.
   const marca = modelos.find((m) => nombraMarca(escrito, m));
-  if (!marca) return null;
+  if (!marca) {
+    // «Corolla Cross 2022»: es un Toyota, aunque la guía no traiga ese modelo.
+    const parecido = carroParecido(texto, vehiculos);
+    return parecido ? conAnio({ marca: parecido.marca }) : null;
+  }
   // Una marca que también es parte de un producto («Mini» en «Convertidor
   // SYNCLINK Mini LOC») necesita un año, como los modelos ambiguos: sin él, el
   // nombre completo de un producto abría «¿Qué modelo de Mini?».

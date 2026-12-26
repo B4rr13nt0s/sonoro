@@ -1,7 +1,7 @@
 export { CartProvider, useCart } from "./context.ts";
 export { cartReducer } from "./reducer.ts";
 export type { CartAction } from "./reducer.ts";
-export { acumularCambios, reconcile } from "./reconcile.ts";
+export { acumularCambios, codigosConocidos, reconcile } from "./reconcile.ts";
 export type { CambioCarrito } from "./reconcile.ts";
 export { loadCart, saveCart, CART_STORAGE_KEY } from "./storage.ts";
 export { subtotalCents, itemCount } from "./totals.ts";

@@ -499,8 +499,22 @@
 ["mitsubishi l200 2014",null]	falta modelo (no está «l200»)
 ["tengo un toyota 2015",null]	falta modelo
 ["bocinas para mi toyota",null]	falta modelo
+["bmw 320i 2010",null]	falta versión
+["mercedes c200 2010",null]	Mercedes-Benz Clase C 2010
+["toyota corolla cross 2022",null]	falta modelo (no está «corolla cross»)
+["land cruiser prado 2005",null]	falta modelo (no está «land cruiser prado»)
 "Cuesta Q 3,095.00."	pasa
 "Cuesta Q 3,100.00."	rechazada: Estos precios no salieron de ninguna herramienta: Q 3,100.00. Use solo precios, …
+"Antes de confirmarle al 100% que le queda a su Corolla 2012 permítame consultarle a nuestro instalador."	pasa
+"Para confirmarle al 100% que le queda en su Corolla 2012, lo consulto con nuestro instalador."	pasa
+"El kit 100% cobre cuesta Q 3,095.00."	pasa
+"El kit cuesta Q 3,095.00 y es 100% cobre."	pasa
+"Le queda un 10%."	rechazada: No escriba porcentajes: solo los de la ficha técnica (distorsión, eficiencia, ma…
+"Si paga por transferencia le queda en 90%."	rechazada: No escriba porcentajes: solo los de la ficha técnica (distorsión, eficiencia, ma…
+"Le queda de 2014."	pasa
+"Le queda solo en 2012, 2013 y 2014."	pasa
+"Le queda solo en 2,950."	rechazada: Estos precios no salieron de ninguna herramienta: Q 2,950.00. Use solo precios, …
+"Le queda de 2950."	rechazada: Estos precios no salieron de ninguna herramienta: Q 2,950.00. Use solo precios, …
 "Cuesta 3095 quetzales."	pasa
 "Con su presupuesto de Q 1,500.00 hay opciones."	rechazada: Estos precios no salieron de ninguna herramienta: Q 1,500.00. Use solo precios, …
 "Las dos unidades suman Q 6,190.00: son Q 3,095.00 cada una."	pasa

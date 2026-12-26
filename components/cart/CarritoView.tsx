@@ -58,6 +58,7 @@ export function CarritoView({ catalogo }: { catalogo: CatalogoSku[] }) {
     hydrated: carritoLeido,
     catalogoListo,
     recibirCatalogo,
+    marcarSinDescarga,
     cambios,
     descartarCambios,
     disponibilidadPorSku,
@@ -80,7 +81,9 @@ export function CarritoView({ catalogo }: { catalogo: CatalogoSku[] }) {
   //
   // Mientras baja (`alDia` en false) no se guarda ninguna corrección: contra el
   // catálogo viejo, un producto recién publicado o repuesto se borraba del
-  // carrito para siempre, con un «ya no está a la venta» falso.
+  // carrito para siempre, con un «ya no está a la venta» falso. Y si hay algo que
+  // corregir, tampoco se puede pedir: el pedido salía sin el aviso. Si la
+  // descarga falla se corrige con el que hay, menos lo que ese no conoce.
   const [alDia, setAlDia] = useState(false);
   useEffect(() => {
     let montado = true;
@@ -94,6 +97,7 @@ export function CarritoView({ catalogo }: { catalogo: CatalogoSku[] }) {
         if (bajado) ultimoBajado = bajado;
         if (!montado) return;
         if (bajado) recibirCatalogo(bajado);
+        marcarSinDescarga(bajado === null);
         setAlDia(true);
       };
       bajarCatalogoCarrito({
@@ -119,7 +123,7 @@ export function CarritoView({ catalogo }: { catalogo: CatalogoSku[] }) {
       window.removeEventListener("pageshow", alMostrar);
       clearInterval(reloj);
     };
-  }, [recibirCatalogo]);
+  }, [recibirCatalogo, marcarSinDescarga]);
   const hydrated = carritoLeido && catalogoListo;
 
   // Los avisos salen UNA vez: al llegar a esta página se copian acá y se
@@ -151,6 +155,9 @@ export function CarritoView({ catalogo }: { catalogo: CatalogoSku[] }) {
     }));
     descartarCambios();
   }, [hydrated, visible, alDia, cambios, createdAt, descartarCambios]);
+
+  // Hay correcciones que el cliente todavía no ha visto.
+  const actualizando = !alDia && cambios.length > 0;
 
   const avisos = useMemo(
     () =>
@@ -201,7 +208,10 @@ export function CarritoView({ catalogo }: { catalogo: CatalogoSku[] }) {
       </div>
 
       {!hydrated ? null : items.length === 0 ? (
-        <CarritoVacio />
+        // Vacío solo hasta que llegue el catálogo: guardado hay algo.
+        actualizando ? null : (
+          <CarritoVacio />
+        )
       ) : (
         <div className="grid grid-cols-1 gap-8 px-6 pb-16 sm:px-12 sm:pb-22 lg:grid-cols-[1fr_400px] lg:items-start lg:gap-12">
           <div className="flex flex-col">
@@ -225,6 +235,7 @@ export function CarritoView({ catalogo }: { catalogo: CatalogoSku[] }) {
 
           <OrderSummary
             onPedidoEnviado={clear}
+            actualizando={actualizando}
             items={items}
             createdAt={createdAt}
             subtotalCents={subtotalCents}
@@ -373,6 +384,7 @@ function OrderSummary({
   subtotalCents,
   itemCount,
   onPedidoEnviado,
+  actualizando,
   disponibilidadPorSku,
 }: {
   disponibilidadPorSku: Readonly<Record<string, Disponibilidad>>;
@@ -381,6 +393,8 @@ function OrderSummary({
   subtotalCents: number;
   itemCount: number;
   onPedidoEnviado: () => void;
+  /** Se están bajando los precios y hay algo que corregir: todavía no se pide. */
+  actualizando: boolean;
 }) {
   // El Ref sale del carrito ENTERO —cuándo nació y qué lleva— para que dos
   // pedidos distintos del mismo carrito no compartan identificador (ver
@@ -467,18 +481,28 @@ function OrderSummary({
         {lineaCuota(subtotalCents)} · IVA incluido
       </div>
 
-      <a
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={registrarPedido}
-        onAuxClick={(evento) => {
-          if (evento.button === 1) registrarPedido();
-        }}
-        className="bg-negro mt-1 rounded-full px-6 py-4 text-center text-[16px] text-white"
-      >
-        Pedir por WhatsApp
-      </a>
+      {actualizando ? (
+        <button
+          type="button"
+          disabled
+          className="bg-negro/60 mt-1 cursor-default rounded-full px-6 py-4 text-center text-[16px] text-white"
+        >
+          Actualizando precios…
+        </button>
+      ) : (
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={registrarPedido}
+          onAuxClick={(evento) => {
+            if (evento.button === 1) registrarPedido();
+          }}
+          className="bg-negro mt-1 rounded-full px-6 py-4 text-center text-[16px] text-white"
+        >
+          Pedir por WhatsApp
+        </a>
+      )}
 
       <div className="border-borde-tarjeta text-texto-secundario flex flex-col gap-2.5 border-t pt-5 text-[14px]">
         <div className="flex justify-between">

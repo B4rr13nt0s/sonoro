@@ -5,6 +5,7 @@ import type { ResultadoTurno } from "./agente.ts";
 import { crearAlmacenMemoria, crearDatosMemoria, type CandadosMemoria } from "./almacen-memoria.ts";
 import type { EntornoBot } from "./config.ts";
 import {
+  MOTIVO_ENVIO_FALLIDO,
   MOTIVO_ENVIO_INCIERTO,
   MOTIVO_FOTO_PEDIDA,
   MOTIVO_SIN_VUELTAS,
@@ -20,6 +21,7 @@ import {
   procesarEvento,
   type Dependencias,
 } from "./procesar.ts";
+import { devolverChat } from "./panel.ts";
 import { PRIMERA_LINEA_PEDIDO } from "../whatsapp/message.ts";
 import { FRASE_ESPERA, FRASE_TRASPASO } from "./textos.ts";
 import type { EventoWhatsApp } from "./webhook.ts";
@@ -522,7 +524,7 @@ test("la config del turno sale del almacén, o del entorno si no hay", async () 
   assert.deepEqual(m.turnos[1].config, { modelo: "claude-haiku-5-5", esfuerzo: "medium" });
 });
 
-test("error al enviar: se registra, no reintenta y suelta el candado", async () => {
+test("error al enviar: se registra, pasa a Byron y suelta el candado", async () => {
   const log = mock.method(console, "error", () => {});
   try {
     let fallar = true;
@@ -538,7 +540,11 @@ test("error al enviar: se registra, no reintenta y suelta el candado", async () 
     assert.equal(m.turnos.length, 1);
     assert.ok(log.mock.calls.length >= 1);
     assert.ok(log.mock.calls.every((c) => !c.arguments.join(" ").includes(NUM)));
+    const chat = await m.almacen.leerChat(NUM);
+    assert.equal(chat?.dueno, "byron", "sale en /admin/bot");
+    assert.equal(chat?.motivo, MOTIVO_ENVIO_FALLIDO);
     fallar = false;
+    await m.almacen.guardarChat(NUM, { ...chat, dueno: "bot", motivo: null });
     await procesarEvento(texto("m2", "¿sigue ahí?"), m.deps);
     assert.equal(m.turnos.length, 2, "el candado quedó libre");
     assert.equal(enviados.length, 1);
@@ -946,4 +952,29 @@ test("un BSUID sin conversación guardada no rompe el procesamiento", async () =
   } finally {
     log.mock.restore();
   }
+});
+
+test("un mensaje de Byron de antes de «Devolver al bot» que llega tarde no le quita el chat", async () => {
+  const m = montar();
+  const t = AHORA.getTime();
+  const eco = (id: string, ts: number): EventoWhatsApp => ({
+    tipo: "eco",
+    id,
+    numero: NUM,
+    texto: `de Byron ${id}`,
+    ts,
+  });
+  await procesarEvento({ ...texto("m1", "hola"), ts: t - 60_000 }, m.deps);
+  await procesarEvento(eco("e1", t - 50_000), m.deps);
+  assert.equal(await devolverChat(m.almacen, NUM, new Date(t - 30_000), tic), "devuelto");
+  await procesarEvento({ ...texto("m2", "¿y el precio?"), ts: t - 20_000 }, m.deps);
+
+  await procesarEvento(eco("e2", t - 40_000), m.deps);
+  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "bot");
+  // Queda en su hora, antes de lo que el cliente escribió después.
+  const textos = (await m.almacen.leerHistorial(NUM)).map((h) => h.texto);
+  assert.ok(textos.indexOf("de Byron e2") < textos.indexOf("¿y el precio?"), textos.join(" | "));
+
+  await procesarEvento(eco("e3", t - 10_000), m.deps);
+  assert.equal((await m.almacen.leerChat(NUM))?.dueno, "byron");
 });
