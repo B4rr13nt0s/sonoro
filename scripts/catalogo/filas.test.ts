@@ -237,3 +237,24 @@ test("precio 0 o negativo: se rechaza, no se publica como «Q 0.00»", () => {
   assert.match(motivo("SUBWOOFERS", { ...SUBWOOFER, precio: 0 }), /precio/i);
   assert.match(motivo("SUBWOOFERS", { ...SUBWOOFER, precio: -5 }), /precio/i);
 });
+
+test("una spec que Sheets convirtió en número o fecha rechaza la fila", () => {
+  // «0.05%» llega como 0.0005 y «1/4» como un número de serie.
+  for (const valor of [0.0005, 46026, true]) {
+    const m = motivo("SUBWOOFERS", { ...SUBWOOFER, spec_1_valor: valor });
+    assert.match(m, /spec_1_valor/);
+    assert.match(m, /Texto sin formato/);
+  }
+  assert.match(motivo("SUBWOOFERS", { ...SUBWOOFER, spec_1_etiqueta: 12 }), /spec_1_etiqueta/);
+});
+
+test("una celda con error de la hoja rechaza la fila en vez de perder el dato", () => {
+  assert.match(
+    motivo("SUBWOOFERS", { ...SUBWOOFER, precio_antes: "#N/A" }),
+    /precio_antes: .*#N\/A/,
+  );
+  assert.match(
+    motivo("SUBWOOFERS", { ...SUBWOOFER, profundidad_mm: "#FECHA! (46026)" }),
+    /profundidad_mm: Sheets la convirtió en fecha/,
+  );
+});

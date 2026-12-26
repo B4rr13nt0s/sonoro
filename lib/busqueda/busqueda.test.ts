@@ -1236,6 +1236,332 @@ test("interpretar: «de mayor a menor precio» y «no muy barato» no piden lo b
     "subwoofer no muy barato pero bueno",
     "no quiero nada barato",
   ]) {
-    assert.equal(interpretar(q).orden, null, q);
+    // De mayor a menor es un orden, pero no es pedir lo barato.
+    assert.notEqual(interpretar(q).orden, "precio_asc", q);
+  }
+});
+
+const precioDe = (consulta: string) =>
+  interpretar(normalizar(consulta)).restricciones.map((r) => [
+    r.campo,
+    r.min ?? null,
+    r.max ?? null,
+  ]);
+
+test("interpretar: «tengo N máximo M» toma M como tope", () => {
+  for (const c of [
+    "tengo 1500 maximo 2000",
+    "presupuesto 1500 maximo 2000",
+    "solo tengo 1500 o maximo 2000",
+    "tengo 1500 como maximo de 2000",
+  ]) {
+    assert.deepEqual(precioDe(c), [["precio", null, 2000]], c);
+    assert.equal(interpretar(normalizar(c)).resto, "", c);
+  }
+  assert.deepEqual(precioDe("tengo 1500 maximo"), [["precio", null, 1500]]);
+});
+
+test("interpretar: «N quetzales» es un presupuesto y «bajo presupuesto» pide lo barato", () => {
+  assert.deepEqual(precioDe("bocinas 650 quetzales"), [["precio", null, 650]]);
+  assert.equal(interpretar("bocinas 650 quetzales").resto, "bocinas");
+  assert.deepEqual(precioDe("500 quetzales como maximo"), [["precio", null, 500]]);
+  assert.deepEqual(precioDe("menos de 500 quetzales"), [["precio", null, 500]]);
+  assert.deepEqual(precioDe("500 a 1000 quetzales"), [["precio", 500, 1000]]);
+  for (const c of [
+    "radio de bajo presupuesto",
+    "amplificador de poco presupuesto",
+    "bocinas a bajo precio",
+    "presupuesto bajo para bocinas",
+  ]) {
+    const i = interpretar(c);
+    assert.equal(i.orden, "precio_asc", c);
+    assert.doesNotMatch(i.resto, /\b(bajo|poco)\b/, c);
+  }
+  // Con una cifra detrás, «presupuesto» sigue siendo el presupuesto.
+  assert.deepEqual(precioDe("bajo presupuesto 1500"), [["precio", null, 1500]]);
+});
+
+test("interpretar: «no necesito el más barato» no ordena y «del más caro al más barato» sí", () => {
+  for (const c of [
+    "no necesito el mas barato",
+    "no quiero unas bocinas baratas",
+    "no tiene que ser barato",
+    "no busco bocinas baratas",
+    "nada de bocinas baratas",
+    "no quiero nada barato",
+  ]) {
+    const i = interpretar(c);
+    assert.equal(i.orden, null, c);
+    assert.doesNotMatch(i.resto, /barat/, c);
+  }
+  for (const c of [
+    "del mas caro al mas barato",
+    "bocinas de caro a barato",
+    "de mayor a menor precio",
+  ]) {
+    assert.equal(interpretar(c).orden, "precio_desc", c);
+  }
+  for (const c of [
+    "no tan caras",
+    "no tiene algo mas barato",
+    "no tengo mucho dinero, algo barato",
+    "del mas barato al mas caro",
+    "de menor a mayor precio",
+  ]) {
+    assert.equal(interpretar(c).orden, "precio_asc", c);
+  }
+});
+
+test("interpretar: «de 500 en adelante» es un mínimo, no «menos de 500»", () => {
+  for (const c of [
+    "lo mas economico de 500 en adelante",
+    "mas baratas de 500 para arriba",
+    "lo mas barato de 500 o mas",
+  ]) {
+    assert.deepEqual(precioDe(c), [["precio", 500, null]], c);
+  }
+});
+
+test("interpretar: «nada arriba de 4 canales» es un máximo", () => {
+  assert.deepEqual(precioDe("nada arriba de 4 canales"), [["canales", null, 4]]);
+  assert.deepEqual(precioDe("nada de mas de 2 canales"), [["canales", null, 2]]);
+  assert.deepEqual(precioDe("nada arriba de 6 pulgadas"), [["pulgadas", null, 6]]);
+  // «nada más de 2 canales» es «solo de 2 canales».
+  assert.deepEqual(precioDe("nada mas de 2 canales"), []);
+  assert.match(interpretar("amplificador nada mas de 2 canales").resto, /\b2ch\b/);
+});
+
+test("interpretar: lo negado excluye marcas; medidas, din y caja no filtran nada", () => {
+  for (const c of [
+    "bocinas no memphis",
+    "bocinas sin memphis",
+    "bocinas menos memphis",
+    "bocinas que no sean memphis",
+    "bocinas excepto memphis",
+    "no quiero memphis",
+  ]) {
+    assert.doesNotMatch(interpretar(c).resto, /memphis/, c);
+    assert.ok(interpretar(c).aplicados.includes("Sin Memphis"), c);
+  }
+  // Una medida, un din o la caja negados no se aplican ni excluyen nada.
+  for (const [c, resto] of [
+    ["bocinas no de 6.5", "bocinas"],
+    ["bocinas sin 12 pulgadas", "bocinas"],
+    ["bocinas no 6x9", "bocinas"],
+    ["radio no 2 din", "radio"],
+    ["subwoofer sin caja", "subwoofer"],
+    ["subwoofer no quiero caja", "subwoofer"],
+  ]) {
+    const i = interpretar(normalizar(c));
+    assert.equal(i.resto, resto, c);
+    assert.deepEqual(i.restricciones, [], c);
+    assert.deepEqual(i.sin, { marcas: [], otros: true }, c);
+    assert.deepEqual(i.aplicados, [], c);
+  }
+  // «menos de 12» y «sin 2 vías» tampoco excluyen.
+  for (const c of ["subwoofers menos de 12", "bocinas sin 2 vias"]) {
+    assert.deepEqual(interpretar(c).sin, { marcas: [], otros: false }, c);
+  }
+  // Preguntar o confirmar no es negar.
+  for (const c of ["no tienen memphis", "no, memphis", "no mas memphis", "al menos memphis"]) {
+    assert.match(interpretar(c).resto, /memphis/, c);
+  }
+  assert.deepEqual(precioDe("subwoofer menos de 1000"), [["precio", null, 1000]]);
+});
+
+test("interpretar: «tengo 2000 efectivo» es un presupuesto", () => {
+  for (const c of [
+    "tengo 2000 efectivo",
+    "tengo 2000 total",
+    "tengo 2000 al contado",
+    "tengo 2000 de contado",
+    "tengo 2000 en efectivo",
+  ]) {
+    assert.deepEqual(precioDe(c), [["precio", null, 2000]], c);
+    assert.equal(interpretar(c).resto, "", c);
+  }
+});
+
+test("interpretar: «no 4» (número), «o no» y «de mayor a menor potencia» no son eso", () => {
+  for (const c of [
+    "kit de instalacion no 4",
+    "tienen o no kbt",
+    "por que no pioneer",
+    "porque no memphis",
+    "como no memphis",
+    "tienen focal y si no jbl",
+  ]) {
+    assert.deepEqual(interpretar(c).sin, { marcas: [], otros: false }, c);
+  }
+  for (const c of [
+    "amplificadores de mayor a menor potencia",
+    "subwoofers de menor a mayor tamano",
+  ]) {
+    assert.equal(interpretar(c).orden, null, c);
+  }
+});
+
+test("interpretar: una lista negada excluye todas sus marcas", () => {
+  for (const [c, marcas] of [
+    ["que no sean memphis o rockford", ["Memphis", "Rockford Fosgate"]],
+    ["bocinas sin pioneer ni jbl", ["Pioneer", "JBL"]],
+    ["bocinas sin memphis y rockford fosgate", ["Memphis", "Rockford Fosgate"]],
+    ["bocinas no memphis, kbt ni jbl", ["Memphis", "KBT", "JBL"]],
+    ["bocinas nada de memphis", ["Memphis"]],
+    ["pero nada de focal", ["Focal"]],
+    ["subwoofers no rokford", ["Rockford Fosgate"]],
+    ["bocinas sin mempis", ["Memphis"]],
+    ["bocinas cualquier otra marca menos kbt", ["KBT"]],
+  ] as const) {
+    assert.deepEqual(interpretar(normalizar(c)).sin.marcas, marcas, c);
+  }
+  assert.equal(interpretar("cualquier marca menos memphis").resto, "");
+  // Con coma y nada que la una a una lista, «jbl» es lo que sí quiere.
+  assert.deepEqual(interpretar("no quiero memphis, jbl mejor").sin.marcas, ["Memphis"]);
+});
+
+test("interpretar: «500 quetzales mínimo» es un piso, no un tope", () => {
+  for (const c of [
+    "500 quetzales minimo",
+    "500 quetzales como minimo",
+    "que no bajen de 500 quetzales",
+    "800 quetzales en delante",
+    "500 quetzales o mas",
+    "500 quetzales y mas",
+    "1500 minimo",
+  ]) {
+    const r = interpretar(normalizar(c)).restricciones;
+    assert.equal(r.length, 1, c);
+    assert.ok(r[0].min !== undefined && r[0].max === undefined, c);
+    // «que» es palabra vacía: puede quedar, no se busca.
+    assert.equal(interpretar(normalizar(c)).resto.replace("que", "").trim(), "", c);
+  }
+  assert.deepEqual(precioDe("500 quetzales"), [["precio", null, 500]]);
+  assert.deepEqual(precioDe("500 minimo 1000 maximo"), [["precio", 500, 1000]]);
+});
+
+test("interpretar: el «no» de otra cosa no anula «el más barato»", () => {
+  for (const c of [
+    "no ocupo caja solo el sub mas barato",
+    "no necesito mucha potencia las mas baratas",
+    "no quiero nada caro quiero algo barato",
+  ]) {
+    assert.equal(interpretar(c).orden, "precio_asc", c);
+  }
+  for (const c of ["no es necesario que sea el mas barato", "no quiero algo barato"]) {
+    assert.equal(interpretar(c).orden, null, c);
+  }
+});
+
+test("interpretar: un año «en adelante» habla del carro, no del precio", () => {
+  for (const c of [
+    "bocinas 2015 en adelante",
+    "bocinas para mi civic, 2010 en adelante",
+    "civic 2012 en delante",
+  ]) {
+    assert.deepEqual(precioDe(c), [], c);
+  }
+  assert.deepEqual(precioDe("bocinas de Q 2000 en adelante"), [["precio", 2000, null]]);
+  assert.deepEqual(precioDe("mas baratas de 2000 en adelante"), [["precio", 2000, null]]);
+  assert.deepEqual(precioDe("bocinas de 1500 en adelante"), [["precio", 1500, null]]);
+});
+
+test("interpretar: presupuestos que se leían al revés o no daban nada", () => {
+  assert.deepEqual(precioDe("bocinas que no cuesten mas de 800 ni menos de 300"), [
+    ["precio", null, 800],
+    ["precio", 300, null],
+  ]);
+  assert.deepEqual(precioDe("subwoofer no inferior a 500 watts"), [["potencia", 500, null]]);
+  for (const c of ["tengo 1500 pero puedo llegar hasta 2000", "tengo 1500 y puedo subir a 2000"]) {
+    assert.deepEqual(precioDe(c), [["precio", null, 2000]], c);
+    assert.equal(interpretar(c).resto, "", c);
+  }
+  for (const [c, tope] of [
+    ["tengo un presupuesto bajo como 800", 800],
+    ["bajo presupuesto de 800", 800],
+    ["presupuesto limitado de unos 1500", 1500],
+  ] as const) {
+    assert.deepEqual(precioDe(c), [["precio", null, tope]], c);
+    assert.doesNotMatch(interpretar(c).resto, /\b(bajo|presupuesto|limitado)\b/, c);
+  }
+});
+
+test("interpretar: «subwoofers menos de 12» es un tope de tamaño", () => {
+  assert.deepEqual(precioDe("subwoofers menos de 12"), [["pulgadas", null, 12]]);
+  assert.deepEqual(precioDe("bocinas hasta 8"), [["pulgadas", null, 8]]);
+  assert.deepEqual(precioDe("subwoofer mas de 8"), [["pulgadas", 8, null]]);
+  assert.equal(interpretar("subwoofers menos de 12").resto, "subwoofers");
+  // Sin nombrar algo que se mida en pulgadas, o con vías o canales, no.
+  for (const c of [
+    "menos de 12",
+    "amplificador menos de 4",
+    "bocinas menos de 3 vias",
+    "bocinas hasta 6 pagos",
+  ]) {
+    assert.deepEqual(precioDe(c), [], c);
+  }
+  assert.deepEqual(precioDe("subwoofers menos de 1000"), [["precio", null, 1000]]);
+});
+
+test("interpretar: «pero» suelto no se busca", () => {
+  const i = interpretar("pero nada de focal");
+  assert.deepEqual(i.sin.marcas, ["Focal"]);
+});
+
+test("interpretar: «2000 o más» es un piso de precio aunque parezca un año", () => {
+  for (const c of [
+    "bocinas 2000 o mas",
+    "bocinas 2000 para arriba",
+    "de 2000 para arriba",
+    "radios 2000 o mas",
+  ]) {
+    assert.deepEqual(precioDe(c), [["precio", 2000, null]], c);
+  }
+  assert.deepEqual(precioDe("civic 2015 en adelante"), []);
+});
+
+test("interpretar: «más de 4 bocinas» o «de 10 personas» no es un tamaño", () => {
+  for (const c of [
+    "amplificador para mas de 4 bocinas",
+    "ecualizador para mas de 4 bocinas",
+    "cable para mas de 3 bocinas",
+    "bocinas para una fiesta de mas de 10 personas",
+    "bocinas para un bus de mas de 15 pasajeros",
+  ]) {
+    assert.deepEqual(precioDe(c), [], c);
+  }
+  assert.deepEqual(precioDe("bocinas de mas de 6"), [["pulgadas", 6, null]]);
+  assert.deepEqual(precioDe("subwoofers menos de 12 memphis"), [["pulgadas", null, 12]]);
+});
+
+test("interpretar: «nada que no sea X» pide X, no lo excluye", () => {
+  for (const [c, marca] of [
+    ["no quiero nada que no sea pioneer", "pioneer"],
+    ["nada que no sea jbl", "jbl"],
+    ["no quiero otra marca que no sea memphis", "memphis"],
+  ]) {
+    const i = interpretar(c);
+    assert.deepEqual(i.sin.marcas, [], c);
+    assert.equal(i.resto, marca, c);
+  }
+  assert.deepEqual(interpretar("bocinas que no sea memphis").sin.marcas, ["Memphis"]);
+});
+
+test("interpretar: preguntar el precio no convierte el año del carro en precio", () => {
+  for (const c of [
+    "cuanto cuesta un radio 2015 en adelante",
+    "cuanto vale una pantalla 2012 en adelante",
+  ]) {
+    assert.deepEqual(precioDe(c), [], c);
+  }
+  assert.deepEqual(precioDe("quiero un radio 2015 en adelante, presupuesto 1500"), [
+    ["precio", null, 1500],
+  ]);
+  for (const c of [
+    "presupuesto de 2000 en adelante",
+    "que cueste de 2000 en adelante",
+    "precio de 2000 en adelante",
+  ]) {
+    assert.deepEqual(precioDe(c), [["precio", 2000, null]], c);
   }
 });

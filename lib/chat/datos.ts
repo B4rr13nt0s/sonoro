@@ -172,7 +172,18 @@ export const VOCABULARIO_DATOS: readonly Vocabulario[] = [
     campo: { tipo: "precio" },
     // Sin «vale» ni «sale» sueltos: «vale» es un «ok» y «¿sale en negro?» no
     // pregunta un precio.
-    palabras: ["cuanto cuesta", "cuanto vale", "cuanto sale", "precio", "cuesta"],
+    palabras: [
+      "cuanto cuesta",
+      "cuanto cuestan",
+      "cuanto vale",
+      "cuanto valen",
+      "cuanto sale",
+      "cuanto salen",
+      "precio",
+      "precios",
+      "cuesta",
+      "cuestan",
+    ],
   },
   {
     campo: { tipo: "disponibilidad" },

@@ -68,7 +68,7 @@
 "tengo un 2015 corolla"	exacta 0 {}
 "tengo 2015 modelo sentra"	exacta 0 {}
 "bocinas para mi toyota 2010"	parcial 124 {} MS69V,MXA69L,MS60V
-"no quiero memphis"	exacta 111 {} MEMBX,NPBAT,MJP1500.1
+"no quiero memphis"	exacta 215 {Sin Memphis} M5-1500X5,T1S2-10S,R2-1200X1
 "rockford"	exacta 62 {} M5-1500X5,T1S2-10S,R2-1200X1
 "cervin vega"	aproximada 44 {} corrige «cerwin vega» DSP66LCD,VR10,EQ780
 "bocinas de 12 volt"	parcial 155 {} MS69V,MXA69L,MS60V
@@ -111,14 +111,14 @@
 "tengo 2015 mi corolla"	exacta 0 {}
 "tengo 2000 que me ofrece"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
 "tengo 2000 como maximo"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
-"amplificadores de mayor a menor precio"	exacta 60 {} M5-1500X5,MJP1500.1,PRX1500.1V2
-"de mayor precio a menor precio"	parcial 325 {} M5-1500X5,T1S2-10S,M2D4-10IB
-"bocinas de menor a mayor precio"	exacta 124 {} MS69V,MXA69L,MS60V
+"amplificadores de mayor a menor precio"	exacta 60 {De mayor a menor precio} M5-1500X5,M2-750X5,VIV750.6V2
+"de mayor precio a menor precio"	exacta 326 {De mayor a menor precio} X317-STG6,X317-STG4,RZR19PXP-STG6
+"bocinas de menor a mayor precio"	exacta 124 {De menor a mayor precio} KBT-S250,SRX1,KT-1A
 "bocinas mas baratas que 1500"	exacta 69 {Precio menos de Q 1,500.00} HEDPS69,HEDPS65,P1650
 "algo mas barato que 1500"	exacta 160 {Precio menos de Q 1,500.00} HEDPS69,HEDPS65,P1650
 "subwoofer no muy barato pero bueno"	parcial 62 {} T1S2-10S,M2D4-10IB,NANO10SPX
 "radio barato de 1000"	parcial 22 {} SMC3,MXA1MC,DMH-Z5150BT
-"no quiero nada barato"	exacta 0 {}
+"no quiero nada barato"	exacta 4 {} KEXP-34,KEXP-12BK,KEXP-14BK
 "planta 1500 maximo de 3000 quetzales"	exacta 2 {Precio hasta Q 3,000.00} D4-1500MD,D1-1500MD
 "subwoofer 1200 maximo de 2000"	parcial 33 {Precio hasta Q 2,000.00} KSL-8B,PRXL12FT,TS-W312D4
 "bocinas 500 maximo 1000"	parcial 55 {Precio hasta Q 1,000.00} CLUB 6520,CVP69,HED69P
@@ -126,6 +126,161 @@
 "no me alcanza para mas de 1500"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
 "no me da para mas de 1500"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
 "que no llegue a mas de 1500"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
+"tengo 1500 maximo 2000"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
+"presupuesto 1500 maximo 2000"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
+"tengo 1500 como maximo de 2000"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
+"tengo 1000 como maximo 1500"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
+"cuento con 1500 maximo 2000 para bocinas"	exacta 85 {Precio hasta Q 2,000.00} T1693,PRX6903,165 AC
+"solo tengo 1500 o maximo 2000"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
+"tengo 1500 maximo"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
+"tengo 1500 como maximo"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
+"bocinas 500 como maximo 1000"	parcial 55 {Precio hasta Q 1,000.00} CLUB 6520,CVP69,HED69P
+"bocinas 650 quetzales"	exacta 29 {Precio hasta Q 650.00} XED693,SDR-MR65,XED62
+"amplificador 500 quetzales"	exacta 4 {Precio hasta Q 500.00} KDB-201,KDB-FH4,DBLOCK
+"bocinas de 500 quetzales"	exacta 17 {Precio hasta Q 500.00} XED62,XED52,XED57
+"bocinas de 650 quetzales para carro"	exacta 29 {Categoría carro; Precio hasta Q 650.00} XED693,SDR-MR65,XED62
+"500 quetzales"	exacta 70 {Precio hasta Q 500.00} XED62,KBT-110,XED52
+"bocinas 1 quetzal"	cercana 124 {} Ninguno cuesta hasta Q 1.00. Estos son los de precio más cercano. KBT-S250,KSM-8,KHL-2
+"radio de bajo presupuesto"	exacta 19 {De menor a mayor precio} MVH-S235BT,MVH-S325BT,DEH-S4250BT
+"amplificador de bajo presupuesto"	exacta 60 {De menor a mayor precio} SDR-1800.2,SDR-3600.4,SDR-1200.1
+"bocinas de poco presupuesto"	exacta 124 {De menor a mayor precio} KBT-S250,SRX1,KT-1A
+"presupuesto bajo para bocinas"	exacta 124 {De menor a mayor precio} KBT-S250,SRX1,KT-1A
+"bocinas a bajo precio"	exacta 124 {De menor a mayor precio} KBT-S250,SRX1,KT-1A
+"bocinas bajo precio"	exacta 124 {De menor a mayor precio} KBT-S250,SRX1,KT-1A
+"precio en quetzales de bocinas"	exacta 124 {} MS69V,MXA69L,MS60V
+"como 500 quetzales en bocinas"	exacta 17 {Precio hasta Q 500.00} XED62,XED52,XED57
+"no necesito el mas barato"	parcial 49 {} MJP1500.1,T1S2-10S,PRX1500.1V2
+"no quiero unas bocinas baratas"	exacta 124 {} MS69V,MXA69L,MS60V
+"no tiene que ser barato"	exacta 8 {} TS-W312D4,SGT-48DSPHF,MSA1V
+"no busco bocinas baratas"	exacta 124 {} MS69V,MXA69L,MS60V
+"nada de bocinas baratas"	exacta 124 {} MS69V,MXA69L,MS60V
+"no quiero algo caro algo barato"	exacta 0 {De menor a mayor precio}
+"no tengo mucho dinero, algo barato"	parcial 6 {} corrige «no tengo macho dinero, algo barato» RVY2F,RVY2M,ETP-YF
+"del mas caro al mas barato"	exacta 326 {De mayor a menor precio} X317-STG6,X317-STG4,RZR19PXP-STG6
+"bocinas del mas caro al mas barato"	exacta 124 {De mayor a menor precio} X317-STG6,X317-STG4,RZR19PXP-STG6
+"de caro a barato"	exacta 326 {De mayor a menor precio} X317-STG6,X317-STG4,RZR19PXP-STG6
+"de mas caro a mas barato"	exacta 326 {De mayor a menor precio} X317-STG6,X317-STG4,RZR19PXP-STG6
+"de mayor a menor precio"	exacta 326 {De mayor a menor precio} X317-STG6,X317-STG4,RZR19PXP-STG6
+"amplificadores de mayor a menor"	exacta 60 {De mayor a menor precio} M5-1500X5,M2-750X5,VIV750.6V2
+"del mas barato al mas caro"	exacta 326 {De menor a mayor precio} RCA-Y1F2MBR,RCA-Y2F1MBR,RCA-1MBR
+"de barato a caro"	exacta 326 {De menor a mayor precio} RCA-Y1F2MBR,RCA-Y2F1MBR,RCA-1MBR
+"lo mas economico de 500 en adelante"	exacta 256 {Precio desde Q 500.00; De menor a mayor precio} SDR-MR65,KIT-0CCA,SRX42V
+"bocinas de 1500 en adelante"	exacta 55 {Precio desde Q 1,500.00} M2WL-8HB,MM84TB,MJP69
+"mas baratas de 1500 para arriba"	exacta 166 {Precio desde Q 1,500.00; De menor a mayor precio} MEMBX,EQ780,P1694
+"lo mas barato de 1000 o mas"	exacta 197 {Precio desde Q 1,000.00; De menor a mayor precio} PRO DOOR KIT,CVM0,SGT-S104D
+"algo mas barato que 1500 en adelante"	exacta 166 {Precio desde Q 1,500.00; De menor a mayor precio} MEMBX,EQ780,P1694
+"nada arriba de 4 canales"	exacta 41 {Canales hasta 4 canales} MJP1500.1,PRX1500.1V2,R2-1200X1
+"amplificador nada de mas de 2 canales"	exacta 22 {Canales hasta 2 canales} MJP1500.1,PRX1500.1V2,R2-1200X1
+"nada mas de 2 canales"	exacta 19 {} SDR-1800.2,CAK42,CAK82
+"nada arriba de 6 pulgadas"	exacta 36 {Tamaño hasta 6"} KBT-110,PMX-HD9813,PMX-3
+"nada arriba de 500 watts"	exacta 170 {Potencia hasta 500 W} T1S2-10S,M2D4-10IB,MX800.4
+"bocinas no memphis"	exacta 82 {Sin Memphis} T1650,T1693,165 AC
+"bocinas menos kbt"	exacta 108 {Sin KBT} MS69V,MXA69L,MS60V
+"bocinas que no sean memphis"	exacta 82 {Sin Memphis} T1650,T1693,165 AC
+"bocinas sin memphis"	exacta 82 {Sin Memphis} T1650,T1693,165 AC
+"bocinas excepto kbt"	exacta 108 {Sin KBT} MS69V,MXA69L,MS60V
+"no quiero kbt"	exacta 253 {Sin KBT} M5-1500X5,MJP1500.1,T1S2-10S
+"subwoofer sin caja"	exacta 62 {} T1S2-10S,M2D4-10IB,NANO10SPX
+"subwoofer sin cajon"	exacta 62 {} T1S2-10S,M2D4-10IB,NANO10SPX
+"bocinas no de 6.5"	exacta 124 {} MS69V,MXA69L,MS60V
+"no tienen memphis?"	exacta 111 {} MEMBX,NPBAT,MJP1500.1
+"no hay kbt?"	exacta 73 {} KBT-110,KBT-112,KBT-S250
+"no, memphis"	exacta 111 {} MEMBX,NPBAT,MJP1500.1
+"no mas memphis"	exacta 111 {} MEMBX,NPBAT,MJP1500.1
+"subwoofer menos de 1000"	exacta 12 {Precio menos de Q 1,000.00} TS-W312D4,CVP12D4,SRX1244V
+"tengo 2000 efectivo"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
+"tengo 2000 en total"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
+"tengo 2000 total"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
+"tengo 2000 al contado"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
+"tengo 2000 de contado"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
+"tengo 2015 efectivo"	exacta 204 {Precio hasta Q 2,015.00} D4-1000MD,KSL-8B,PRXL12FT
+"tengo 2000 en efectivo para bocinas"	exacta 85 {Precio hasta Q 2,000.00} T1693,PRX6903,165 AC
+"bocinas que no sean memphis o rockford"	exacta 47 {Sin Memphis; Sin Rockford Fosgate} 165 AC,HEDPS69,HEDPS65
+"bocinas sin pioneer ni jbl"	exacta 118 {Sin Pioneer; Sin JBL} MS69V,MXA69L,MS60V
+"bocinas sin memphis y rockford"	exacta 47 {Sin Memphis; Sin Rockford Fosgate} 165 AC,HEDPS69,HEDPS65
+"bocinas no memphis, kbt ni jbl"	exacta 62 {Sin Memphis; Sin KBT; Sin JBL} T1650,T1693,165 AC
+"no quiero memphis, jbl mejor"	exacta 4 {Sin Memphis} CLUB 6520,STAGE2 634,STADIUM 192T
+"porque no memphis"	parcial 111 {} MEMBX,NPBAT,MJP1500.1
+"por que no memphis?"	exacta 111 {} MEMBX,NPBAT,MJP1500.1
+"como no memphis"	exacta 111 {} MEMBX,NPBAT,MJP1500.1
+"tienen focal y si no jbl"	parcial 11 {} 165 AC,CLUB 6520,ACX 165
+"bocinas nada de memphis"	exacta 82 {Sin Memphis} T1650,T1693,165 AC
+"pero nada de focal"	exacta 319 {Sin Focal} M5-1500X5,MJP1500.1,T1S2-10S
+"subwoofers no rokford"	exacta 49 {Sin Rockford Fosgate} NANO10SPX,MJP1544,VR10
+"bocinas sin mempis"	exacta 82 {Sin Memphis} T1650,T1693,165 AC
+"cualquier marca menos memphis"	exacta 215 {Sin Memphis} M5-1500X5,T1S2-10S,R2-1200X1
+"bocinas cualquier otra marca menos kbt"	exacta 108 {Sin KBT} MS69V,MXA69L,MS60V
+"subwoofers menos de 12"	exacta 22 {Tamaño menos de 12"} T1S2-10S,M2D4-10IB,NANO10SPX
+"menos de 12"	exacta 31 {} PRXE12DFT,SRXE12DP,PRXE12SFT
+"bocinas sin 2 vias"	parcial 182 {} MS69V,MXA69L,MS60V
+"no de 10"	exacta 0 {}
+"bocinas no de 6.5 pulgadas"	exacta 124 {} MS69V,MXA69L,MS60V
+"sin 12 pulgadas"	exacta 0 {}
+"subwoofer sin cajas"	exacta 62 {} T1S2-10S,M2D4-10IB,NANO10SPX
+"radio no 2 din"	exacta 19 {} SMC3,MXA1MC,DMH-Z5150BT
+"no 6x9"	exacta 0 {}
+"no 6 por 9"	exacta 0 {}
+"sin caja"	exacta 0 {}
+"no ocupo caja"	exacta 0 {}
+"500 quetzales minimo"	exacta 256 {Precio desde Q 500.00} M5-1500X5,MJP1500.1,T1S2-10S
+"500 quetzales como minimo"	exacta 256 {Precio desde Q 500.00} M5-1500X5,MJP1500.1,T1S2-10S
+"que no bajen de 500 quetzales"	exacta 256 {Precio desde Q 500.00} M5-1500X5,MJP1500.1,T1S2-10S
+"800 quetzales en delante"	exacta 222 {Precio desde Q 800.00} M5-1500X5,MJP1500.1,T1S2-10S
+"bocinas 500 quetzales o mas"	exacta 107 {Precio desde Q 500.00} MS69V,MXA69L,MS60V
+"500 quetzales y mas"	exacta 256 {Precio desde Q 500.00} M5-1500X5,MJP1500.1,T1S2-10S
+"1500 minimo"	exacta 166 {Precio desde Q 1,500.00} M5-1500X5,MJP1500.1,T1S2-10S
+"500 minimo 1000 maximo"	exacta 59 {Precio entre Q 500.00 y Q 1,000.00} CLUB 6520,CVP69,HED69P
+"no ocupo caja solo el sub mas barato"	exacta 62 {De menor a mayor precio} SDR-104D,SDR-124D,PRX624
+"no necesito mucha potencia las mas baratas"	exacta 0 {De menor a mayor precio}
+"no quiero nada caro quiero algo barato"	exacta 0 {De menor a mayor precio}
+"no es necesario que sea el mas barato"	exacta 0 {}
+"no quiero algo barato"	exacta 0 {}
+"bocinas 2015 en adelante"	parcial 124 {} X317-STG6,X317-STG4,MS69V
+"bocinas para mi civic, 2010 en adelante"	parcial 124 {} X317-STG6,X317-STG4,MS69V
+"civic 2012 en delante"	parcial 3 {} CANAMX365FE,X317-STG6,X317-STG4
+"bocinas de q 2000 en adelante"	exacta 39 {Precio desde Q 2,000.00} M2WL-8HB,MM84TB,MJP69
+"mas baratas de 2000 en adelante"	exacta 123 {Precio desde Q 2,000.00; De menor a mayor precio} HEAT SHIELD,SRX300.1V,SRXP62WTV2
+"bocinas que no cuesten mas de 800 ni menos de 300"	exacta 32 {Precio hasta Q 800.00; Precio desde Q 300.00} SRX693V,STAGE2 634,SRX62V
+"subwoofer no inferior a 500 watts"	exacta 18 {Potencia desde 500 W} T1S2-10S,MJP1544,TS-W312D4
+"tengo 1500 pero puedo llegar hasta 2000"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
+"tengo 1500 y puedo subir a 2000"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
+"tengo un presupuesto bajo como 800"	exacta 104 {Precio hasta Q 800.00} SRX693V,STAGE2 634,WAVY FOAM
+"bajo presupuesto de 800"	exacta 104 {Precio hasta Q 800.00} SRX693V,STAGE2 634,WAVY FOAM
+"presupuesto limitado de unos 1500"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
+"me cotiza bocinas jbl"	exacta 4 {} CLUB 6520,STAGE2 634,STAGE2 45F
+"habra subwoofers de 12"	exacta 27 {} P3SD4-12,MM1224,PRXL12FT
+"me interesa un radio"	exacta 19 {} SMC3,MXA1MC,DMH-Z5150BT
+"tendran amplificadores"	exacta 60 {} M5-1500X5,MJP1500.1,PRX1500.1V2
+"quisiera unas bocinas"	exacta 124 {} MS69V,MXA69L,MS60V
+"estoy buscando bocinas jbl"	exacta 4 {} CLUB 6520,STAGE2 634,STAGE2 45F
+"info de bocinas"	exacta 124 {} MS69V,MXA69L,MS60V
+"bocinas 2000 o mas"	exacta 39 {Precio desde Q 2,000.00} MS69V,MXA69L,MS60V
+"bocinas 2000 para arriba"	exacta 39 {Precio desde Q 2,000.00} MS69V,MXA69L,MS60V
+"subwoofers de 2000 para arriba"	exacta 31 {Precio desde Q 2,000.00} T1S2-10S,M2D4-10IB,NANO10SPX
+"radios 2000 o mas"	exacta 10 {Precio desde Q 2,000.00} SMC3,MXA1MC,DMH-Z5150BT
+"de 2000 para arriba"	exacta 123 {Precio desde Q 2,000.00} M5-1500X5,MJP1500.1,T1S2-10S
+"algo de 2000 para arriba"	exacta 123 {Precio desde Q 2,000.00} M5-1500X5,MJP1500.1,T1S2-10S
+"amplificador para mas de 4 bocinas"	exacta 50 {} MX800.4,VIV400.4V2,M2-300X4
+"planta para mas de 4 bocinas"	exacta 48 {} MX800.4,VIV400.4V2,M2-300X4
+"ecualizador para mas de 4 bocinas"	exacta 9 {} EQL7,EQ780,KEQS-7
+"cable para mas de 3 bocinas"	exacta 22 {} ETP-3,UTPF-35R3,RCA-3MBR
+"radio para mas de 4 bocinas"	exacta 16 {} SMC3,MXA1MC,PMX-HD9813
+"bocinas para una fiesta de mas de 10 personas"	parcial 144 {} SB3X,P1V2-4,P142
+"bocinas para un bus de mas de 15 pasajeros"	parcial 128 {} MFLOWBTK,OEMBKT69,MS69V
+"bocinas de mas de 6"	exacta 53 {Tamaño más de 6"} CVP65,HED65P,M2WL-8HB
+"subwoofers menos de 12 memphis"	exacta 11 {Tamaño menos de 12"} NANO10SPX,MJM812,PRXS1024
+"no quiero nada que no sea pioneer"	exacta 15 {} DMH-Z5150BT,DMH-AP6650BT,DEH-S4250BT
+"nada que no sea jbl"	exacta 4 {} CLUB 6520,STAGE2 634,STADIUM 192T
+"no quiero otra marca que no sea memphis"	exacta 111 {} MJP1500.1,PRX1500.1V2,PRXE12DFT
+"bocinas que no sea memphis"	exacta 82 {Sin Memphis} T1650,T1693,165 AC
+"cuanto cuesta un radio 2015 en adelante"	parcial 21 {} SMC3,MXA1MC,DMH-Z5150BT
+"cuanto vale una pantalla 2012 en adelante"	parcial 12 {} DMH-Z5150BT,DMH-AP6650BT,DMH-ZS9350BT
+"quiero un radio 2015 en adelante, presupuesto 1500"	parcial 7 {Precio hasta Q 1,500.00} DEH-S4250BT,MVH-S325BT,DEH-X5000BT
+"presupuesto de 2000 en adelante"	exacta 123 {Precio desde Q 2,000.00} M5-1500X5,MJP1500.1,T1S2-10S
+"que cueste de 2000 en adelante"	exacta 123 {Precio desde Q 2,000.00} M5-1500X5,MJP1500.1,T1S2-10S
+"que cueste menos de 1500"	exacta 160 {Precio menos de Q 1,500.00} HEDPS69,HEDPS65,P1650
+"algo que valga menos de 1000"	exacta 129 {Precio menos de Q 1,000.00} CLUB 6520,CVP69,HED69P
+"precio de 2000 en adelante"	exacta 123 {Precio desde Q 2,000.00} M5-1500X5,MJP1500.1,T1S2-10S
 "tengo 900"	exacta 108 {Precio hasta Q 900.00} TS-W312D4,R165X3,SRX693V
 "tengo 900 maximo"	exacta 108 {Precio hasta Q 900.00} TS-W312D4,R165X3,SRX693V
 "tengo 900 solo"	exacta 108 {Precio hasta Q 900.00} TS-W312D4,R165X3,SRX693V
@@ -146,7 +301,6 @@
 "tengo 900 toyota corolla"	exacta 0 {Precio hasta Q 900.00}
 "tengo 900 as3"	parcial 1 {} 165 AS3
 "tengo 1500"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
-"tengo 1500 maximo"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
 "tengo 1500 solo"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
 "tengo 1500 nomas"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
 "tengo 1500 por ahora"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
@@ -170,7 +324,6 @@
 "tengo 2000 nomas"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
 "tengo 2000 por ahora"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
 "tengo 2000 de sobra"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
-"tengo 2000 en total"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
 "tengo 2000 quetzales"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
 "tengo 2000 para bocinas"	exacta 85 {Precio hasta Q 2,000.00} T1693,PRX6903,165 AC
 "tengo 2000 mas o menos"	exacta 204 {Precio hasta Q 2,000.00} D4-1000MD,KSL-8B,PRXL12FT
@@ -810,7 +963,6 @@
 "sin exceder 1500"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
 "sin exceder 500 watts"	exacta 170 {Potencia hasta 500 W} T1S2-10S,M2D4-10IB,MX800.4
 "nada arriba de 1500"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
-"nada arriba de 500 watts"	exacta 170 {Potencia hasta 500 W} T1S2-10S,M2D4-10IB,MX800.4
 "maximo 1500"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
 "maximo 500 watts"	exacta 170 {Potencia hasta 500 W} T1S2-10S,M2D4-10IB,MX800.4
 "como maximo 1500"	exacta 160 {Precio hasta Q 1,500.00} HEDPS69,HEDPS65,P1650
@@ -1030,3 +1182,34 @@
 "amplificador entre 500 y 1000 watts"	exacta 13 {Potencia entre 500 W y 1000 W} M5-1500X5,M2-500X1,CM-3000X5
 "amplificador 500 a 1000 watts"	exacta 13 {Potencia entre 500 W y 1000 W} M5-1500X5,M2-500X1,CM-3000X5
 "amplificador 500-1000 watts"	exacta 13 {Potencia entre 500 W y 1000 W} M5-1500X5,M2-500X1,CM-3000X5
+"subwoofer de 12 pulgadas hasta 1500"	exacta 10 {Precio hasta Q 1,500.00} TS-W312D4,COR-124D,SGT-S124D
+"subwoofer 12 pulgadas hasta 1500"	exacta 10 {Precio hasta Q 1,500.00} TS-W312D4,COR-124D,SGT-S124D
+"amplificador de 4 canales hasta 2000"	exacta 3 {Precio hasta Q 2,000.00} D4-1000MD,TNT-1200.4,SDR-3600.4
+"bocinas de 6.5 pulgadas a 800"	parcial 130 {} MS60V,MXA60L,T1650
+"subwoofers de 8 a 10 pulgadas"	exacta 20 {Tamaño entre 8" y 10"} T1S2-10S,M2D4-10IB,NANO10SPX
+"subwoofer de 12 pulgadas hasta q1500"	exacta 10 {Precio hasta Q 1,500.00} TS-W312D4,COR-124D,SGT-S124D
+"subwoofers de 10 pulgadas hasta 12"	exacta 35 {Tamaño entre 10" y 12"} T1S2-10S,M2D4-10IB,NANO10SPX
+"amplificador de 500 w a 1000"	exacta 13 {Potencia entre 500 W y 1000 W} M5-1500X5,M2-500X1,CM-3000X5
+"amplificador de 500 w hasta q2000"	cercana 3 {Precio hasta Q 2,000.00} Ninguno es de 500 W. Los más cercanos son de 450 W y 600 W. SDR-3600.5,D1-1500MD,SDR-1200.1
+"amplificador de 2 a 4 canales"	exacta 19 {Canales entre 2 canales y 4 canales} MX800.4,VIV400.4V2,M2-300X4
+"un par de bocinas"	exacta 124 {} MS69V,MXA69L,MS60V
+"par de bocinas 6.5"	exacta 44 {} MS60V,MXA60L,T1650
+"quiero ver bocinas"	exacta 124 {} MS69V,MXA69L,MS60V
+"ver radios"	exacta 19 {} SMC3,MXA1MC,DMH-Z5150BT
+"las mejores bocinas"	exacta 124 {} MS69V,MXA69L,MS60V
+"mejores subwoofers"	exacta 62 {} T1S2-10S,M2D4-10IB,NANO10SPX
+"bocinas originales"	exacta 124 {} MS69V,MXA69L,MS60V
+"juego de bocinas"	exacta 124 {} MS69V,MXA69L,MS60V
+"juego de componentes"	exacta 13 {} MJP6C,SRXP62CV2,T2652-S
+"radio original"	exacta 19 {} SMC3,MXA1MC,DMH-Z5150BT
+"bocinas memphis no"	exacta 82 {Sin Memphis} T1650,T1693,165 AC
+"bocinas ni memphis ni jbl"	exacta 78 {Sin Memphis; Sin JBL} T1650,T1693,165 AC
+"bocinas que no sean ni memphis ni kbt"	exacta 66 {Sin Memphis; Sin KBT} T1650,T1693,165 AC
+"no quiero ni memphis ni jbl"	exacta 211 {Sin Memphis; Sin JBL} M5-1500X5,T1S2-10S,R2-1200X1
+"bocinas, ni de memphis ni de kbt"	exacta 66 {Sin Memphis; Sin KBT} T1650,T1693,165 AC
+"bocinas memphis no, jbl"	exacta 4 {Sin Memphis} CLUB 6520,STAGE2 634,STAGE2 45F
+"memphis no quiero"	exacta 215 {Sin Memphis} M5-1500X5,T1S2-10S,R2-1200X1
+"tienen bocinas memphis no?"	exacta 42 {} MS69V,MXA69L,MS60V
+"bocinas jbl si memphis no"	exacta 4 {Sin Memphis} CLUB 6520,STAGE2 634,STAGE2 45F
+"no tienen ni memphis ni jbl"	parcial 117 {} MXA46SB28,MJM812,MJM612
+"bocinas memphis no tienen"	exacta 42 {} MS69V,MXA69L,MS60V

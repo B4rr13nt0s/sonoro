@@ -16,7 +16,13 @@ import {
   type Uso,
 } from "../../lib/catalog/types.ts";
 import { precioACents, textoDePrecio } from "../precio.ts";
-import { esVacia, separarCategorias, type Celda, type FilaCruda } from "./contrato.ts";
+import {
+  celdasIlegibles,
+  esVacia,
+  separarCategorias,
+  type Celda,
+  type FilaCruda,
+} from "./contrato.ts";
 import { ErrorDeFormato, leerDimensiones, leerPotenciaPorCarga } from "./formatos.ts";
 import { MAX_SPECS_LIBRES, type CampoHoja, type DefHoja } from "./hojas.ts";
 
@@ -152,6 +158,8 @@ function motivosZod(error: z.ZodError): string[] {
 
 export function normalizarFila(fila: FilaCruda, def: DefHoja): ResultadoFila {
   const c = fila.celdas;
+  const ilegiblesDeLaHoja = celdasIlegibles(c);
+  if (ilegiblesDeLaHoja.length > 0) return { ok: false, motivo: ilegiblesDeLaHoja.join("; ") };
   const motivos: string[] = [];
 
   const comun = {
@@ -209,6 +217,21 @@ export function normalizarFila(fila: FilaCruda, def: DefHoja): ResultadoFila {
   const libres: Spec[] = [];
   const omitidas: string[] = [];
   for (let n = 1; n <= MAX_SPECS_LIBRES; n++) {
+    // Sheets convierte solo lo que parece número o fecha: «0.05%» llega como
+    // 0.0005 y «1/4» como 46026, y se publicaban así.
+    const convertidas = [`spec_${n}_etiqueta`, `spec_${n}_valor`].filter(
+      (columna) => !esVacia(c[columna]) && typeof c[columna] !== "string",
+    );
+    if (convertidas.length > 0) {
+      motivos.push(
+        ...convertidas.map(
+          (columna) =>
+            `${columna}: Sheets la convirtió en número o fecha (llegó como «${String(c[columna])}»). ` +
+            "Ponle formato «Texto sin formato» a la celda y vuelve a escribir el dato",
+        ),
+      );
+      continue;
+    }
     const etiqueta = textoLibre(c[`spec_${n}_etiqueta`]);
     const valor = textoLibre(c[`spec_${n}_valor`]);
     if (etiqueta === undefined && valor === undefined) continue;

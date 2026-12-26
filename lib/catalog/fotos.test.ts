@@ -15,6 +15,7 @@ import {
   urlDeFoto,
 } from "./fotos.ts";
 import { LOGOS } from "./marcas.ts";
+import { esNombreDeFoto } from "./photos.ts";
 import type { Producto } from "./types.ts";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -74,7 +75,12 @@ test(
   { skip: !existsSync(ORIGINALES) && "no hay assets/productos/ en este checkout" },
   () => {
     const copias = new Set(readdirSync(path.join(PUBLIC, CARPETA_FOTOS)));
-    assert.deepEqual(alertasDeFotos(compararConCopias(leerHashesDeFotos(ORIGINALES), copias)), []);
+    // La misma regla de nombres que `fotos:preparar`: un archivo mal nombrado
+    // («SRX62 frontal.webp») no se prepara, y el importador ya lo reporta.
+    const originales = new Map(
+      [...leerHashesDeFotos(ORIGINALES)].filter(([nombre]) => esNombreDeFoto(nombre)),
+    );
+    assert.deepEqual(alertasDeFotos(compararConCopias(originales, copias)), []);
   },
 );
 

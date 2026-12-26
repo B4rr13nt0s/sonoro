@@ -8,6 +8,7 @@ const NINGUNO: Filtros = {
   medida: null,
   canales: null,
   marca: null,
+  precio: null,
   disp: null,
   uso: null,
 };
@@ -25,6 +26,15 @@ test("filtrosActivos: una píldora por filtro, en el orden de la barra", () => {
       { campo: "disp", etiqueta: "Disponible" },
       { campo: "uso", etiqueta: "Marino" },
     ],
+  );
+});
+
+test("filtrosActivos: el tramo de precio de un enlace del chat se puede quitar", () => {
+  assert.deepEqual(
+    filtrosActivos({ ...NINGUNO, precio: { campo: "precio", max: 150000 } }, false).map(
+      (a) => a.campo,
+    ),
+    ["precio"],
   );
 });
 

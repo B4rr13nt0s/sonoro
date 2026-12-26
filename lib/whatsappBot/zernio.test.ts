@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import type { EntornoBot } from "./config.ts";
-import { API_ZERNIO, enviarTexto, numeroOculto } from "./zernio.ts";
+import { API_ZERNIO, ENVIO_INCIERTO, enviarTexto, numeroOculto } from "./zernio.ts";
 
 const entorno: EntornoBot = {
   habilitado: true,
@@ -141,4 +141,68 @@ test("usa una señal de tiempo límite", async () => {
 
 test("numeroOculto deja los últimos 4 dígitos", () => {
   assert.equal(numeroOculto("50255551234"), "…1234");
+});
+
+/** Contesta en orden; un Error de la lista se lanza, como un plazo vencido. */
+function conFetchEnOrden(respuestas: (Response | Error)[]) {
+  const claves: (string | null)[] = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+    claves.push(new Headers(init?.headers).get("idempotency-key"));
+    const r = respuestas[Math.min(claves.length, respuestas.length) - 1];
+    if (r instanceof Error) throw r;
+    return r.clone();
+  }) as typeof fetch;
+  return { claves, restaurar: () => (globalThis.fetch = original) };
+}
+const vencido = () => Object.assign(new Error("tarde"), { name: "TimeoutError" });
+const DESTINO = { numero: "50255551234", conversacion: "conv1" };
+
+test("si el plazo vence se reintenta con la misma Idempotency-Key", async () => {
+  const f = conFetchEnOrden([
+    vencido(),
+    new Response(JSON.stringify({ error: { code: "idempotency_conflict" } }), { status: 409 }),
+    new Response(JSON.stringify(RESPUESTA_OK), { status: 200 }),
+  ]);
+  try {
+    assert.equal(await enviarTexto(DESTINO, "Hola", entorno, 0), "wamid.X");
+    assert.equal(f.claves.length, 3);
+    assert.equal(new Set(f.claves).size, 1);
+  } finally {
+    f.restaurar();
+  }
+});
+
+test("sin confirmación tras los intentos: envio_incierto, sin datos del cliente", async () => {
+  const f = conFetchEnOrden([vencido()]);
+  try {
+    await assert.rejects(enviarTexto(DESTINO, "texto secreto", entorno, 0), (error: Error) => {
+      assert.equal(error.name, ENVIO_INCIERTO);
+      assert.doesNotMatch(error.message, /texto secreto|50255551234|clave-de-prueba/);
+      return true;
+    });
+    assert.equal(f.claves.length, 3);
+  } finally {
+    f.restaurar();
+  }
+});
+
+test("un rechazo claro (400, otro 409) no se reintenta", async () => {
+  for (const [estado, code] of [
+    [400, "invalid_content"],
+    [409, "account_parked"],
+  ] as const) {
+    const f = conFetchEnOrden([
+      new Response(JSON.stringify({ error: { code } }), { status: estado }),
+    ]);
+    try {
+      await assert.rejects(
+        enviarTexto(DESTINO, "Hola", entorno, 0),
+        (error: Error) => error.name !== ENVIO_INCIERTO,
+      );
+      assert.equal(f.claves.length, 1);
+    } finally {
+      f.restaurar();
+    }
+  }
 });

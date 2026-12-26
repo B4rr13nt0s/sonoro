@@ -26,6 +26,7 @@ import type { Atributos, ProductoTarjeta, Spec, Uso } from "../catalog/types.ts"
 import {
   medidasComercialesDe,
   PALABRAS_BIEN_ESCRITAS,
+  MARCAS_ESCRITAS,
   MULETILLAS,
   PALABRAS_DE_CARRO,
   PALABRAS_VACIAS,
@@ -722,10 +723,94 @@ const APROXIMADO = new RegExp(
 );
 const MARGEN_APROXIMADO = 0.2;
 const DE_MENOR_A_MAYOR = "De menor a mayor precio";
+const DE_MAYOR_A_MENOR = "De mayor a menor precio";
 
-// Ni «no muy barato» ni «de mayor a menor precio» piden ver lo barato.
+// «Del más caro al más barato», «de menor a mayor precio»: el orden dicho
+// entero. Va antes que PIDE_BARATO, que leía solo la mitad.
+const BARATO = String.raw`(?:(?:el|la|los|las)\s+)?(?:mas\s+)?(?:barat[oa]s?|economic[oa]s?)`;
+const CARO = String.raw`(?:(?:el|la|los|las)\s+)?(?:mas\s+)?car[oa]s?`;
+const HASTA_EL = String.raw`\s+(?:al?|hasta)\s+`;
+// «De mayor a menor potencia» no es un orden por precio.
+const NO_ES_DE_OTRO_DATO = String.raw`(?!\s+(?:de\s+)?(?:potencia|tamano|medida|watts?|rms|pulgadas|canales)\b)`;
+const DE_CARO_A_BARATO = new RegExp(
+  String.raw`\b(?:del?\s+)?(?:${CARO}${HASTA_EL}${BARATO}|mayor(?:\s+precio)?${HASTA_EL}menor(?:\s+precio)?)\b${NO_ES_DE_OTRO_DATO}`,
+  "g",
+);
+const DE_BARATO_A_CARO = new RegExp(
+  String.raw`\b(?:del?\s+)?(?:${BARATO}${HASTA_EL}${CARO}|menor(?:\s+precio)?${HASTA_EL}mayor(?:\s+precio)?)\b${NO_ES_DE_OTRO_DATO}`,
+  "g",
+);
+
 const PIDE_BARATO =
-  /\b(?:(?:(?:lo|la|el|los|las)\s+)?(?:mas\s+)?(?<!\bno\s+(?:quiero\s+)?(?:(?:muy|tan|nada|algo|lo|la|el|los|las|mas)\s+){0,3})(?:barat[oa]s?|economic[oa]s?)|no\s+(?:tan|muy)\s+car[oa]s?|(?<!mayor (?:precio )?a )(?:de\s+)?menor\s+precio)\b/g;
+  /\b(?:(?:(?:lo|la|el|los|las)\s+)?(?:mas\s+)?(?:barat[oa]s?|economic[oa]s?)|no\s+(?:tan|muy)\s+car[oa]s?|(?:de\s+)?menor\s+precio)\b/g;
+// «No necesito el más barato», «nada de bocinas baratas»: negado en la misma
+// frase, lo barato no ordena. «¿No tiene algo más barato?» sí lo está pidiendo.
+// Lo que puede ir entre el «no» y «barato» sin que hable de otra cosa.
+const ANTES_DE_BARATO = String.raw`(?:(?:muy|tan|nada|algo|lo|la|el|los|las|mas|un|una|unos|unas|de|bocinas?|parlantes?|subwoofers?|subs?|radios?|pantallas?|amplificador(?:es)?|plantas?|kits?|cables?|equipos?)\s+){0,4}`;
+const VERBO_NEGADO = String.raw`(?:es necesario que sea|hace falta que sea|(?:tiene|tienen|debe|deben)\s+(?:que\s+)?ser|(?:ando|estoy|estamos)\s+buscando|(?:quiero|queremos|quisiera|queria|necesito|necesitamos|busco|buscamos|ocupo|ocupamos|interesa|interesan|gusta|gustan)(?:\s+que\s+sean?)?|es|son|sea|sean)`;
+const NIEGA_LO_BARATO = new RegExp(
+  String.raw`\b(?:nada\s+de\s+|no\s+(?:(?:me|nos)\s+)?(?:${VERBO_NEGADO}\s+)?)${ANTES_DE_BARATO}$`,
+);
+const CORTE_DE_FRASE = /[,;.!?]|\bpero\b|\bsino\b/;
+
+// «Bocinas 650 quetzales»: una cifra con «quetzales» y nada que diga si es tope
+// o piso es lo que se tiene para gastar. Va después de rangos y comparaciones.
+const MONTO_SUELTO = new RegExp(
+  String.raw`(?<![\w.-])(?<n1>\d+(?:\.\d+)?)\s*quetzal(?:es)?(?![a-z])(?:\s+(?:como maximo|maximo|de presupuesto)\b)?`,
+  "g",
+);
+
+// «Bocinas no Memphis», «sin Pioneer ni JBL»: las marcas negadas quedan fuera.
+// Preguntar («no tienen Memphis?», «porque no Memphis»), confirmar («no,
+// Memphis») o decir «al menos» no es negar.
+const NEGADOR_DE_FRASE = String.raw`(?:excepto|salvo|sin|(?<!\b(?:tiene|tienen|hay|venden|manejan)\s)nada\s+de|(?<!\b(?:o|por que|porque|como|si)\s)no)`;
+const NEGADOR = String.raw`(?:(?<!\b(?:al|lo|o|mas|cuando)\s)menos|${NEGADOR_DE_FRASE})`;
+const RELLENO_NEGADO = String.raw`(?:\s+(?:que|sea|sean|de|la|las|el|los|marca|un|una|quiero|queremos|me|nos|gusta|gustan|interesa|interesan|traiga|tenga|venga|incluya|nada))*`;
+const UNA_MARCA = String.raw`(?:${Object.keys(MARCAS_ESCRITAS).join("|")})`;
+// «Sin Memphis, KBT ni JBL» es una lista. Con solo una coma no: en «no quiero
+// Memphis, JBL mejor», JBL es lo que sí quiere.
+const OTRA_MARCA = String.raw`(?:\s+(?:o|ni|y|e)\s+(?:(?:de|la|las|marca)\s+)?${UNA_MARCA}|\s*,\s*${UNA_MARCA}(?=\s*(?:,|(?:ni|o|y)\b)))`;
+const NEGADO = new RegExp(
+  String.raw`\b${NEGADOR}${RELLENO_NEGADO}\s+(?<marcas>${UNA_MARCA}${OTRA_MARCA}*)(?!\w)`,
+  "g",
+);
+// «Bocinas ni Memphis ni JBL»: hacen falta los dos «ni».
+const NI_UNA_NI_OTRA = new RegExp(
+  String.raw`(?<!\b(?:tiene|tienen|hay|venden|manejan)\s)\b(?:${NEGADOR_DE_FRASE}${RELLENO_NEGADO}\s+)?ni${RELLENO_NEGADO}\s+(?<marcas>${UNA_MARCA}(?:\s*,?\s+ni${RELLENO_NEGADO}\s+${UNA_MARCA})+)(?!\w)`,
+  "g",
+);
+// «Bocinas Memphis no», «Memphis no, JBL sí»: el «no» detrás de la marca y
+// cerrando la idea. «¿Memphis no?» y «Memphis no tienen» preguntan.
+const MARCA_Y_NO = new RegExp(
+  String.raw`(?<!\b(?:tiene|tienen|hay|venden|manejan)\s)\b(?<marcas>${UNA_MARCA}${OTRA_MARCA}*)\s+no(?:\s+(?:gracias|quiero|queremos|(?:me|nos)\s+(?:gustan?|interesan?)))?(?=\s*(?:$|[,;.!]))`,
+  "g",
+);
+const MARCA_SUELTA = new RegExp(UNA_MARCA, "g");
+// «No de 6.5», «sin caja», «no 2 din»: solo se niegan marcas, así que esto ni
+// se busca ni filtra. Buscarlo mostraba justo lo que no querían.
+const NEGADO_SIN_FILTRO = new RegExp(
+  String.raw`\b${NEGADOR_DE_FRASE}(?:\s+(?:que|sea|sean|quiero|queremos|me|nos|ocupo|ocupamos|necesito|necesitamos|traiga|tenga|venga|incluya|con|el|la|un|una))*\s+(?:(?:cajas?|cajon(?:es)?)(?![a-z])|(?:de\s+)?(?:[12]din(?![a-z])|\d+x\d+"?)|(?:de\s+)?(?:(?:las?|los)\s+(?:de\s+)?)?\d+(?:\.\d+)?"|de\s+\d+(?:\.\d+)?(?=\s*(?:$|[,;.!?])))`,
+  "g",
+);
+const CUALQUIER_MARCA = /\bcualquier\s+(?:otra\s+)?marca\b/g;
+// «No quiero nada que no sea Pioneer»: los dos «no» piden Pioneer.
+const DOBLE_NEGACION =
+  /\b(?:no\s+(?:(?:me|nos)\s+)?(?:quier\w*|queremos|gusta\w*|interesa\w*)\s+)?(?:nada|ninguna?|otra)(?:\s+(?:otra\s+)?(?:cosa|marca))?\s+que\s+no\s+sean?\b/g;
+
+// «Subwoofers menos de 12», «bocinas de más de 6»: sin unidad, es el tamaño solo
+// si lo que se mide va justo antes y detrás no se cuenta otra cosa. «Para más de
+// 4 bocinas» y «de más de 10 personas» no lo son.
+const ANTES_DE_UN_TAMANO = new RegExp(
+  String.raw`\b(?:bocinas?|parlantes?|subwoofers?|subs?|bajos?|pantallas?)(?:\s+(?:de|que|sea|sean|marca|marinos?|${UNA_MARCA}))*\s*$`,
+);
+const TRAS_UN_TAMANO = new RegExp(
+  String.raw`^\s*(?:$|[,;:.!?]|(?:por favor|porfa|gracias|nomas|marca|marinos?|${UNA_MARCA})\b)`,
+);
+const esTamano = (n: number, antes: string, despues: string) =>
+  n >= 3 &&
+  n <= MAX_PULGADAS_SUELTAS &&
+  ANTES_DE_UN_TAMANO.test(antes) &&
+  TRAS_UN_TAMANO.test(despues);
 
 // Sin unidad ni «Q», un número es un precio, pero solo de Q 50 para arriba:
 // debajo de eso es casi seguro otra cosa («menos de 12»).
@@ -751,6 +836,18 @@ const NEGADOS: readonly [RegExp, string][] = [
     ),
     "no mas de",
   ],
+  // «No inferior a 500 W», «que no bajen de 500», «ni menos de 300»: un piso.
+  [
+    new RegExp(
+      String.raw`${NEGACION}(?:inferior(?:es)?\s+(?:a|de)|(?:baje|bajen|baja|bajan|bajar)(?:\s+de)?)${ANTES_DEL_NUMERO}`,
+      "g",
+    ),
+    "como minimo",
+  ],
+  [
+    new RegExp(String.raw`\bni\s+(?:de\s+)?(?:menos|menor)\s+(?:de|que|a)${ANTES_DEL_NUMERO}`, "g"),
+    "como minimo",
+  ],
   // «Nada de más de 1500», «nada arriba de 1500»: también un tope.
   [
     new RegExp(
@@ -759,6 +856,16 @@ const NEGADOS: readonly [RegExp, string][] = [
     ),
     "no mas de",
   ],
+  // Lo mismo con una o dos cifras, cuando llevan unidad: «nada arriba de 4 canales».
+  [
+    new RegExp(
+      String.raw`\bnada\s+(?:(?:(?:de|que)\s+)+mas\s+de|(?:(?:de|que)\s+)*(?:mayor\s+(?:a|de)|arriba\s+de))(?=\s+\d+(?:\.\d+)?(?:"|w(?![a-z])|ch(?![a-z])))`,
+      "g",
+    ),
+    "no mas de",
+  ],
+  // «Nada más de 2 canales», sin el «de», es «solo de 2 canales».
+  [/\bnada\s+mas\s+de(?=\s+\d{1,2}(?:\.\d+)?(?:"|ch(?![a-z])))/g, "de"],
   [
     new RegExp(
       String.raw`${NEGACION}(?:menos\s+(?:de|que)|menor\s+(?:a|que|de))${ANTES_DEL_NUMERO}`,
@@ -771,8 +878,14 @@ const NEGADOS: readonly [RegExp, string][] = [
 const DE_UN_LUGAR = String.raw`\s+del?\s+(?:(?:el|la|los|las|mi|su)\s+)?(?:asientos?|sillon(?:es)?|sillas?|tablero|volante|timon|puertas?|baul|maletero|guantera|consola|carro|vehiculo|piloto|copiloto|cajuela|palangana)\b`;
 
 // «1500 o menos», «500 W para arriba»: la comparación va después del número.
+// «mínimo» con otra cifra detrás es de esa cifra, no de la de delante.
+const PISO_DETRAS = String.raw`o mas|y mas(?=\s*(?:$|[,;.!?]))|en adelante|en delante|(?:para|pa|hacia) arriba(?!${DE_UN_LUGAR})|(?:(?:como|de)\s+)?minimo(?!\s+(?:de\s+)?(?:q\.?\s*)?\d)`;
+// Con esto delante, «2000 en adelante» es plata y no el año del carro. Preguntar
+// cuánto cuesta no basta: «¿cuánto cuesta un radio 2015 en adelante?».
+const HABLA_DE_DINERO =
+  /\b(?:tengo|cuento con|presupuesto|gast\w*|barat\w*|economic\w*|quetzal\w*)\b|\b(?:precios?\s+(?:de|desde)|(?:cueste|cuesten|valga|valgan)(?:\s+de)?)\s*$/;
 const COMPARACION_DETRAS = new RegExp(
-  String.raw`(?<![\w.-])((?:q\.?\s*)?\d+(?:\.\d+)?(?:\s*(?:w|"|ch(?:\s+canales)?|quetzales?))?)\s+(o menos|o mas|para abajo(?!${DE_UN_LUGAR})|para arriba(?!${DE_UN_LUGAR}))\b`,
+  String.raw`(?<![\w.-])((?:q\.?\s*)?\d+(?:\.\d+)?(?:\s*(?:w|"|ch(?:\s+canales)?|quetzales?))?)\s+(o menos|${PISO_DETRAS}|para abajo(?!${DE_UN_LUGAR}))(?![a-z])`,
   "g",
 );
 
@@ -800,7 +913,7 @@ const RANGO_CON_TENGO = new RegExp(
 const ANIO = String.raw`(?:19[5-9]\d|20[0-3]\d)(?![\d.]*\d)`;
 // Lo que puede seguir a un año para que sea plata y no el del carro. Ante
 // cualquier otra palabra es el carro: la lista de modelos nunca está completa.
-const TRAS_UN_ANIO = String.raw`(?=\s*(?:$|[,;:!?.](?!\d)|(?:quetzales?|q|de presupuesto|de sobra|para|y|o|como|nada mas|no mas|solamente|unicamente|solo|nomas|maximo|por ahora|ahora|gracias|porfa|porfavor|exactos?|en|aprox|aproximadamente|mas o menos|disponibles?|por favor|ahorita|pero|que|si|bocinas?|subwoofers?|sub|amplificador|planta|radio|pantalla)\b))`;
+const TRAS_UN_ANIO = String.raw`(?=\s*(?:$|[,;:!?.](?!\d)|(?:quetzales?|q|de presupuesto|de sobra|para|y|o|como|nada mas|no mas|solamente|unicamente|solo|nomas|maximo|por ahora|ahora|gracias|porfa|porfavor|exactos?|en|aprox|aproximadamente|mas o menos|disponibles?|por favor|ahorita|efectivo|total|contado|al contado|de contado|pero|que|si|bocinas?|subwoofers?|sub|amplificador|planta|radio|pantalla)\b))`;
 const NO_ES_OTRA_COSA = String.raw`(?!\s*-?\s*[a-z]+\d|\s*-\d|\s*(?:por\s+canal|rms|watts?|vatios?|hz|ohm|db|mm|cm|metros?|canales)\b)`;
 // «Tengo como 1500», «tengo unos 1500»: lo que se tiene, más o menos.
 const COMO_QUE = String.raw`(?:(?:como unos|como unas|como|unos|unas|mas o menos|aprox\.?|aproximadamente)\s+)?`;
@@ -808,9 +921,29 @@ const TENGO = new RegExp(
   String.raw`\b${SOLO}(?:tengo|cuento con)\s+${SOLO}${COMO_QUE}(?=(?:q\.?\s*\d{3,}(?:\.\d+)?(?!\d)|(?!${ANIO})\d{3,}(?:\.\d+)?(?!\d)|${ANIO}${TRAS_UN_ANIO})${SIN_OTRA_UNIDAD}${NO_ES_OTRA_COSA})`,
   "g",
 );
+const CIFRA_CON_COMPARACION = new RegExp(String.raw`^\S+\s+(?:o menos|${PISO_DETRAS})(?![a-z])`);
 // Lo que sobra detrás de la cifra ya leída como tope.
 const COLA_DEL_PRESUPUESTO =
-  /(\bhasta (?:q\.?\s*)?\d+(?:\.\d+)?)(?:\s+(?:de presupuesto|como maximo|maximo|nada mas|no mas|solamente|en total|en efectivo|mas o menos|aprox\.?|aproximadamente|ahorita|por favor|q)(?![a-z]))+/g;
+  /(\bhasta (?:q\.?\s*)?\d+(?:\.\d+)?)(?:\s+(?:de presupuesto|como maximo|maximo|nada mas|no mas|solamente|en total|en efectivo|al contado|de contado|contado|efectivo|total|mas o menos|aprox\.?|aproximadamente|ahorita|por favor|q)(?![a-z]))+/g;
+
+// «Tengo 1500, máximo 2000»: el tope es la segunda cifra.
+const TOPE_TRAS_PRESUPUESTO = new RegExp(
+  String.raw`\bhasta (?:q\.?\s*)?\d+(?:\.\d+)?(?:\s*,)?(?:\s+(?:de presupuesto|quetzales?|q|o|y|pero))*\s+(?:(?:como maximo|maximo)(?:\s+de)?|(?:si\s+)?(?:puedo|podria|podemos)\s+(?:llegar|subir(?:le)?|estirar(?:me|lo|nos)?)\s+(?:hasta|a))\s+(?=${PLATA}${SIN_OTRA_UNIDAD}${NO_ES_OTRA_COSA})`,
+  "g",
+);
+
+// «Presupuesto bajo como 800», «bajo presupuesto de 800»: la cifra es el tope.
+const PRESUPUESTO_BAJO_CON_CIFRA = new RegExp(
+  String.raw`\b(?:(?:tengo|cuento con|con|de|a)\s+(?:un\s+)?)?(?:(?:bajo|poco)\s+presupuesto|presupuesto\s+(?:bajo|corto|limitado|reducido))\s*,?\s*(?:(?:es|de|como|unos|unas|maximo|hasta)\s+)*(?=q?\.?\s*\d{3,})`,
+  "g",
+);
+
+// «Bajo presupuesto», «a bajo precio», «poco presupuesto»: piden lo barato. Con
+// una cifra detrás manda la cifra.
+const POCO_PRESUPUESTO = new RegExp(
+  String.raw`\b(?:(?:tengo|cuento con|con|de|a)\s+(?:un\s+)?)?(?:(?:bajo|poco)\s+(?:presupuesto|precio|costo)|(?:presupuesto|precio)s?\s+(?:bajo|corto|limitado|reducido)s?)\b(?!\s*(?:de\s+)?(?:q\.?\s*)?\d)`,
+  "g",
+);
 
 // «1500 como máximo», «1500 de presupuesto»: el tope va detrás de la cifra.
 // Con otro número detrás («500 máximo 1000») lo lee la comparación normal.
@@ -821,30 +954,44 @@ const TOPE_DETRAS = new RegExp(
 
 // «Más baratas que 1500», «algo más barato de 1500»: un tope, no un orden.
 const MAS_BARATO_QUE = new RegExp(
-  String.raw`\bmas\s+(?:barat[oa]s?|economic[oa]s?)\s+(?:que|de(?!\s+${ANIO}))\s+(?=${PLATA}${SIN_OTRA_UNIDAD}${NO_ES_OTRA_COSA})`,
+  String.raw`\bmas\s+(?:barat[oa]s?|economic[oa]s?)\s+(?:que|de(?!\s+${ANIO}))\s+(?!${PLATA}(?:\s*(?:quetzales?|q))?\s+(?:en adelante|(?:para|hacia) arriba|o mas)\b)(?=${PLATA}${SIN_OTRA_UNIDAD}${NO_ES_OTRA_COSA})`,
   "g",
 );
 
 function ordenarComparaciones(texto: string): string {
+  const deCarro = texto.split(/[^a-z0-9]+/).some((p) => PALABRAS_DE_CARRO.includes(p));
   const sinPresupuesto = texto
+    .replace(PRESUPUESTO_BAJO_CON_CIFRA, "hasta ")
+    .replace(POCO_PRESUPUESTO, "barato")
     .replace(
       RANGO_DE_PRESUPUESTO,
       (_, conEntre: string | undefined, sinEntre: string | undefined, hasta: string) =>
         `entre ${conEntre ?? sinEntre} y ${hasta}`,
     )
-    .replace(PRESUPUESTO, "hasta ")
+    .replace(PRESUPUESTO, (dicho: string, posicion: number, entero: string) =>
+      CIFRA_CON_COMPARACION.test(entero.slice(posicion + dicho.length)) ? "" : "hasta ",
+    )
     .replace(RANGO_CON_TENGO, "entre $1 y $2")
     .replace(TENGO, (tengo: string, posicion: number, entero: string) =>
       // «tengo 1500 o menos»: el tope lo pone lo que viene detrás.
-      /^\S+\s+(?:o menos|o mas)\b/.test(entero.slice(posicion + tengo.length)) ? "" : "hasta ",
+      CIFRA_CON_COMPARACION.test(entero.slice(posicion + tengo.length)) ? "" : "hasta ",
     )
+    .replace(TOPE_TRAS_PRESUPUESTO, "hasta ")
     .replace(COLA_DEL_PRESUPUESTO, "$1")
     .replace(TOPE_DETRAS, "hasta $1")
     .replace(MAS_BARATO_QUE, "menos de ");
   return NEGADOS.reduce((t, [patron, forma]) => t.replace(patron, forma), sinPresupuesto).replace(
     COMPARACION_DETRAS,
-    (_, numero: string, cual: string) =>
-      `${cual === "o menos" || cual === "para abajo" ? "hasta" : "desde"} ${numero}`,
+    (entero: string, numero: string, cual: string) => {
+      const hastaAhi = cual === "o menos" || cual === "para abajo";
+      // Un año es el del carro si se nombra un carro, o con «en adelante» sin
+      // hablar de plata («bocinas 2015 en adelante»). «2000 o más» es un precio.
+      const pelado = /^\d+$/.test(numero) && esAnio(Number(numero));
+      const antes = texto.slice(0, texto.indexOf(numero)).split(CORTE_DE_FRASE).at(-1) ?? "";
+      const deAnios = /^en (?:adelante|delante)$/.test(cual) && !HABLA_DE_DINERO.test(antes);
+      if (!hastaAhi && pelado && (deCarro || deAnios)) return entero;
+      return `${hastaAhi ? "hasta" : "desde"} ${numero}`;
+    },
   );
 }
 
@@ -906,8 +1053,10 @@ export interface Interpretacion {
   resto: string;
   usos: Uso[];
   restricciones: Restriccion[];
-  /** «Baratas», «lo más económico»: el orden que pidió la consulta. */
-  orden: "precio_asc" | null;
+  /** «Baratas», «del más caro al más barato»: el orden que pidió la consulta. */
+  orden: "precio_asc" | "precio_desc" | null;
+  /** «Sin Memphis», «no de 6.5»: marcas y medidas que se pidió dejar fuera. */
+  sin: { marcas: string[]; otros: boolean };
   /** Lo que se aplicó, dicho en palabras, para mostrarlo. */
   aplicados: string[];
 }
@@ -938,14 +1087,19 @@ export function interpretar(consultaNormalizada: string): Interpretacion {
 
   const consumir = (
     regex: RegExp,
-    armar: (g: Grupos, coincidencia: string, despues: string) => Restriccion | null,
+    armar: (g: Grupos, coincidencia: string, despues: string, antes: string) => Restriccion | null,
   ) => {
     texto = texto.replace(regex, (...args) => {
       const coincidencia = args[0] as string;
       const grupos = args[args.length - 1] as Grupos;
       const entero = args[args.length - 2] as string;
       const posicion = args[args.length - 3] as number;
-      const r = armar(grupos, coincidencia, entero.slice(posicion + coincidencia.length));
+      const r = armar(
+        grupos,
+        coincidencia,
+        entero.slice(posicion + coincidencia.length),
+        entero.slice(0, posicion),
+      );
       if (!r) return coincidencia;
       restricciones.push(r);
       return " ";
@@ -962,7 +1116,15 @@ export function interpretar(consultaNormalizada: string): Interpretacion {
     if (hablaDeCarro && sinMarcas && esAnio(a) && esAnio(b)) return null;
     if (exigeUnidad && !g.u1 && !g.u2 && !g.q1 && !g.q2) return null;
     // Dos unidades distintas no son un rango: «de 2 canales a 500 w».
-    if (g.u1 && g.u2 && unidadDe(g.u1) !== unidadDe(g.u2)) return null;
+    // «Q» delante también es una unidad: «12 pulgadas hasta Q1500».
+    const deA = g.q1 ? "q" : g.u1 ? unidadDe(g.u1) : null;
+    const deB = g.q2 ? "q" : g.u2 ? unidadDe(g.u2) : null;
+    if (deA && deB && deA !== deB) return null;
+    // «Subwoofer de 12 pulgadas hasta 1500»: el segundo número no puede ser de
+    // pulgadas (ni de canales), así que es otro dato. Queda como texto y
+    // «hasta 1500» lo lee COMPARACION como precio.
+    const comun = deA ?? deB;
+    if ((comun === '"' || comun === "ch") && Math.max(a, b) > MAX_PULGADAS_SUELTAS) return null;
     // La unidad solo en el primer número y otra palabra después del segundo
     // («de 2 canales y 6 pies») es una descripción, no un rango de canales.
     // «de 8 a 10 pulgadas» (unidad al final) sí lo es.
@@ -995,9 +1157,9 @@ export function interpretar(consultaNormalizada: string): Interpretacion {
     };
   });
 
-  consumir(COMPARACION, (g) => {
+  consumir(COMPARACION, (g, _, despues, antes) => {
     const n = Number(g.n1);
-    const campo = campoDe(g, [n], hayPotencia);
+    const campo = campoDe(g, [n], hayPotencia) ?? (esTamano(n, antes, despues) ? "pulgadas" : null);
     if (!campo) return null;
     const c = g.c ?? "";
     const dentro = (lista: string) => lista.split("|").includes(c);
@@ -1007,11 +1169,48 @@ export function interpretar(consultaNormalizada: string): Interpretacion {
     return { campo, min: n, minIncluye: dentro(MINIMO_INCLUYE), maxIncluye: false };
   });
 
+  consumir(MONTO_SUELTO, (g) => ({
+    campo: "precio",
+    max: Number(g.n1),
+    minIncluye: false,
+    maxIncluye: true,
+  }));
+
+  const sin: Interpretacion["sin"] = { marcas: [], otros: false };
+  const excluir = (...args: unknown[]) => {
+    for (const [escrita] of ((args[args.length - 1] as Grupos).marcas ?? "").matchAll(
+      MARCA_SUELTA,
+    )) {
+      const marca = MARCAS_ESCRITAS[escrita];
+      if (!sin.marcas.includes(marca)) sin.marcas.push(marca);
+    }
+    return " ";
+  };
+  texto = texto
+    .replace(DOBLE_NEGACION, " ")
+    .replace(CUALQUIER_MARCA, " ")
+    .replace(NI_UNA_NI_OTRA, excluir)
+    .replace(MARCA_Y_NO, excluir)
+    .replace(NEGADO, excluir);
+  texto = texto.replace(NEGADO_SIN_FILTRO, () => {
+    sin.otros = true;
+    return " ";
+  });
+
   // «Baratas», «lo más económico», «no tan caras»: no describen un producto,
   // piden verlo de menor a mayor precio.
   let orden: Interpretacion["orden"] = null;
-  texto = texto.replace(PIDE_BARATO, () => {
+  texto = texto.replace(DE_CARO_A_BARATO, () => {
+    orden = "precio_desc";
+    return " ";
+  });
+  texto = texto.replace(DE_BARATO_A_CARO, () => {
     orden = "precio_asc";
+    return " ";
+  });
+  texto = texto.replace(PIDE_BARATO, (_, posicion: number, entero: string) => {
+    const frase = entero.slice(0, posicion).split(CORTE_DE_FRASE).at(-1) ?? "";
+    if (!NIEGA_LO_BARATO.test(frase)) orden = "precio_asc";
     return " ";
   });
 
@@ -1033,9 +1232,11 @@ export function interpretar(consultaNormalizada: string): Interpretacion {
   // Las muletillas se quitan si queda algo que diga qué se busca o un filtro;
   // «que me ofrece», sola, se busca como llegó.
   const utiles = escritas.filter((p) => !MULETILLAS.has(p));
+  const haySin = sin.marcas.length > 0;
   const hayAlgoMas =
     usos.length > 0 ||
     restricciones.length > 0 ||
+    haySin ||
     orden !== null ||
     utiles.some((p) => !PALABRAS_VACIAS.has(p));
   const resto = !hayAlgoMas || utiles.length === escritas.length ? escritas : sinColaVacia(utiles);
@@ -1045,10 +1246,13 @@ export function interpretar(consultaNormalizada: string): Interpretacion {
     usos,
     restricciones,
     orden,
+    sin,
     aplicados: [
       ...(usos.length > 0 ? [`Categoría ${usos.join(" o ")}`] : []),
       ...restricciones.map(describir),
-      ...(orden ? [DE_MENOR_A_MAYOR] : []),
+      ...sin.marcas.map((m) => `Sin ${m}`),
+      ...(orden === "precio_asc" ? [DE_MENOR_A_MAYOR] : []),
+      ...(orden === "precio_desc" ? [DE_MAYOR_A_MENOR] : []),
     ],
   };
 }
@@ -1064,7 +1268,8 @@ function compilar(consultaNormalizada: string): Consulta {
   const i = interpretar(consultaNormalizada);
   // El orden también cuenta: «lo más barato», sin nada más, es todo el catálogo
   // ordenado y no una búsqueda vacía.
-  const hayFiltros = i.usos.length > 0 || i.restricciones.length > 0 || i.orden !== null;
+  const hayFiltros =
+    i.usos.length > 0 || i.restricciones.length > 0 || i.sin.marcas.length > 0 || i.orden !== null;
   return {
     ...i,
     hayFiltros,
@@ -1090,6 +1295,7 @@ function valorDe(p: ProductoBuscable, campo: Restriccion["campo"]): number | und
 function cumpleFiltros(p: ProductoBuscable, c: Consulta): boolean {
   // Sin `uso` (un catalog.json anterior a la columna), el producto es de carro.
   if (c.usos.length > 0 && !c.usos.some((u) => (p.uso ?? ["carro"]).includes(u))) return false;
+  if (c.sin.marcas.includes(p.marca)) return false;
   return c.restricciones.every((r) => {
     const v = valorDe(p, r.campo);
     if (v === undefined) return false;
@@ -1128,6 +1334,8 @@ export interface OpcionesBusqueda {
    * corrección (uso interno de `buscar`).
    */
   verificarCorreccion?: boolean;
+  /** `false` cuando el orden ya lo eligió un menú: el que pide la consulta no se aplica. */
+  ordenEscrito?: boolean;
   /**
    * Solo interesa si hay coincidencia exacta: sin ella devuelve vacío, sin
    * correcciones ni niveles aproximados. `modo === "exacta"` con productos
@@ -1464,16 +1672,20 @@ export function buscar(
   // En la parcial no: subiría lo barato que coincide con una sola palabra.
   const c = compilar(normalizar(consulta).replace(/\s+/g, " "));
   if (c.orden === null) return resultado;
-  if (resultado.modo === "parcial") {
-    return { ...resultado, aplicados: resultado.aplicados.filter((a) => a !== DE_MENOR_A_MAYOR) };
-  }
+  const sinAvisoDeOrden = {
+    ...resultado,
+    aplicados: resultado.aplicados.filter((a) => a !== DE_MENOR_A_MAYOR && a !== DE_MAYOR_A_MENOR),
+  };
+  // Con el orden elegido en el menú manda el menú, y lo escrito no se anuncia.
+  if (opciones.ordenEscrito === false || resultado.modo === "parcial") return sinAvisoDeOrden;
   // Lo de la categoría nombrada va primero: «bocinas baratas» no abre con un
   // adaptador que dice «bocina» en el nombre.
   const otraCosa = (p: ProductoBuscable) => (enCategoriaNombrada(entradaDe(p), c.terminos) ? 0 : 1);
+  const sentido = c.orden === "precio_desc" ? -1 : 1;
   return {
     ...resultado,
     productos: [...resultado.productos].sort(
-      (a, b) => otraCosa(a) - otraCosa(b) || a.precioCents - b.precioCents,
+      (a, b) => otraCosa(a) - otraCosa(b) || sentido * (a.precioCents - b.precioCents),
     ),
   };
 }

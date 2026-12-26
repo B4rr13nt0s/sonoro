@@ -36,8 +36,8 @@ export function catalogoParaCarrito(
  * Lanza si la respuesta no es una lista con productos. Una lista vacía haría
  * que reconcile() diera TODO el carrito por retirado de la venta.
  */
-export async function bajarCatalogoCarrito(): Promise<CatalogoSku[]> {
-  const respuesta = await fetch(RUTA_CATALOGO_CARRITO);
+export async function bajarCatalogoCarrito(opciones?: RequestInit): Promise<CatalogoSku[]> {
+  const respuesta = await fetch(RUTA_CATALOGO_CARRITO, opciones);
   if (!respuesta.ok) throw new Error(`${RUTA_CATALOGO_CARRITO}: ${respuesta.status}`);
   const datos: unknown = await respuesta.json();
   if (!Array.isArray(datos) || datos.length === 0) {

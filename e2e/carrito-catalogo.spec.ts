@@ -13,6 +13,7 @@ const CATALOGO = JSON.parse(readFileSync("data/catalog.json", "utf-8")) as {
   precioCents: number;
   activo: boolean;
   disponibilidad: string;
+  imagenes: { url: string }[];
 }[];
 const VENDIBLES = CATALOGO.filter((p) => p.activo && p.disponibilidad === "disponible");
 const PRODUCTO = VENDIBLES[0];
@@ -106,6 +107,62 @@ test("/carrito corrige y avisa aunque la descarga del catálogo falle", async ({
   await esperarCarritoCorregido(page);
 });
 
+test("un producto que la página guardada no conoce no se borra ni se avisa como retirado", async ({
+  page,
+}) => {
+  // `NO-EXISTE-1` se publicó después de armarse el HTML que tiene el navegador:
+  // solo lo trae la descarga, que tarda.
+  let soltar = () => {};
+  const espera = new Promise<void>((r) => (soltar = r));
+  await page.route(`**${RUTA}`, async (r) => {
+    const catalogo = (await (await r.fetch()).json()) as object[];
+    await espera;
+    await r.fulfill({
+      json: [
+        ...catalogo,
+        { sku: "NO-EXISTE-1", activo: true, disponibilidad: "disponible", precioCents: 50000 },
+      ],
+    });
+  });
+  await conCarritoViejo(page);
+  await page.goto("/carrito");
+  const pedir = page.getByRole("link", { name: "Pedir por WhatsApp" });
+  await expect(pedir).toBeVisible();
+  const guardado = () => page.evaluate(() => localStorage.getItem("sonoro:cart"));
+  expect(await guardado()).toContain("NO-EXISTE-1");
+  await expect(page.getByText("ya no está a la venta")).toHaveCount(0);
+
+  soltar();
+  await expect(page.getByText(`a ${formatQ(PRODUCTO.precioCents)}.`)).toBeVisible();
+  const mensaje = new URL((await pedir.getAttribute("href")) ?? "").searchParams.get("text") ?? "";
+  expect(mensaje).toContain("Producto retirado");
+  await expect(page.getByText("ya no está a la venta")).toHaveCount(0);
+  expect(await guardado()).toContain("NO-EXISTE-1");
+});
+
+test("un precio publicado con /carrito abierto se corrige al volver a la pestaña", async ({
+  page,
+}) => {
+  await conCarritoViejo(page);
+  await page.goto("/carrito");
+  await esperarCarritoCorregido(page);
+
+  const precioNuevo = PRODUCTO.precioCents + 25000;
+  await page.route(`**${RUTA}`, async (r) => {
+    const catalogo = (await (await r.fetch()).json()) as { sku: string; precioCents: number }[];
+    await r.fulfill({
+      json: catalogo.map((p) => (p.sku === PRODUCTO.sku ? { ...p, precioCents: precioNuevo } : p)),
+    });
+  });
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+
+  const pedir = page.getByRole("link", { name: "Pedir por WhatsApp" });
+  await expect
+    .poll(async () => new URL((await pedir.getAttribute("href")) ?? "").searchParams.get("text"))
+    .toContain(formatQ(precioNuevo));
+  await expect(page.getByText(`a ${formatQ(precioNuevo)}.`)).toBeVisible();
+});
+
 test("llegar a /carrito desde el nav, sin recargar, también corrige", async ({ page }) => {
   await page.route(`**${RUTA}`, (r) => r.abort());
   await conCarritoViejo(page);
@@ -115,4 +172,32 @@ test("llegar a /carrito desde el nav, sin recargar, también corrige", async ({ 
   await enlace.click();
   await expect(page).toHaveURL(/\/carrito$/);
   await esperarCarritoCorregido(page);
+});
+
+test("la foto de una línea del carrito se ve entera, sin recortar", async ({ page }) => {
+  const conFoto = VENDIBLES.find((p) => p.imagenes.length > 0);
+  if (!conFoto) throw new Error("ningún producto disponible tiene foto");
+  const fecha = "2026-01-01T00:00:00.000Z";
+  await page.goto("/legal/terminos");
+  await page.evaluate(
+    (carrito) => localStorage.setItem("sonoro:cart", carrito),
+    JSON.stringify({
+      schemaVersion: 1,
+      items: [
+        {
+          sku: conFoto.sku,
+          qty: 1,
+          unitPriceCents: conFoto.precioCents,
+          currency: "GTQ",
+          nombreSnapshot: conFoto.nombre,
+          imagenSnapshot: null,
+          addedAt: fecha,
+        },
+      ],
+      createdAt: fecha,
+      updatedAt: fecha,
+    }),
+  );
+  await page.goto("/carrito");
+  await expect(page.locator("main img").first()).toHaveCSS("object-fit", "contain");
 });

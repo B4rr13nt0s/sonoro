@@ -42,6 +42,11 @@
 ["jeep grand cherokee 2016","no le pusieron pantalla"]	Jeep Grand Cherokee 2016 Sin pantalla de 8.4"
 ["jeep grand cherokee 2016","no tiene de fabrica pantalla"]	Jeep Grand Cherokee 2016 Sin pantalla de 8.4"
 ["jeep grand cherokee 2016","no venia con navegacion"]	falta versión
+["jeep grand cherokee 2016","si tiene navegacion"]	falta versión
+["jeep grand cherokee 2016","trae la navegacion"]	falta versión
+["jeep grand cherokee 2016","no recuerdo si tiene navegacion"]	falta versión
+["jeep grand cherokee 2016","tiene navegacion?"]	falta versión
+["jeep grand cherokee 2016","me gustaria navegacion"]	falta versión
 ["dodge ram 2015",null]	falta versión
 ["dodge ram 2015","la de 2 puertas"]	falta versión
 ["dodge ram 2015","4 puertas"]	falta versión
@@ -86,6 +91,11 @@
 ["dodge ram 2015","no le pusieron pantalla"]	Dodge Ram 2015 Sin pantalla
 ["dodge ram 2015","no tiene de fabrica pantalla"]	Dodge Ram 2015 Sin pantalla
 ["dodge ram 2015","no venia con navegacion"]	falta versión
+["dodge ram 2015","si tiene navegacion"]	falta versión
+["dodge ram 2015","trae la navegacion"]	falta versión
+["dodge ram 2015","no recuerdo si tiene navegacion"]	falta versión
+["dodge ram 2015","tiene navegacion?"]	falta versión
+["dodge ram 2015","me gustaria navegacion"]	falta versión
 ["ford super duty 2017",null]	falta versión
 ["ford super duty 2017","la de 2 puertas"]	falta versión
 ["ford super duty 2017","4 puertas"]	falta versión
@@ -93,7 +103,7 @@
 ["ford super duty 2017","la de dos"]	falta versión
 ["ford super duty 2017","la estandar"]	falta versión
 ["ford super duty 2017","sin pantalla"]	Ford Super Duty 2017 Sin pantalla
-["ford super duty 2017","no tiene pantalla"]	falta versión
+["ford super duty 2017","no tiene pantalla"]	Ford Super Duty 2017 Sin pantalla
 ["ford super duty 2017","con pantalla"]	falta versión
 ["ford super duty 2017","con pantalla de 8"]	Ford Super Duty 2017 Con pantalla de 8"
 ["ford super duty 2017","la de 4.3 pulgadas"]	Ford Super Duty 2017 Con pantalla de 4.3"
@@ -118,18 +128,23 @@
 ["ford super duty 2017","no se si tiene pantalla"]	falta versión
 ["ford super duty 2017","no recuerdo si es 4 puertas"]	falta versión
 ["ford super duty 2017","no estoy segura de la version"]	falta versión
-["ford super duty 2017","creo que no tiene pantalla"]	falta versión
+["ford super duty 2017","creo que no tiene pantalla"]	Ford Super Duty 2017 Sin pantalla
 ["ford super duty 2017","la sin pantalla"]	Ford Super Duty 2017 Sin pantalla
-["ford super duty 2017","no venia con pantalla"]	falta versión
-["ford super duty 2017","no traia pantalla"]	falta versión
-["ford super duty 2017","no tenia pantalla"]	falta versión
-["ford super duty 2017","no vino con pantalla"]	falta versión
-["ford super duty 2017","no trajo pantalla"]	falta versión
-["ford super duty 2017","no le trae pantalla"]	falta versión
-["ford super duty 2017","no me trae pantalla"]	falta versión
-["ford super duty 2017","no le pusieron pantalla"]	falta versión
-["ford super duty 2017","no tiene de fabrica pantalla"]	falta versión
+["ford super duty 2017","no venia con pantalla"]	Ford Super Duty 2017 Sin pantalla
+["ford super duty 2017","no traia pantalla"]	Ford Super Duty 2017 Sin pantalla
+["ford super duty 2017","no tenia pantalla"]	Ford Super Duty 2017 Sin pantalla
+["ford super duty 2017","no vino con pantalla"]	Ford Super Duty 2017 Sin pantalla
+["ford super duty 2017","no trajo pantalla"]	Ford Super Duty 2017 Sin pantalla
+["ford super duty 2017","no le trae pantalla"]	Ford Super Duty 2017 Sin pantalla
+["ford super duty 2017","no me trae pantalla"]	Ford Super Duty 2017 Sin pantalla
+["ford super duty 2017","no le pusieron pantalla"]	Ford Super Duty 2017 Sin pantalla
+["ford super duty 2017","no tiene de fabrica pantalla"]	Ford Super Duty 2017 Sin pantalla
 ["ford super duty 2017","no venia con navegacion"]	falta versión
+["ford super duty 2017","si tiene navegacion"]	falta versión
+["ford super duty 2017","trae la navegacion"]	falta versión
+["ford super duty 2017","no recuerdo si tiene navegacion"]	falta versión
+["ford super duty 2017","tiene navegacion?"]	falta versión
+["ford super duty 2017","me gustaria navegacion"]	falta versión
 ["ford explorer 2000",null]	falta versión
 ["ford explorer 2000","la de 2 puertas"]	Ford Explorer 2000 2 puertas
 ["ford explorer 2000","4 puertas"]	Ford Explorer 2000 4 puertas
@@ -174,6 +189,11 @@
 ["ford explorer 2000","no le pusieron pantalla"]	falta versión
 ["ford explorer 2000","no tiene de fabrica pantalla"]	falta versión
 ["ford explorer 2000","no venia con navegacion"]	falta versión
+["ford explorer 2000","si tiene navegacion"]	falta versión
+["ford explorer 2000","trae la navegacion"]	falta versión
+["ford explorer 2000","no recuerdo si tiene navegacion"]	falta versión
+["ford explorer 2000","tiene navegacion?"]	falta versión
+["ford explorer 2000","me gustaria navegacion"]	falta versión
 ["ford ranger 2019",null]	falta versión
 ["ford ranger 2019","la de 2 puertas"]	falta versión
 ["ford ranger 2019","4 puertas"]	falta versión
@@ -218,6 +238,11 @@
 ["ford ranger 2019","no le pusieron pantalla"]	falta versión
 ["ford ranger 2019","no tiene de fabrica pantalla"]	falta versión
 ["ford ranger 2019","no venia con navegacion"]	falta versión
+["ford ranger 2019","si tiene navegacion"]	falta versión
+["ford ranger 2019","trae la navegacion"]	falta versión
+["ford ranger 2019","no recuerdo si tiene navegacion"]	falta versión
+["ford ranger 2019","tiene navegacion?"]	falta versión
+["ford ranger 2019","me gustaria navegacion"]	falta versión
 ["nissan pathfinder 2003",null]	falta versión
 ["nissan pathfinder 2003","la de 2 puertas"]	falta versión
 ["nissan pathfinder 2003","4 puertas"]	falta versión
@@ -262,6 +287,11 @@
 ["nissan pathfinder 2003","no le pusieron pantalla"]	falta versión
 ["nissan pathfinder 2003","no tiene de fabrica pantalla"]	falta versión
 ["nissan pathfinder 2003","no venia con navegacion"]	falta versión
+["nissan pathfinder 2003","si tiene navegacion"]	falta versión
+["nissan pathfinder 2003","trae la navegacion"]	falta versión
+["nissan pathfinder 2003","no recuerdo si tiene navegacion"]	falta versión
+["nissan pathfinder 2003","tiene navegacion?"]	falta versión
+["nissan pathfinder 2003","me gustaria navegacion"]	falta versión
 ["toyota camry 2002",null]	falta versión
 ["toyota camry 2002","la de 2 puertas"]	falta versión
 ["toyota camry 2002","4 puertas"]	falta versión
@@ -306,6 +336,11 @@
 ["toyota camry 2002","no le pusieron pantalla"]	falta versión
 ["toyota camry 2002","no tiene de fabrica pantalla"]	falta versión
 ["toyota camry 2002","no venia con navegacion"]	Toyota Camry 2002 Sin navegación de fábrica
+["toyota camry 2002","si tiene navegacion"]	falta versión
+["toyota camry 2002","trae la navegacion"]	falta versión
+["toyota camry 2002","no recuerdo si tiene navegacion"]	falta versión
+["toyota camry 2002","tiene navegacion?"]	falta versión
+["toyota camry 2002","me gustaria navegacion"]	falta versión
 ["honda civic 2016",null]	falta versión
 ["honda civic 2016","la de 2 puertas"]	falta versión
 ["honda civic 2016","4 puertas"]	falta versión
@@ -350,6 +385,11 @@
 ["honda civic 2016","no le pusieron pantalla"]	falta versión
 ["honda civic 2016","no tiene de fabrica pantalla"]	falta versión
 ["honda civic 2016","no venia con navegacion"]	falta versión
+["honda civic 2016","si tiene navegacion"]	falta versión
+["honda civic 2016","trae la navegacion"]	falta versión
+["honda civic 2016","no recuerdo si tiene navegacion"]	falta versión
+["honda civic 2016","tiene navegacion?"]	falta versión
+["honda civic 2016","me gustaria navegacion"]	falta versión
 ["bmw serie 3 2008",null]	falta versión
 ["bmw serie 3 2008","la de 2 puertas"]	falta versión
 ["bmw serie 3 2008","4 puertas"]	falta versión
@@ -394,6 +434,11 @@
 ["bmw serie 3 2008","no le pusieron pantalla"]	falta versión
 ["bmw serie 3 2008","no tiene de fabrica pantalla"]	falta versión
 ["bmw serie 3 2008","no venia con navegacion"]	BMW Serie 3 2008 Sin navegación de fábrica
+["bmw serie 3 2008","si tiene navegacion"]	falta versión
+["bmw serie 3 2008","trae la navegacion"]	falta versión
+["bmw serie 3 2008","no recuerdo si tiene navegacion"]	falta versión
+["bmw serie 3 2008","tiene navegacion?"]	falta versión
+["bmw serie 3 2008","me gustaria navegacion"]	falta versión
 ["dodge charger 2007",null]	falta versión
 ["dodge charger 2007","la de 2 puertas"]	falta versión
 ["dodge charger 2007","4 puertas"]	falta versión
@@ -419,7 +464,7 @@
 ["dodge charger 2007","automatico"]	falta versión
 ["dodge charger 2007","con navegacion"]	Dodge Charger 2007 Con navegación de fábrica
 ["dodge charger 2007","sin navegacion"]	Dodge Charger 2007 Sin navegación de fábrica
-["dodge charger 2007","no tiene navegacion"]	falta versión
+["dodge charger 2007","no tiene navegacion"]	Dodge Charger 2007 Sin navegación de fábrica
 ["dodge charger 2007","no me acuerdo"]	falta versión
 ["dodge charger 2007","ni idea"]	falta versión
 ["dodge charger 2007","no tengo idea"]	falta versión
@@ -437,13 +482,23 @@
 ["dodge charger 2007","no me trae pantalla"]	falta versión
 ["dodge charger 2007","no le pusieron pantalla"]	falta versión
 ["dodge charger 2007","no tiene de fabrica pantalla"]	falta versión
-["dodge charger 2007","no venia con navegacion"]	falta versión
+["dodge charger 2007","no venia con navegacion"]	Dodge Charger 2007 Sin navegación de fábrica
+["dodge charger 2007","si tiene navegacion"]	Dodge Charger 2007 Con navegación de fábrica
+["dodge charger 2007","trae la navegacion"]	Dodge Charger 2007 Con navegación de fábrica
+["dodge charger 2007","no recuerdo si tiene navegacion"]	falta versión
+["dodge charger 2007","tiene navegacion?"]	falta versión
+["dodge charger 2007","me gustaria navegacion"]	falta versión
 ["explorer 2000 de 4 puertas",null]	Ford Explorer 2000 4 puertas
 ["civic 2016 lx",null]	falta versión
 ["quiero una pantalla touch para mi civic 2016",null]	falta versión
 ["ford super duty 2017 con pantalla de 8",null]	Ford Super Duty 2017 Con pantalla de 8"
 ["jeep grand cherokee 2016 sin pantalla",null]	falta versión
 ["tengo una nissan pathfinder 2003, se le puede poner pantalla?",null]	falta versión
+["toyota hilux 2015",null]	falta modelo (no está «hilux»)
+["isuzu dmax 2012",null]	falta modelo (no está «dmax»)
+["mitsubishi l200 2014",null]	falta modelo (no está «l200»)
+["tengo un toyota 2015",null]	falta modelo
+["bocinas para mi toyota",null]	falta modelo
 "Cuesta Q 3,095.00."	pasa
 "Cuesta Q 3,100.00."	rechazada: Estos precios no salieron de ninguna herramienta: Q 3,100.00. Use solo precios, …
 "Cuesta 3095 quetzales."	pasa
@@ -471,3 +526,61 @@
 "Antes de confirmarle al 100 %, lo consultamos. Por transferencia se le podría hacer un descuento."	pasa
 "Le damos 10% de descuento si paga hoy."	rechazada: Del descuento solo puede decir, en una misma oración y sin porcentajes ni cantid…
 "Por transferencia se le podría hacer un descuento. Son 10% menos."	rechazada: Del descuento solo puede decir, en una misma oración y sin porcentajes ni cantid…
+"Por transferencia le sale 5% más barato."	rechazada: No escriba porcentajes: solo los de la ficha técnica (distorsión, eficiencia, ma…
+"Si paga por transferencia le hacemos un 10%."	rechazada: No escriba porcentajes: solo los de la ficha técnica (distorsión, eficiencia, ma…
+"El total sería Q 3,095.00 menos 10%."	rechazada: No escriba porcentajes: solo los de la ficha técnica (distorsión, eficiencia, ma…
+"Este amplificador tiene una distorsión de 0.05% según el fabricante."	pasa
+"La eficiencia es de 80%."	pasa
+"Antes de confirmarle al 100% permítame consultarle a nuestro instalador."	pasa
+"Para estar 100% seguro, permítame consultarle a nuestro instalador."	pasa
+"Queremos estar al 100% seguros antes de confirmarle."	pasa
+"El MJP1244 cuesta Q 3,095.00 y su distorsión es de 0.05%."	pasa
+"El MJP1244 cuesta Q 3,095.00, y por transferencia le sale 5% menos."	rechazada: Del descuento solo puede decir, en una misma oración y sin porcentajes ni cantid…
+"La distorsión es de 0.05% y por transferencia le sale 5% más barato."	rechazada: No escriba porcentajes: solo los de la ficha técnica (distorsión, eficiencia, ma…
+"Tiene protección UV y le hacemos un 10%."	rechazada: No escriba porcentajes: solo los de la ficha técnica (distorsión, eficiencia, ma…
+"La distorsión, medida a potencia nominal, es de 0.05%."	pasa
+"Tiene una distorsión armónica total (THD) de 0.05%."	pasa
+"La distorsión total es de 1%."	pasa
+"En total le queda un 10% más barato."	rechazada: No escriba porcentajes: solo los de la ficha técnica (distorsión, eficiencia, ma…
+"Cuesta Q *9,999.00*."	rechazada: Estos precios no salieron de ninguna herramienta: Q 9,999.00. Use solo precios, …
+"Cuesta *Q 3,095.00*."	pasa
+"Cuesta Q  9,999.00."	rechazada: Estos precios no salieron de ninguna herramienta: Q 9,999.00. Use solo precios, …
+"Cuesta $300."	rechazada: Estos precios no salieron de ninguna herramienta: Q 300.00. Use solo precios, pr…
+"Cuesta 2,999.00."	rechazada: Estos precios no salieron de ninguna herramienta: Q 2,999.00. Use solo precios, …
+"El total es 3999."	rechazada: Estos precios no salieron de ninguna herramienta: Q 3,999.00. Use solo precios, …
+"Entrega un total de 900 W RMS."	pasa
+"Antes de confirmarle la compatibilidad al 100% permítame consultarle a nuestro instalador."	pasa
+"Le queda, pero para estar seguros al 100% lo consultamos con nuestro instalador."	pasa
+"Es de cobre 100% libre de oxígeno."	pasa
+"Son productos 100% originales."	pasa
+"Le devolvemos el 100% de lo que paga."	rechazada: No escriba porcentajes: solo los de la ficha técnica (distorsión, eficiencia, ma…
+"Le hacemos un 100% de descuento en la instalación."	rechazada: Del descuento solo puede decir, en una misma oración y sin porcentajes ni cantid…
+"Por transferencia le dejamos la instalación al 100%."	rechazada: No escriba porcentajes: solo los de la ficha técnica (distorsión, eficiencia, ma…
+"Potencia RMS total: 1,200."	pasa
+"Su potencia máxima total es 1,600."	pasa
+"El total es 1,200."	rechazada: Estos precios no salieron de ninguna herramienta: Q 1,200.00. Use solo precios, …
+"Queda en 2015 y años posteriores."	pasa
+"Ese modelo sale en 2010, con otro tablero."	pasa
+"Le queda en 2,015."	rechazada: Estos precios no salieron de ninguna herramienta: Q 2,015.00. Use solo precios, …
+"Le sale en 3999."	rechazada: Estos precios no salieron de ninguna herramienta: Q 3,999.00. Use solo precios, …
+"Cuesta 2010."	rechazada: Estos precios no salieron de ninguna herramienta: Q 2,010.00. Use solo precios, …
+"Cuesta unos 350."	rechazada: Estos precios no salieron de ninguna herramienta: Q 350.00. Use solo precios, pr…
+"La instalación compleja tiene un costo de 350."	rechazada: Estos precios no salieron de ninguna herramienta: Q 350.00. Use solo precios, pr…
+"Le costaría 2999."	rechazada: Estos precios no salieron de ninguna herramienta: Q 2,999.00. Use solo precios, …
+"Le costaría como 2,500 con instalación."	rechazada: Estos precios no salieron de ninguna herramienta: Q 2,500.00. Use solo precios, …
+"Cuesta dos mil quetzales."	rechazada: Estos precios no salieron de ninguna herramienta: Q 2,000.00. Use solo precios, …
+"Cuesta tres mil noventa y cinco quetzales."	pasa
+"El precio es mil quinientos."	rechazada: Estos precios no salieron de ninguna herramienta: Q 1,500.00. Use solo precios, …
+"Son 1200 GTQ."	rechazada: Estos precios no salieron de ninguna herramienta: Q 1,200.00. Use solo precios, …
+"Son 3095 GTQ."	pasa
+"Cuesta un poco más que el otro."	pasa
+"Trae dos canales y cien watts."	pasa
+"El valor de impedancia es 4 ohms."	pasa
+"Según nuestra documentación, ese radio le queda de 2003 al 2018."	pasa
+"Ese receptor le queda de 2016 en adelante."	pasa
+"Le queda de 1998 al 2013."	pasa
+"Queda de 2003 y 2004."	pasa
+"Le queda 200 por canal."	pasa
+"Sale 1200 en 1 ohm."	pasa
+"Un total de 900 en RMS."	pasa
+"El precio queda de 2500."	rechazada: Estos precios no salieron de ninguna herramienta: Q 2,500.00. Use solo precios, …

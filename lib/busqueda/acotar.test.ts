@@ -8,10 +8,13 @@ import {
   aplicarAcotes,
   cercanosEnLista,
   describirAcote,
+  entraEnPrecio,
   gruposDeAcote,
   esDeMedida,
   hrefAcotado,
   idDeAcote,
+  leerPrecio,
+  precioAUrl,
   type Acote,
 } from "./acotar.ts";
 import type { ProductoBuscable } from "./busqueda.ts";
@@ -158,25 +161,25 @@ test("describir y enlace a /buscar con lo mismo acotado", () => {
       ],
       MARCAS,
     ),
-    "/buscar?q=subwoofer+mas+de+Q800+hasta+Q1500&medida=12&marca=Memphis",
+    "/buscar?q=subwoofer&medida=12&marca=Memphis&precio=800-1500",
   );
 });
 
-// Sin la «Q», un número suelto se lee como potencia cuando el texto habla de
-// potencia: el «Ver los N» del chat cambiaba el filtro de precio por uno de watts.
-test("el precio del enlace lleva «Q»: «potencia» en el texto no lo vuelve watts", async () => {
-  const { interpretar, normalizar } = await import("./busqueda.ts");
-  const href = hrefAcotado(
-    "amplificadores potencia",
-    [{ campo: "precio", min: 149500, max: 319500 }],
-    MARCAS,
-  );
-  const q = new URL(href, "http://x").searchParams.get("q") ?? "";
-  const { restricciones } = interpretar(normalizar(q));
-  assert.deepEqual(
-    restricciones.map((r) => r.campo),
-    ["precio"],
-  );
+test("el precio va y vuelve de la dirección con sus cotas, y filtra igual que el chat", () => {
+  const tramos: Extract<Acote, { campo: "precio" }>[] = [
+    { campo: "precio", min: 149500, max: 319500 },
+    { campo: "precio", max: 200000, maxExcluye: true },
+    { campo: "precio", min: 200000, minIncluye: true },
+    { campo: "precio", min: 8950 },
+  ];
+  for (const t of tramos) {
+    assert.deepEqual(leerPrecio(precioAUrl(t)), t);
+    assert.deepEqual(
+      SUBS.filter((p) => entraEnPrecio(p.precioCents, t)).map((p) => p.sku),
+      aplicarAcotes(SUBS, [t], MARCAS).map((p) => p.sku),
+    );
+  }
+  for (const malo of [null, "", "-", "abc", "1-2-3", "1e9-"]) assert.equal(leerPrecio(malo), null);
 });
 
 test("disponibilidad: filtra lo disponible y viaja como disp=disponible", () => {
@@ -221,11 +224,11 @@ test("precio: la cota puede excluir el máximo o incluir el mínimo", () => {
   );
   assert.equal(
     hrefAcotado("sub", [{ campo: "precio", max: 200000, maxExcluye: true }], MARCAS),
-    "/buscar?q=sub+menos+de+Q2000",
+    "/buscar?q=sub&precio=-2000x",
   );
   assert.equal(
     hrefAcotado("sub", [{ campo: "precio", min: 200000, minIncluye: true }], MARCAS),
-    "/buscar?q=sub+desde+Q2000",
+    "/buscar?q=sub&precio=2000i-",
   );
 });
 

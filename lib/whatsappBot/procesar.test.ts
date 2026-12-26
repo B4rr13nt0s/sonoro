@@ -5,13 +5,21 @@ import type { ResultadoTurno } from "./agente.ts";
 import { crearAlmacenMemoria, crearDatosMemoria, type CandadosMemoria } from "./almacen-memoria.ts";
 import type { EntornoBot } from "./config.ts";
 import {
+  MOTIVO_ENVIO_INCIERTO,
   MOTIVO_FOTO_PEDIDA,
+  MOTIVO_SIN_VUELTAS,
   MOTIVO_TOPE,
   TOPE_DIARIO,
   diaGuatemala,
   type EstadoChat,
 } from "./dueno.ts";
-import { ESCRITURA_MS, ESPERA_RAFAGA_MS, procesarEvento, type Dependencias } from "./procesar.ts";
+import {
+  ESCRITURA_MS,
+  ESPERA_RAFAGA_MS,
+  MAX_VUELTAS,
+  procesarEvento,
+  type Dependencias,
+} from "./procesar.ts";
 import { PRIMERA_LINEA_PEDIDO } from "../whatsapp/message.ts";
 import { FRASE_ESPERA, FRASE_TRASPASO } from "./textos.ts";
 import type { EventoWhatsApp } from "./webhook.ts";
@@ -539,6 +547,33 @@ test("error al enviar: se registra, no reintenta y suelta el candado", async () 
   }
 });
 
+test("un envío sin confirmar se guarda como dado y pasa a Byron: no se contesta dos veces", async () => {
+  const log = mock.method(console, "error", () => {});
+  try {
+    const m = montar({
+      enviar: async () => {
+        throw Object.assign(new Error("sin confirmar"), { name: "envio_incierto" });
+      },
+    });
+    await procesarEvento(texto("m1", "precio del X?"), m.deps);
+    const historial = await m.almacen.leerHistorial(NUM);
+    assert.deepEqual(
+      historial.map((h) => [h.autor, h.respondida ?? false]),
+      [
+        ["cliente", true],
+        ["bot", false],
+      ],
+    );
+    const chat = await m.almacen.leerChat(NUM);
+    assert.equal(chat?.dueno, "byron");
+    assert.equal(chat?.motivo, MOTIVO_ENVIO_INCIERTO);
+    await procesarEvento(texto("m2", "gracias"), m.deps);
+    assert.equal(m.turnos.length, 1);
+  } finally {
+    log.mock.restore();
+  }
+});
+
 test("tres textos a la vez (Promise.all): el historial guarda los tres, un turno los ve y un envío", async () => {
   const m = montar();
   await Promise.all([
@@ -634,7 +669,7 @@ test("sin el candado de escritura en ~8 s (más que su vida): se abandona el eve
   }
 });
 
-test("MAX_VUELTAS agotado con mensajes pendientes: una línea al log con el conteo", async () => {
+test("MAX_VUELTAS agotado con mensajes pendientes: una línea al log y el chat pasa a Byron", async () => {
   const log = mock.method(console, "error", () => {});
   try {
     const m = montar();
@@ -645,7 +680,11 @@ test("MAX_VUELTAS agotado con mensajes pendientes: una línea al log con el cont
       return respuestaTexto(`r${n}`);
     });
     await procesarEvento(texto("m1", "hola"), m.deps);
-    assert.equal(m.turnos.length, 3);
+    assert.equal(m.turnos.length, MAX_VUELTAS);
+    const chat = await m.almacen.leerChat(NUM);
+    assert.equal(chat?.dueno, "byron");
+    assert.equal(chat?.motivo, MOTIVO_SIN_VUELTAS);
+    assert.equal(m.enviados.at(-1)?.texto, FRASE_ESPERA);
     const lineas = log.mock.calls.map((c) => c.arguments.join(" "));
     assert.equal(lineas.length, 1);
     assert.match(lineas[0], /pendientes=1/);

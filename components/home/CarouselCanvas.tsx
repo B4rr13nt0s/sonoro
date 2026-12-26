@@ -2,7 +2,7 @@
 
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { MathUtils, Vector3, type Group } from "three";
 
 import {
@@ -19,7 +19,8 @@ import {
 import { anguloDelCiclo, type FaseCarrusel } from "./ciclo.ts";
 import { easeInOutCubic, easeOutCubic } from "./easing.ts";
 import { ENTRADA_INICIAL, pasoEntrada, ENTRADA_HECHA } from "./entrada.ts";
-import { ProductModel3D, preloadModel } from "./ProductModel3D";
+import { ModeloConReintento } from "./ModeloConReintento";
+import { preloadModel } from "./ProductModel3D";
 import { RETURN_DURATION_MS, RETURN_EPSILON } from "./useIdleReturn";
 import {
   AZIMUT_REPOSO,
@@ -505,19 +506,13 @@ function Deslizador({
   return (
     <>
       <group ref={grupoAnterior}>
-        <Suspense fallback={null}>
-          <ProductModel3D id={anterior} />
-        </Suspense>
+        <ModeloConReintento key={anterior} id={anterior} />
       </group>
       <group ref={grupoActual}>
-        <Suspense fallback={null}>
-          <ProductModel3D id={actual} anguloRef={anguloRef} />
-        </Suspense>
+        <ModeloConReintento key={actual} id={actual} anguloRef={anguloRef} enCuadro />
       </group>
       <group ref={grupoSiguiente}>
-        <Suspense fallback={null}>
-          <ProductModel3D id={siguiente} />
-        </Suspense>
+        <ModeloConReintento key={siguiente} id={siguiente} />
       </group>
     </>
   );

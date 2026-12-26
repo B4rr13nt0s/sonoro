@@ -8,7 +8,7 @@
 // de palabra: «pagos» no coincide dentro de «mapagos».
 
 import { esNumeroConLetras, normalizar, raiz } from "../busqueda/busqueda.ts";
-import { sinonimosDe } from "../busqueda/sinonimos.ts";
+import { MARCAS_ESCRITAS, sinonimosDe } from "../busqueda/sinonimos.ts";
 import { CATEGORIAS_SITIO } from "../catalog/categorias.ts";
 // Las fórmulas de saludo que abren un mensaje y se quitan antes de buscar.
 import { SALUDOS_DE_APERTURA, detectarCharla, esVago, type ClaseCharla } from "./charla.ts";
@@ -22,7 +22,12 @@ interface Consulta {
   visible: string;
 }
 
-export type Intencion =
+export type Intencion = IntencionSola & {
+  /** «… instalado»: lo escrito sin el adjetivo; se contesta el producto y la instalación. */
+  instalado?: string;
+};
+
+type IntencionSola =
   | { tipo: "saludo" }
   | { tipo: "recomendacion" }
   | {
@@ -83,6 +88,8 @@ const SALUDOS = [
   "comenzar",
   "reiniciar",
   "volver",
+  "info",
+  "informacion",
 ];
 
 /** Pide criterio: el sitio no asesora (regla 2), así que se redirige. */
@@ -107,7 +114,24 @@ const TEMAS: readonly { tema: Tema; palabras: readonly string[]; salvo?: readonl
   { tema: "garantia", palabras: ["garantia", "garantias", "defecto", "se arruino", "se dano"] },
   {
     tema: "instalacion",
-    palabras: ["instalan", "instalacion", "instalar", "colocan"],
+    palabras: [
+      "instalan",
+      "instalacion",
+      "instalar",
+      "instalarlo",
+      "instalarla",
+      "instalarlos",
+      "instalarlas",
+      "instalarme",
+      "instalarmelo",
+      "instalado",
+      "instalada",
+      "instalados",
+      "instaladas",
+      "instalen",
+      "instale",
+      "colocan",
+    ],
     // «kits de instalación» es un producto, no la pregunta por el servicio.
     salvo: ["kit", "kits"],
   },
@@ -229,6 +253,9 @@ const RELLENO = new Set([
   "puedo",
   "pasar",
   "pasan",
+  "pasa",
+  "pasas",
+  "pasame",
   "dame",
   "dime",
   "favor",
@@ -255,9 +282,15 @@ const ARRANQUES = [
   "me gustaria",
   "quiero ver",
   "puedo ver",
+  "cuanto cuestan",
   "cuanto cuesta",
+  "cuanto valen",
   "cuanto vale",
+  "cuanto salen",
   "cuanto sale",
+  "precios de",
+  "precios del",
+  "precios",
   "precio de",
   "precio del",
   "precio",
@@ -295,6 +328,8 @@ const PREGUNTAS_TIENDA: readonly { pregunta: PreguntaTienda; palabras: readonly 
       "promociones",
       "rebaja",
       "rebajas",
+      "promo",
+      "promos",
       // Formas de pago y entrega que el sitio no define.
       "transferencia",
       "transferencias",
@@ -319,6 +354,21 @@ const PREGUNTAS_TIENDA: readonly { pregunta: PreguntaTienda; palabras: readonly 
       "abiertos",
       "cierran",
       "atienden",
+      // «¿Abren domingo?», «¿puedo pasar hoy?».
+      "lunes",
+      "martes",
+      "miercoles",
+      "jueves",
+      "viernes",
+      "sabado",
+      "sabados",
+      "domingo",
+      "domingos",
+      "feriado",
+      "feriados",
+      // «¿Dónde quedan?», «¿en qué zona están?».
+      "zona",
+      "ubicacion",
       // «¿Dónde quedan?», «¿cuál es su número?»: solo si no nombran un producto.
       "donde",
       "numero",
@@ -327,7 +377,16 @@ const PREGUNTAS_TIENDA: readonly { pregunta: PreguntaTienda; palabras: readonly 
   { pregunta: "marcas", palabras: ["marca", "marcas"] },
   {
     pregunta: "categorias",
-    palabras: ["categoria", "categorias", "producto", "productos", "venden", "vende", "vendes"],
+    palabras: [
+      "categoria",
+      "categorias",
+      "catalogo",
+      "producto",
+      "productos",
+      "venden",
+      "vende",
+      "vendes",
+    ],
   },
 ];
 
@@ -339,16 +398,32 @@ const PALABRAS_DE_TIENDA: ReadonlySet<string> = new Set([
     "que cual cuales como cuando donde si es son se me te le nos les",
     "mi su sus tu tus usted ustedes",
     "tienen tienes tiene tenes hay manejan manejas ofrecen dan da hacen",
-    "puedo pueden puede quiero quisiera necesito saber ver decir mostrar muestrame",
+    "puedo pueden puede quiero quisiera necesito saber ver decir mostrar muestrame pasas manana",
     "aceptan aceptas reciben pagar pasar pasan queda quedan contra entrega pasame deme das",
     "todas todos otras otros mas algun alguna algunas algunos tambien",
     "disponibles disponible fisica fisico ahora hoy aqui carro audio equipo sonido",
+    // Fechas: «¿abren el 25 de diciembre?», «¿ofertas este mes?».
+    "abre este esta estan van mes semana ano nuevo navidad enero febrero marzo abril mayo junio",
+    "julio agosto septiembre octubre noviembre diciembre",
   ].flatMap((linea) => linea.split(" ")),
 ]);
 
+// Con estos verbos, un número es el día («abren el 31»).
+const PREGUNTA_SI_ABREN = ["abren", "abre", "atienden", "cierran", "abierto", "abiertos"];
+const DIA_DEL_MES = /^(?:[1-9]|[12]\d|3[01])$/;
+
 function preguntaDeTienda(palabras: readonly string[]): PreguntaTienda | null {
-  if (palabras.length === 0 || !palabras.every((p) => PALABRAS_DE_TIENDA.has(p))) return null;
-  const hallada = PREGUNTAS_TIENDA.find(({ palabras: v }) => v.some((p) => palabras.includes(p)));
+  const porFecha = palabras.some((p) => PREGUNTA_SI_ABREN.includes(p));
+  const esDeTienda = (p: string) => PALABRAS_DE_TIENDA.has(p) || (porFecha && DIA_DEL_MES.test(p));
+  if (palabras.length === 0 || !palabras.every(esDeTienda)) return null;
+  // «¿Puedo pasar?» es una visita; «¿me puede pasar las marcas?», no.
+  const visita = palabras.some(
+    (p, i) => p === "pasar" && ["puedo", "podemos"].includes(palabras[i - 1] ?? ""),
+  );
+  const hallada = PREGUNTAS_TIENDA.find(
+    ({ pregunta, palabras: v }) =>
+      v.some((p) => palabras.includes(p)) || (visita && pregunta === "contacto"),
+  );
   return hallada?.pregunta ?? null;
 }
 
@@ -362,7 +437,40 @@ const APERTURAS = [...SALUDOS_DE_APERTURA, ...ARRANQUES]
   .map((frase) => frase.split(" "));
 
 /** Cortesías que, solas tras un saludo («hola gracias»), siguen siendo un saludo. */
-const CORTESIAS = ["gracias", "muchas gracias", "ok", "okay", "vale", "adios", "listo"];
+const CORTESIAS = [
+  "gracias",
+  "muchas gracias",
+  "ok",
+  "okay",
+  "vale",
+  "adios",
+  "listo",
+  "info",
+  "informacion",
+];
+
+/** «Feliz navidad», con o sin saludo delante. */
+const SALUDO_DE_FIESTAS =
+  /^ (?:(?:hola|buenas|buenos dias|buenas tardes|buenas noches) )?(?:feliz (?:navidad|ano nuevo|ano)|felices fiestas) $/;
+
+// Adjetivo, no verbo: «¿cuánto cuesta el MJP1244 instalado?» pregunta el precio.
+const INSTALADO = ["instalado", "instalada", "instalados", "instaladas"];
+
+// Cómo se le dice a un producto, aunque no sea el nombre de una categoría.
+const NOMBRE_DE_PRODUCTO =
+  /^(?:pantallas?|radios?|estereos?|bocinas?|parlantes?|tweeters?|subs?|subwoofers?|bajos?|amplificador(?:es)?|plantas?|ecualizador(?:es)?|receptor(?:es)?|cables?|cajas?|cajon(?:es)?)$/;
+
+/** Un código, un producto, una categoría o una marca: lo escrito habla de un producto. */
+const nombraProducto = (consulta: string): boolean =>
+  consulta
+    .split(" ")
+    .some(
+      (p) =>
+        /[a-z]\d|\d[a-z]{2,}/.test(p) ||
+        NOMBRE_DE_PRODUCTO.test(p) ||
+        Object.hasOwn(MARCAS_ESCRITAS, p) ||
+        categoriaNombrada(p) !== null,
+    );
 
 const ARTICULOS = [["el"], ["la"], ["los"], ["las"], ["un"], ["una"]];
 
@@ -377,11 +485,15 @@ const SIGNOS = /[¿?¡!]/g;
 function sinPuntuacion(texto: string): string {
   // Sin lookbehind (aserción hacia atrás): Safari anterior a 16.4 no lo parsea y con él
   // fallaría la carga de todo el chunk del chat.
-  return texto
-    .replace(SIGNOS, " ")
-    .replace(/(\p{L})[,;:](?=\p{L})/gu, "$1 ")
-    .replace(/[,.;:]+(?=\s|$)/g, " ")
-    .replace(/(^|\s)[,.;:]+/g, "$1 ");
+  return (
+    texto
+      .replace(SIGNOS, " ")
+      // «no, Memphis» corrige: el «no,» no niega lo que sigue.
+      .replace(/^\s*no\s*,\s*/i, "")
+      .replace(/(\p{L})[,;:](?=\p{L})/gu, "$1 ")
+      .replace(/[,.;:]+(?=\s|$)/g, " ")
+      .replace(/(^|\s)[,.;:]+/g, "$1 ")
+  );
 }
 
 /** Palabras del texto ya normalizado, sin puntuación, rodeadas de espacios. */
@@ -446,6 +558,28 @@ function sinPalabras(despojado: Consulta, quitar: readonly string[]): Consulta {
   };
 }
 
+const TRAS_COMPARAR = new Set(
+  "menos mas menor mayor arriba abajo debajo encima partir cerca alrededor inferior superior".split(
+    " ",
+  ),
+);
+
+/**
+ * Si el relleno de la posición `i` es parte de un tope o un rango: el «de» de
+ * «menos de 500», el «y» de «entre 500 y 1000». Sin él la búsqueda ya no lee el
+ * filtro y «precio de bocinas menos de 500» las mostraba todas.
+ */
+function esDeUnRango(palabras: readonly string[], i: number): boolean {
+  const numero = (p: string | undefined) => p !== undefined && /^q?\.?\d/.test(p);
+  if (palabras[i] === "a" && palabras[i + 1] === "partir") return true;
+  if (!numero(palabras[i + 1])) return false;
+  if (TRAS_COMPARAR.has(palabras[i - 1])) return true;
+  if (["a", "y"].includes(palabras[i]) && palabras.slice(0, i).some(numero)) return true;
+  return (
+    palabras[i] === "de" && ["a", "hasta"].includes(palabras[i + 2]) && numero(palabras[i + 3])
+  );
+}
+
 /**
  * Una pregunta por un dato del producto (`datos.ts`): una palabra del
  * vocabulario que no va tras un número —«1000 watts», «2 ohm», «4 canales» o
@@ -481,10 +615,17 @@ function detectarDato(texto: string): Extract<Intencion, { tipo: "dato" }> | nul
       }
     }
   }
+  // «¿Cuánto?», sin nada más, pregunta el precio.
+  if (["cuanto", "y cuanto", "cuanto es", "a cuanto"].includes(normalizadas.join(" "))) {
+    return { tipo: "dato", campos: [{ tipo: "precio" }], consulta: "", visible: "" };
+  }
   if (campos.length === 0) return null;
 
   const quedan = normalizadas.flatMap((p, i) =>
-    usadas.has(i) || RELLENO.has(p) || PALABRAS_DE_PREGUNTA.has(p) ? [] : [i],
+    usadas.has(i) ||
+    ((RELLENO.has(p) || PALABRAS_DE_PREGUNTA.has(p)) && !esDeUnRango(normalizadas, i))
+      ? []
+      : [i],
   );
   return {
     tipo: "dato",
@@ -528,7 +669,28 @@ export function detectarIntencion(
   const clase = detectarCharla(texto);
   if (clase) return { tipo: "charla", clase };
 
-  if (SALUDOS.some((s) => palabras === ` ${s} `)) return { tipo: "saludo" };
+  if (SALUDOS.some((s) => palabras === ` ${s} `) || SALUDO_DE_FIESTAS.test(palabras)) {
+    return { tipo: "saludo" };
+  }
+
+  // Con un producto al lado, «instalado» no es la pregunta por el servicio: se
+  // contesta lo del producto y se agrega la instalación.
+  if (INSTALADO.some((p) => contiene(palabras, p))) {
+    const sinAdjetivo = texto
+      .split(/\s+/)
+      .filter((w) => ![...INSTALADO, "ya"].includes(normalizar(w).replace(/[^a-z]/g, "")))
+      .join(" ");
+    const otra = detectarIntencion(sinAdjetivo, estado, contexto);
+    const delReferido = !!estado?.enfoque || estado?.mostrados?.length === 1;
+    const sobreProducto =
+      otra.tipo === "referencia" ||
+      (otra.tipo === "busqueda" && nombraProducto(otra.consulta)) ||
+      (otra.tipo === "dato" &&
+        (otra.consulta === ""
+          ? delReferido && otra.campos.some((c) => c.tipo === "precio")
+          : nombraProducto(otra.consulta)));
+    if (sobreProducto) return { ...otra, instalado: sinAdjetivo };
+  }
 
   if (RECOMENDACION.some((r) => contiene(palabras, r))) return { tipo: "recomendacion" };
 

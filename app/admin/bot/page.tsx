@@ -8,10 +8,12 @@ import { claseBoton, claseBotonInactivo } from "@/components/ui/boton.ts";
 import { contrasenaAdmin, estadoDelAcceso } from "@/lib/admin/acceso.ts";
 import { WHATSAPP_NUMBER } from "@/lib/whatsapp/config.ts";
 import { crearAlmacenUpstash, hayConexionUpstash } from "@/lib/whatsappBot/almacen.ts";
-import { configInicial, type ConfigBot } from "@/lib/whatsappBot/config.ts";
+import { configInicial, leerEntornoBot, type ConfigBot } from "@/lib/whatsappBot/config.ts";
 import {
   avisoDelPanel,
   filasDelPanel,
+  situacionDelBot,
+  TEXTO_SITUACION,
   textoSinChats,
   tituloChats,
   type FilaChat,
@@ -82,6 +84,11 @@ export default async function BotPage({
   const aviso = avisoDelPanel((await searchParams).aviso);
   const listo = panel.tipo === "listo";
   const pausado = listo && panel.pausado;
+  const situacion = situacionDelBot(leerEntornoBot(process.env), {
+    almacen: listo,
+    claude: Boolean(process.env.ANTHROPIC_API_KEY?.trim()),
+    pausado,
+  });
   const pausar = cambiarPausa.bind(null, !pausado);
 
   return (
@@ -110,7 +117,7 @@ export default async function BotPage({
         </h2>
         {listo ? (
           panel.filas.length === 0 ? (
-            <p className="text-texto-secundario text-[15px]">{textoSinChats(pausado)}</p>
+            <p className="text-texto-secundario text-[15px]">{textoSinChats(situacion)}</p>
           ) : (
             <ListaChats filas={panel.filas} accion={devolverAlBot} />
           )
@@ -119,13 +126,9 @@ export default async function BotPage({
 
       <section className={SECCION} aria-labelledby="estado-del-bot">
         <h2 id="estado-del-bot" className={TITULO_SECCION}>
-          Bot: {listo ? (pausado ? "pausado" : "encendido") : "sin almacén"}
+          Bot: {TEXTO_SITUACION[situacion].titulo}
         </h2>
-        <p className="text-texto-secundario text-[15px]">
-          {pausado
-            ? "Ningún chat recibe respuesta del bot hasta que lo reanudes."
-            : "Con el bot pausado ningún chat se contesta: todos quedan contigo."}
-        </p>
+        <p className="text-texto-secundario text-[15px]">{TEXTO_SITUACION[situacion].detalle}</p>
         <form action={pausar} className="flex sm:max-w-[360px]">
           <button
             type="submit"

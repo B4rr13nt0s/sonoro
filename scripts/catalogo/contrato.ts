@@ -46,7 +46,8 @@ export type FilaCruda = {
 export function leerLibro(buffer: Uint8Array): LibroCrudo {
   // Sin cellDates: una fecha llega como número, y un sku numérico o fecha es
   // justo lo que el chequeo 4 tiene que ver como no-texto.
-  const libro = XLSX.read(buffer, { type: "buffer" });
+  // `cellNF` trae el formato de cada celda: es lo que delata una fecha.
+  const libro = XLSX.read(buffer, { type: "buffer", cellNF: true });
   const hojas = new Map<string, Celda[][]>();
   for (const nombre of libro.SheetNames) {
     const hoja = libro.Sheets[nombre];
@@ -66,9 +67,48 @@ export function leerLibro(buffer: Uint8Array): LibroCrudo {
       blankrows: true,
       range: { s: { r: 0, c: 0 }, e: fin },
     });
+    marcarIlegibles(hoja, filas);
     hojas.set(nombre, filas);
   }
   return { nombresHojas: libro.SheetNames, hojas };
+}
+
+/**
+ * Una fórmula con error (#N/A, #REF!) llegaba como celda vacía y se publicaba
+ * sin el dato, y una fecha —Sheets convierte «1/2» sola— como su número de
+ * serie: «46,026 mm». Las dos quedan escritas con «#», y `celdaIlegible`
+ * rechaza la fila. El sku se deja como llegó: ya tiene su chequeo.
+ */
+function marcarIlegibles(hoja: XLSX.WorkSheet, filas: Celda[][]): void {
+  filas.forEach((fila, r) => {
+    fila.forEach((_, c) => {
+      const celda = hoja[XLSX.utils.encode_cell({ r, c })] as XLSX.CellObject | undefined;
+      if (celda?.t === "e") fila[c] = celda.w?.startsWith("#") ? celda.w : "#ERROR!";
+      else if (
+        r > 0 &&
+        celda?.t === "n" &&
+        filas[0][c] !== "sku" &&
+        XLSX.SSF.is_date(String(celda.z ?? ""))
+      ) {
+        fila[c] = `#FECHA! (${String(celda.v)})`;
+      }
+    });
+  });
+}
+
+const ILEGIBLE = /^#(?:N\/A|(?:REF|VALUE|DIV\/0|NUM|NULL|ERROR|FECHA)!|NAME\?)/i;
+
+/** Los motivos de rechazo de las celdas con error o convertidas en fecha. */
+export function celdasIlegibles(celdas: Readonly<Record<string, Celda>>): string[] {
+  return Object.entries(celdas).flatMap(([columna, celda]) => {
+    if (typeof celda !== "string" || !ILEGIBLE.test(celda.trim())) return [];
+    return celda.startsWith("#FECHA!")
+      ? [
+          `${columna}: Sheets la convirtió en fecha. Ponle formato «Texto sin formato» (o de ` +
+            "número) a la celda y vuelve a escribir el dato",
+        ]
+      : [`${columna}: la celda tiene un error de la hoja (${celda.trim()})`];
+  });
 }
 
 export function esVacia(celda: Celda | undefined): boolean {
@@ -174,7 +214,7 @@ export function validarFilas(filas: readonly FilaCruda[]): string[] {
 
     for (const columna of ["precio", "precio_antes"] as const) {
       const valor = fila.celdas[columna];
-      if (typeof valor === "string" && valor.trim() !== "") {
+      if (typeof valor === "string" && valor.trim() !== "" && !ILEGIBLE.test(valor.trim())) {
         ofensores.push(
           `${donde} (sku "${String(sku ?? "")}"): ${columna} "${valor}" llegó como texto, no como número`,
         );

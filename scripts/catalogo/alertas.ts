@@ -6,6 +6,8 @@
 // archivo corre main() al importarse.
 
 import { CATEGORIAS_SITIO } from "../../lib/catalog/categorias.ts";
+import { distancia } from "../../lib/busqueda/busqueda.ts";
+import { MARCAS_ESCRITAS } from "../../lib/busqueda/sinonimos.ts";
 import type { Retirado } from "../../lib/catalog/retirados.ts";
 import { textosCategoria } from "../../lib/seo/textos.ts";
 
@@ -177,4 +179,76 @@ export function alertasDeUsos(
     }
   }
   return alertas;
+}
+
+const esCorta = (marca: string) => marca.length <= 4;
+
+/** «fosgate» o «rockford f.» de «rockford fosgate»: cada palabra abre una de la marca, y una va entera. */
+function esPedazoDe(escrita: string, marca: string): boolean {
+  const palabras = escrita.split(/[^a-z0-9]+/).filter(Boolean);
+  const deLaMarca = marca.split(" ");
+  return (
+    deLaMarca.length > 1 &&
+    palabras.some((p) => p.length >= 4 && deLaMarca.includes(p)) &&
+    palabras.every((p) => deLaMarca.some((m) => m.startsWith(p)))
+  );
+}
+
+/**
+ * Marcas del libro que el código no conoce (`MARCAS_ESCRITAS`). Una muy
+ * parecida a una conocida («Menphis», «Rockford») es casi seguro un error de
+ * escritura, y publicaba una página de marca nueva con ese producto: va en
+ * `errores` y aborta. También un pedazo de una conocida («Fosgate», «Rockford F.»).
+ * Una de verdad nueva solo se avisa, igual que una a una letra de «JBL» o «KBT»
+ * («JL» es otra marca) y la que solo está en filas inactivas, que no publican
+ * nada. Si dos marcas reales se parecen, la nueva se agrega a `MARCAS_ESCRITAS` y deja de abortar.
+ */
+export function revisarMarcas(
+  productos: readonly { sku: string; marca: string; activo?: boolean }[],
+): {
+  errores: string[];
+  alertas: string[];
+} {
+  const conocidas = [...new Set(Object.values(MARCAS_ESCRITAS))];
+  const skusPorMarca = new Map<string, string[]>();
+  const activas = new Set<string>();
+  for (const { sku, marca, activo } of productos) {
+    if (activo !== false) activas.add(marca);
+    if (!conocidas.includes(marca)) {
+      skusPorMarca.set(marca, [...(skusPorMarca.get(marca) ?? []), sku]);
+    }
+  }
+  const errores: string[] = [];
+  const alertas: string[] = [];
+  for (const [marca, skus] of skusPorMarca) {
+    const escrita = normalizarNombre(marca);
+    const parecida =
+      (Object.hasOwn(MARCAS_ESCRITAS, escrita) ? MARCAS_ESCRITAS[escrita] : undefined) ??
+      conocidas.find((conocida) => {
+        const n = normalizarNombre(conocida);
+        const max = n.length > 5 ? 2 : 1;
+        return (
+          esPedazoDe(escrita, n) ||
+          escrita.startsWith(`${n} `) ||
+          (!esCorta(n) && distancia(n, escrita, max) <= max)
+        );
+      });
+    const quiza = conocidas.find((c) => {
+      const n = normalizarNombre(c);
+      return esCorta(n) && distancia(n, escrita, 1) <= 1;
+    });
+    const donde = `marca "${marca}" (${skus.slice(0, 5).join(", ")}${skus.length > 5 ? "…" : ""})`;
+    if (parecida && activas.has(marca)) {
+      errores.push(
+        `${donde}: ¿es "${parecida}"? Corrígela en el libro. Si es otra marca, agrégala a ` +
+          "MARCAS_ESCRITAS (lib/busqueda/sinonimos.ts)",
+      );
+    } else {
+      alertas.push(
+        `${donde} ${(parecida ?? quiza) ? `se parece a "${parecida ?? quiza}". Si no es esa, ` : ""}es nueva: falta en MARCAS_ESCRITAS (lib/busqueda/sinonimos.ts), y su logo y ` +
+          "su orden en lib/catalog/marcas.ts",
+      );
+    }
+  }
+  return { errores, alertas };
 }

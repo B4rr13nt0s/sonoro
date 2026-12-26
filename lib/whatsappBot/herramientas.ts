@@ -796,6 +796,19 @@ function afirmadoYNegado(texto: string): { afirmado: string[]; falta: string[] }
   return { afirmado, falta };
 }
 
+const TENER = new Set(["con", "tiene", "tengo", "trae", "viene", "lleva", "incluye", "cuenta"]);
+const ENTRE_TENER_Y_LA_COSA = new Set(["con", "la", "el", "una", "un", "de", "fabrica"]);
+
+/** «sí tiene navegación», «trae la pantalla»; no «me gustaría una pantalla». */
+function diceQueTiene(afirmado: readonly string[], cosa: string): boolean {
+  return afirmado.some((p, i) => {
+    if (p !== cosa) return false;
+    let j = i - 1;
+    while (ENTRE_TENER_Y_LA_COSA.has(afirmado[j] ?? "") && !TENER.has(afirmado[j])) j--;
+    return TENER.has(afirmado[j] ?? "");
+  });
+}
+
 /** «LX o Sport» son dos: basta que se diga una. */
 const alternativasDe = (nombre: string) =>
   / o /.test(nombre) ? nombre.split(/\s+o\s+|,\s*/) : [nombre];
@@ -869,11 +882,23 @@ function versionContestada<T extends { slug: string; nombre: string }>(
     );
   }
   const deTodas = (p: string) => versiones.every((o) => palabrasDe(o.nombre).includes(p));
+  const senaladas = posibles
+    .filter((c) => [...c.palabras].some((p) => c.dicho.has(p) && !NO_SENALAN.has(p) && !deTodas(p)))
+    .map((c) => c.version);
+  if (senaladas.length > 0) return unica(senaladas);
+  // «Con navegación» y «Sin navegación» comparten la palabra: decide si el
+  // cliente dijo que lo tiene o que no.
   return unica(
     posibles
-      .filter((c) =>
-        [...c.palabras].some((p) => c.dicho.has(p) && !NO_SENALAN.has(p) && !deTodas(p)),
-      )
+      .filter((c) => {
+        const nombre = palabrasDe(c.version.nombre);
+        return nombre.some((signo, i) => {
+          const cosa = nombre[i + 1];
+          if (cosa === undefined) return false;
+          if (signo === "sin") return falta.includes(cosa);
+          return signo === "con" && !texto.includes("?") && diceQueTiene(afirmado, cosa);
+        });
+      })
       .map((c) => c.version),
   );
 }
@@ -929,6 +954,36 @@ function versionJuntoAlCarro<T extends { slug: string; nombre: string }>(
   return senaladas.length === 1 ? senaladas[0].version : null;
 }
 
+// Lo que acompaña a la marca y al año sin ser el modelo.
+const NO_ES_MODELO = new Set([
+  ...["mi", "un", "una", "el", "la", "los", "las", "del", "para", "por", "con", "sin", "que"],
+  ...["es", "le", "me", "se", "si", "no", "en", "al", "lo", "su", "tu", "yo", "y", "o", "a"],
+  ...["carro", "vehiculo", "auto", "camioneta", "pickup", "sedan", "hatchback", "camion"],
+  ...["modelo", "marca", "ano", "anio", "version", "tengo", "tiene", "quiero", "busco", "queda"],
+  ...["quedan", "cabe", "caben", "cual", "cuales", "cuanto", "puedo", "poner", "ponerle"],
+  ...["necesito", "hola", "buenas", "buenos", "dias", "tardes", "noches", "favor", "gracias"],
+  ...["bocina", "bocinas", "radio", "radios", "pantalla", "pantallas", "receptor", "receptores"],
+  ...["subwoofer", "subwoofers", "amplificador", "equipo", "audio", "sonido", "medida", "tamano"],
+  ...["instalar", "instalacion", "pulgadas", "din", "doble", "tablero", "puertas"],
+]);
+
+// «Corola», «sivic»: una errata de un modelo de la guía no es un modelo que falte.
+const esErrata = (escrito: string, modelos: readonly string[]) =>
+  escrito.split(" ").some((p) => {
+    const max = p.length >= 7 ? 2 : p.length >= 4 ? 1 : 0;
+    return max > 0 && modelos.some((m) => palabrasDe(m).some((q) => distancia(p, q, max) <= max));
+  });
+
+/** Lo escrito que no es la marca, el año ni una palabra corriente: «hilux». */
+function modeloSinReconocer(texto: string, marca: string): string | null {
+  const deLaMarca = palabrasDe(marca);
+  const resto = palabrasDe(texto).filter(
+    (p) =>
+      p.length > 1 && !NO_ES_MODELO.has(p) && !deLaMarca.includes(p) && !/^(?:19|20)\d\d$/.test(p),
+  );
+  return resto.length > 0 && resto.length <= 3 ? resto.join(" ") : null;
+}
+
 function compatibilidadVehiculo(
   input: z.infer<typeof CompatibilidadSchema>,
   ctx: ContextoBot,
@@ -959,9 +1014,22 @@ function compatibilidadVehiculo(
     return new Salida().cerrar({ noEstaEnLaGuia: true, marcasEnLaGuia: marcasEnLaGuia() });
   }
   if (!r.modelo) {
+    const sinReconocer = modeloSinReconocer(input.texto, r.marca.nombre);
+    const modelos = r.opciones.modelos.map((o) => o.nombre);
+    const escrito = sinReconocer && !esErrata(sinReconocer, modelos) ? sinReconocer : null;
     return new Salida().cerrar({
       vehiculo: r.marca.nombre,
       falta: "modelo",
+      // «Toyota Hilux»: el cliente ya dijo el modelo, y la guía no lo trae.
+      ...(escrito
+        ? {
+            noReconocido: escrito,
+            aviso:
+              `«${escrito}» no coincide con ningún modelo de ${r.marca.nombre} de la guía. Si es el ` +
+              "modelo que dijo el cliente, ese vehículo no está en la guía: no lo vuelva a " +
+              "preguntar ni elija otro modelo de la lista.",
+          }
+        : {}),
       opciones: r.opciones.modelos.map((o) => o.nombre),
     });
   }

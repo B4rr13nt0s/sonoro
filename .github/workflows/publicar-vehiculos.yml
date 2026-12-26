@@ -6,6 +6,11 @@ name: Publicar vehículos
 # Configuración única: docs/publicar-catalogo.md.
 on:
   workflow_dispatch:
+    inputs:
+      aceptar_baja:
+        description: Aceptar que se publiquen muchos menos vehículos que hoy
+        type: boolean
+        default: false
 
 # Compartida con «Publicar catálogo»: dos pulsaciones se publican en orden y
 # no chocan en el push. Con `queue: max` las que esperan no se cancelan entre
@@ -42,6 +47,8 @@ jobs:
 
       # Valida los accesorios contra el data/catalog.json del repo.
       - name: Importar los vehículos
+        env:
+          ACEPTAR_BAJA_VEHICULOS: ${{ inputs.aceptar_baja }}
         run: npm run import:vehiculos
 
       # PUBLICANDO: un logo que falta no frena la publicación

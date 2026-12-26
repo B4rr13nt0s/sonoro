@@ -111,3 +111,126 @@ test("sub 12 → gracias → y de 10? → un tema → y de 8? ya es búsqueda nu
   assert.equal(r4.estado.busqueda, undefined);
   assert.ok(!textos(r5.bloques).some((t) => t.startsWith("Cambié") || t.startsWith("Ahora")));
 });
+
+test("conversación: lo negado se quita de la búsqueda en curso, no se elige", () => {
+  for (const frase of ["que no sean memphis", "no quiero memphis", "sin memphis"]) {
+    const [, r] = conversar(["bocinas", frase]);
+    assert.equal(textos(r.bloques)[0].split(".")[0], "Quité Memphis", frase);
+    const lista = mostrados(r.bloques);
+    assert.ok(lista.length > 0, frase);
+    assert.ok(
+      lista.every((p) => p.marca !== "Memphis" && perteneceACategoria(p, "Bocinas")),
+      frase,
+    );
+  }
+  // Una medida o la caja negadas no filtran: la búsqueda sigue como estaba y
+  // no se anuncia nada quitado.
+  for (const [antes, frase] of [
+    ["bocinas", "no de 6.5"],
+    ["subwoofers", "sin caja"],
+    ["subwoofers", "sin cajon"],
+    ["bocinas", "menos de 12"],
+  ]) {
+    const [r1, r2] = conversar([antes, frase]);
+    assert.deepEqual(r2.estado.busqueda?.base, r1.estado.busqueda?.base, frase);
+    assert.deepEqual(r2.estado.busqueda?.acotes, r1.estado.busqueda?.acotes, frase);
+    assert.ok(!textos(r2.bloques).some((t) => /Quité|Sin caja/.test(t)), frase);
+  }
+  // «no, Memphis» corrige: es Memphis lo que quiere.
+  const [, corrige] = conversar(["bocinas", "no, memphis"]);
+  assert.ok(mostrados(corrige.bloques).every((p) => p.marca === "Memphis"));
+});
+
+test("conversación: instalarlo, los días, el catálogo, «cuánto?» e «info» se entienden", () => {
+  const primero = (mensaje: string) => textos(conversar([mensaje])[0].bloques)[0] ?? "";
+  for (const mensaje of ["cuanto cuesta instalarlo", "cuanto sale la instalada"]) {
+    assert.match(primero(mensaje), /instalación básica/i, mensaje);
+  }
+  for (const mensaje of ["abren domingo?", "puedo pasar hoy?", "abren sabado"]) {
+    assert.doesNotMatch(primero(mensaje), /No encontramos/, mensaje);
+    assert.equal(mostrados(conversar([mensaje])[0].bloques).length, 0, mensaje);
+  }
+  for (const mensaje of ["me pasas el catalogo", "info", "informacion", "cuanto?", "hay promo?"]) {
+    assert.doesNotMatch(primero(mensaje), /No encontramos/, mensaje);
+    assert.equal(mostrados(conversar([mensaje])[0].bloques).length, 0, mensaje);
+  }
+});
+
+test("conversación: una marca excluida se puede volver a pedir, y «quita los filtros» la devuelve", () => {
+  const hayMemphis = (bloques: Bloque[]) => textos(bloques).join(" ");
+  const [, , soloJbl] = conversar(["bocinas", "no memphis", "solo jbl"]);
+  assert.ok(mostrados(soloJbl.bloques).length > 0);
+  assert.ok(mostrados(soloJbl.bloques).every((p) => p.marca === "JBL"));
+  for (const quitar of ["quita la marca", "quita los filtros"]) {
+    const [antes, , despues] = conversar(["bocinas", "no memphis", quitar]);
+    assert.deepEqual(despues.estado.busqueda?.base, antes.estado.busqueda?.base, quitar);
+  }
+  const [, , , memphis] = conversar(["bocinas", "no memphis", "no kbt", "solo memphis"]);
+  assert.ok(mostrados(memphis.bloques).length > 0, hayMemphis(memphis.bloques));
+  assert.ok(mostrados(memphis.bloques).every((p) => p.marca === "Memphis"));
+});
+
+test("conversación: «instalado» junto al precio o al producto no tapa la respuesta", () => {
+  const todo = (bloques: Bloque[]) => textos(bloques).join(" ");
+  const [precio] = conversar(["cuanto cuesta el MJP1244 instalado"]);
+  assert.match(todo(precio.bloques), /cuesta Q/);
+  assert.match(todo(precio.bloques), /instalación básica/i);
+  const [, despues] = conversar(["MJP1244", "y cuanto sale ya instalado"]);
+  assert.match(todo(despues.bloques), /cuesta Q/);
+  assert.match(todo(despues.bloques), /instalación básica/i);
+  for (const mensaje of ["pantalla instalada", "subwoofers 12 instalados"]) {
+    const [r] = conversar([mensaje]);
+    assert.ok(mostrados(r.bloques).length > 0, mensaje);
+    assert.match(todo(r.bloques), /instalación básica/i, mensaje);
+  }
+  // Sin producto nombrado sigue siendo la pregunta por la instalación.
+  for (const mensaje of ["ya vienen instaladas?", "cuanto sale la instalada", "me lo instalan"]) {
+    const [r] = conversar([mensaje]);
+    assert.equal(mostrados(r.bloques).length, 0, mensaje);
+    assert.match(todo(r.bloques), /instalación básica/i, mensaje);
+  }
+});
+
+test("conversación: «me puede pasar las marcas» no es el teléfono; los feriados no son productos", () => {
+  const primero = (mensaje: string) => textos(conversar([mensaje])[0].bloques)[0] ?? "";
+  for (const mensaje of [
+    "me puede pasar el catalogo",
+    "me puede pasar las marcas",
+    "me puede pasar los productos",
+  ]) {
+    assert.doesNotMatch(primero(mensaje), /Teléfono/, mensaje);
+    assert.doesNotMatch(primero(mensaje), /No encontramos/, mensaje);
+  }
+  for (const mensaje of [
+    "puedo pasar manana?",
+    "abren el 25 de diciembre?",
+    "abren el 31?",
+    "atienden el 1 de enero?",
+    "tienen ofertas este mes?",
+    "feliz navidad",
+    "hola feliz navidad",
+    "felices fiestas",
+    "feliz año nuevo",
+    "me pasa la ubicacion",
+    "en que zona estan?",
+    "buenas, info",
+  ]) {
+    assert.equal(mostrados(conversar([mensaje])[0].bloques).length, 0, mensaje);
+    assert.doesNotMatch(primero(mensaje), /No encontramos/, mensaje);
+  }
+});
+
+test("conversación: «radio para escape» pregunta el año del Ford Escape", () => {
+  const [r] = conversar(["radio para escape"]);
+  assert.match(textos(r.bloques)[0] ?? "", /Escape/);
+  assert.equal(mostrados(r.bloques).length, 0);
+});
+
+test("conversación: «2000 o más» sigue la búsqueda y «nada que no sea JBL» pide JBL", () => {
+  const [, piso] = conversar(["bocinas", "2000 o mas"]);
+  assert.match(textos(piso.bloques)[0] ?? "", /desde Q\s?2,000\.00/);
+  assert.ok(mostrados(piso.bloques).every((p) => p.precioCents >= 200000));
+  const [, jbl] = conversar(["bocinas", "no quiero nada que no sea jbl"]);
+  assert.ok(mostrados(jbl.bloques).length > 0);
+  assert.ok(mostrados(jbl.bloques).every((p) => p.marca === "JBL"));
+});

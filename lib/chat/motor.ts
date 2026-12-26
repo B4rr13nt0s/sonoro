@@ -44,7 +44,8 @@ import {
   preguntaVaga,
   type ClaseCharla,
 } from "./charla.ts";
-import { consultaVisible, detectarIntencion } from "./intencion.ts";
+import { INSTALACION } from "../politicas.ts";
+import { consultaVisible, detectarIntencion, type Intencion } from "./intencion.ts";
 import { accionDe } from "./referencia.ts";
 import { aplicarCambios, fraseCambios, type Cambio } from "./seguimiento.ts";
 import {
@@ -1046,6 +1047,21 @@ function responderSinMemoria(estado: Estado, entrada: Entrada, contexto: Context
     marcas: contexto.marcas,
     numeroSuelto: numeroSueltoDe(estado, contexto),
   });
+  if (intencion.instalado === undefined) {
+    return responderIntencion(estado, intencion, texto, contexto);
+  }
+  // «¿Cuánto cuesta el MJP1244 instalado?»: lo del producto, sin el adjetivo (se
+  // buscaría como texto), y cómo es la instalación.
+  const r = responderIntencion(estado, intencion, intencion.instalado, contexto);
+  return { ...r, bloques: [...r.bloques, { tipo: "texto", texto: INSTALACION }] };
+}
+
+function responderIntencion(
+  estado: Estado,
+  intencion: Intencion,
+  texto: string,
+  contexto: Contexto,
+): Respuesta {
   // El carro se prueba en lo que sería recomendación, búsqueda o una
   // pregunta vaga; en un dato, solo con frase de vehículo y modelo
   // (intentarVehiculo). Un tema («¿instalan en un Corolla?»), un seguimiento

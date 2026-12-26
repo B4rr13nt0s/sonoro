@@ -7,6 +7,7 @@ import { DESCUENTO_BOT, GARANTIA_PLAZO, PAGOS_BOT } from "../politicas.ts";
 import {
   LARGO_MAXIMO,
   type PreciosPermitidos,
+  montosDeLaPersona,
   preciosEnTexto,
   PROMESAS_PROHIBIDAS,
   revisarRespuesta,
@@ -26,6 +27,31 @@ test("preciosEnTexto lee las formas comunes", () => {
 test("preciosEnTexto no confunde códigos ni medidas con precios", () => {
   assert.deepEqual(preciosEnTexto('Serie SQ 12" D2 (SQ12-D2)'), []);
   assert.deepEqual(preciosEnTexto("Sin precios aquí, 4 Ω y 500 W"), []);
+});
+
+test("preciosEnTexto ve el precio aunque lleve negrita, espacios, otra moneda o ninguna", () => {
+  assert.deepEqual(preciosEnTexto("Q *9,999.00*"), [999900]);
+  assert.deepEqual(preciosEnTexto("*Q  9,999.00*"), [999900]);
+  assert.deepEqual(preciosEnTexto("son $300 o US$ 1,200.00"), [30000, 120000]);
+  assert.deepEqual(preciosEnTexto("se lo dejo en 2,999.00"), [299900]);
+  assert.deepEqual(preciosEnTexto("cuesta 2999"), [299900]);
+  assert.deepEqual(preciosEnTexto("El total es: 3,500."), [350000]);
+  assert.deepEqual(preciosEnTexto("El precio total sería de 3,500 con envío"), [350000]);
+  assert.deepEqual(preciosEnTexto("Cuesta Q 2,450.00 cada uno"), [245000]);
+});
+
+test("preciosEnTexto no lee como precio una potencia, una medida ni un código", () => {
+  for (const t of [
+    "Entrega un total de 900 W RMS",
+    "Potencia total: 1,600.",
+    "el precio del 165 AS3 se lo confirmo",
+    "Potencia de 1,600.00 W",
+    "Sale en 6.75 pulgadas",
+    "Vale para impedancias de 2 a 4 ohm",
+    "El total de 4 canales suma 1,000 watts",
+    "Respuesta de 45 a 20,000 Hz",
+  ])
+    assert.deepEqual(preciosEnTexto(t), [], t);
 });
 
 test("preciosEnTexto lee también Q., minúscula, GTQ y «quetzales»", () => {
@@ -261,5 +287,79 @@ test("revisarRespuesta: «confirmarle al 100%» no es un porcentaje de descuento
     `${compatible}Por transferencia se le podría hacer un descuento. Sería del 5%.`,
   ]) {
     assert.ok(revisarRespuesta(texto, permitidos), texto);
+  }
+});
+
+test("revisarRespuesta: un porcentaje solo pasa como dato de ficha o «confirmarle al 100%»", () => {
+  const permitidos: PreciosPermitidos = { productos: new Set([309500]), otros: new Set() };
+  for (const texto of [
+    "Si paga por transferencia le hacemos un 10%.",
+    "Por transferencia le sale 5% más barato.",
+    "El total sería Q 3,095.00 menos 10%.",
+    "Le hacemos un diez por ciento.",
+  ]) {
+    assert.notEqual(revisarRespuesta(texto, permitidos), null, texto);
+  }
+  for (const texto of [
+    "La distorsión armónica (THD) es de 0.05 %.",
+    "El marco es de PA66 con 30% de fibra de vidrio.",
+    "La eficiencia es de 80%.",
+    "Antes de confirmarle al 100% permítame consultarle a nuestro instalador.",
+  ]) {
+    assert.equal(revisarRespuesta(texto, permitidos), null, texto);
+  }
+});
+
+test("revisarRespuesta: «100% seguro» y la distorsión junto a un precio no se rechazan", () => {
+  const permitidos: PreciosPermitidos = { productos: new Set([309500]), otros: new Set() };
+  for (const texto of [
+    "Para estar 100% seguro, permítame consultarle a nuestro instalador.",
+    "Queremos estar al 100% seguros antes de confirmarle.",
+    "El MJP1244 cuesta Q 3,095.00 y su distorsión es de 0.05%.",
+    "La distorsión, medida a potencia nominal, es de 0.05%.",
+  ]) {
+    assert.equal(revisarRespuesta(texto, permitidos), null, texto);
+  }
+  for (const texto of [
+    "El MJP1244 cuesta Q 3,095.00, y por transferencia le sale 5% menos.",
+    "La distorsión es de 0.05% y por transferencia le sale 5% más barato.",
+    "Tiene protección UV y le hacemos un 10%.",
+  ]) {
+    assert.notEqual(revisarRespuesta(texto, permitidos), null, texto);
+  }
+});
+
+test("montosDeLaPersona: sin moneda, con «mil» y en letras; ni dólares, ni medidas, ni códigos, ni teléfonos", () => {
+  const casos: [string, number[]][] = [
+    ["tengo 1500", [150000]],
+    ["se lo dejo en 1,375.50", [137550]],
+    ["como 2 mil", [200000]],
+    ["dos mil quetzales", [200000]],
+    ["$300", []],
+    ["unos 300 dólares", []],
+    ["de 1000 watts", []],
+    ["el MJP800.4 o el SQ12-1200", []],
+    ["mi número es 52955555", []],
+  ];
+  for (const [texto, montos] of casos) {
+    assert.deepEqual([...new Set(montosDeLaPersona(texto))], montos, texto);
+  }
+});
+
+test("revisarRespuesta: años del vehículo y potencias no son precios", () => {
+  const permitidos: PreciosPermitidos = { productos: new Set(), otros: new Set() };
+  for (const texto of [
+    "Según nuestra documentación, ese radio le queda de 2003 al 2018.",
+    "Ese receptor le queda de 2016 en adelante.",
+    "Le queda de 1998 al 2013.",
+    "Queda de 2003 y 2004.",
+    "Le queda 200 por canal.",
+    "Sale 1200 en 1 ohm.",
+    "Un total de 900 en RMS.",
+  ]) {
+    assert.equal(revisarRespuesta(texto, permitidos), null, texto);
+  }
+  for (const texto of ["El precio queda de 2500."]) {
+    assert.notEqual(revisarRespuesta(texto, permitidos), null, texto);
   }
 });
