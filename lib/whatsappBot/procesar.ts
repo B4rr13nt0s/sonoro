@@ -31,6 +31,7 @@ import type { ResultadoTurno, responderTurno } from "./agente.ts";
 import type { Almacen, EntradaHistorial } from "./almacen.ts";
 import { configInicial, enListaDePrueba, type EntornoBot } from "./config.ts";
 import {
+  MOTIVO_ENVIO_FALLIDO,
   MOTIVO_ENVIO_INCIERTO,
   MOTIVO_SIN_VUELTAS,
   MOTIVO_TOPE,
@@ -184,14 +185,22 @@ function conEscritura(
   return conCandadoDeEscritura(deps.almacen, numero, deps.esperar, que, f);
 }
 
-/** Con el candado de escritura tomado. */
+/**
+ * Con el candado de escritura tomado. Un mensaje de Byron que llega tarde va en
+ * su hora y no al final: detrás de lo que el cliente escribió después, parecía
+ * contestarlo.
+ */
 async function agregarAlHistorial(
   almacen: Almacen,
   numero: string,
   entrada: EntradaHistorial,
 ): Promise<void> {
   const historial = await almacen.leerHistorial(numero);
-  await almacen.guardarHistorial(numero, [...historial, entrada]);
+  const corte =
+    entrada.autor === "byron"
+      ? historial.findLastIndex((h) => h.ts <= entrada.ts) + 1
+      : historial.length;
+  await almacen.guardarHistorial(numero, historial.toSpliced(corte, 0, entrada));
 }
 
 const pendientes = (historial: EntradaHistorial[]) =>
@@ -349,7 +358,11 @@ async function contestar(
     // La pausa también pudo ponerse mientras Claude generaba.
     if (await almacen.leerPausa()) return fin();
     const envio = await enviarYRecordar(numero, r.texto, deps);
-    if (envio === "fallo") return fin();
+    if (envio === "fallo") {
+      // Sin esto el cliente se quedaba sin respuesta y sin salir en /admin/bot.
+      await guardarConByron(numero, MOTIVO_ENVIO_FALLIDO, deps);
+      return fin();
+    }
 
     // Lo de después del envío, todo junto con el candado de escritura y
     // releyendo: si un eco pasó el chat a Byron durante el envío, no se pisa.

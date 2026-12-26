@@ -1656,6 +1656,23 @@ function enCategoriaNombrada(e: Entrada, terminos: readonly Termino[]): boolean 
 }
 
 /**
+ * De `productos`, los de la categoría que nombra la consulta: con «bocinas de
+ * 6.5"», las bocinas y no la rejilla que las menciona. En «X para Y» cuenta lo
+ * de antes de «para». Todos, si la consulta no nombra una categoría o ninguno
+ * es de ella.
+ */
+export function deLaCategoriaNombrada(
+  productos: readonly ProductoBuscable[],
+  consulta: string,
+): readonly ProductoBuscable[] {
+  const normalizada = normalizar(consulta).replace(/\s+/g, " ");
+  const corte = normalizada.indexOf(" para ");
+  const { terminos } = compilar(corte > 0 ? normalizada.slice(0, corte) : normalizada);
+  const propios = productos.filter((p) => enCategoriaNombrada(entradaDe(p), terminos));
+  return propios.length > 0 ? propios : productos;
+}
+
+/**
  * La búsqueda completa. `desempate` es el orden con que se rompen los
  * empates de puntaje (el de «relevancia» de los listados: destacado → precio
  * ↓ → sku); sin él, los cubos grandes —los de puntaje 20/25, donde casi

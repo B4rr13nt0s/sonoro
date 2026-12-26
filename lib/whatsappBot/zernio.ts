@@ -16,6 +16,8 @@ const TIEMPO_LIMITE_MS = 10_000;
  */
 const INTENTOS = 3;
 const PAUSA_ENTRE_INTENTOS_MS = 1000;
+/** Tope de lo que se respeta de un `Retry-After`: la función tiene un plazo. */
+const PAUSA_MAXIMA_MS = 5000;
 
 /** `name` del error de un envío que quizá sí llegó: no hay que repetirlo. */
 export const ENVIO_INCIERTO = "envio_incierto";
@@ -33,12 +35,21 @@ export function numeroOculto(numero: string): string {
 
 type CuerpoDeError = { error?: { code?: unknown; type?: unknown } };
 
+/** Fallas pasajeras en las que Zernio no llegó a mandar nada: demasiadas peticiones, o caído. */
+const SIN_ENVIAR = new Set([429, 503]);
+
+/** Cuánto esperar antes del intento siguiente: cada vez más, o lo que pida Zernio. */
+function pausaDe(respuesta: Response | null, intento: number, pausaMs: number): number {
+  const pedida = Number(respuesta?.headers.get("retry-after") ?? NaN) * 1000;
+  return pedida > 0 ? Math.min(pedida, PAUSA_MAXIMA_MS) : pausaMs * intento;
+}
+
 /**
- * ¿La respuesta deja en duda si el mensaje salió? Un 504 (WhatsApp no contestó
- * a tiempo) o un 409 porque el primer intento sigue en curso.
+ * ¿La respuesta deja en duda si el mensaje salió? Un 500 o un 502, un 504
+ * (WhatsApp no contestó a tiempo) o un 409 porque el primer intento sigue en curso.
  */
 function quizaSalio(estado: number, cuerpo: unknown): boolean {
-  if (estado === 504) return true;
+  if (estado === 500 || estado === 502 || estado === 504) return true;
   return estado === 409 && (cuerpo as CuerpoDeError | null)?.error?.code === "idempotency_conflict";
 }
 
@@ -46,8 +57,9 @@ function quizaSalio(estado: number, cuerpo: unknown): boolean {
  * Envía un texto. Con `conversacion` va por `conversationId`; sin ella, por
  * `accountId` + `to` si `numero` es un teléfono. Con un BSUID sin conversación
  * no hay a dónde enviar: lanza un Error con `name` «sin_conversacion», sin
- * llamar a `fetch`. Lanza si Zernio no responde 2xx; si no contesta a tiempo se
- * reintenta y, sin respuesta clara, lanza con `name` ENVIO_INCIERTO. Devuelve `messageId`, o
+ * llamar a `fetch`. Lanza si Zernio no responde 2xx; una falla pasajera o un
+ * plazo vencido se reintentan y, si no queda claro que no salió, lanza con
+ * `name` ENVIO_INCIERTO. Devuelve `messageId`, o
  * null si la respuesta no lo trae. `linkPreview` se deja en su defecto (true).
  */
 export async function enviarTexto(
@@ -71,6 +83,8 @@ export async function enviarTexto(
   let respuesta: Response | null = null;
   let cuerpo: unknown = null;
   let duda = "";
+  // Un intento en duda y otro rechazado con 429: el primero pudo haber salido.
+  let algunaDuda = "";
   for (let intento = 1; ; intento += 1) {
     cuerpo = null;
     try {
@@ -95,12 +109,15 @@ export async function enviarTexto(
       respuesta = null;
       duda = error instanceof Error ? error.name : "error desconocido";
     }
-    if (!duda) break;
-    if (intento >= INTENTOS) throw envioIncierto(duda);
-    await new Promise((seguir) => setTimeout(seguir, pausaMs));
+    algunaDuda = duda || algunaDuda;
+    if (!duda && !SIN_ENVIAR.has(respuesta?.status ?? 0)) break;
+    if (intento >= INTENTOS) break;
+    const pausa = pausaDe(respuesta, intento, pausaMs);
+    await new Promise((seguir) => setTimeout(seguir, pausa));
   }
 
   if (!respuesta?.ok) {
+    if (algunaDuda) throw envioIncierto(algunaDuda);
     // El código y el tipo de error ayudan a diagnosticar y no traen datos del cliente.
     const error = (cuerpo as CuerpoDeError | null)?.error;
     const codigo =

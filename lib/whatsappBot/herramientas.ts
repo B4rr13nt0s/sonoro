@@ -11,13 +11,20 @@
 import type { BetaTool } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { z } from "zod";
 
-import { buscar, distancia, normalizar, type ProductoBuscable } from "../busqueda/busqueda.ts";
+import {
+  buscar,
+  deLaCategoriaNombrada,
+  distancia,
+  normalizar,
+  type ProductoBuscable,
+} from "../busqueda/busqueda.ts";
 import { sinonimosDe } from "../busqueda/sinonimos.ts";
 import { CATEGORIAS_SITIO, perteneceACategoria } from "../catalog/categorias.ts";
 import { ordenarMarcas } from "../catalog/marcas.ts";
 import { compararRelevancia } from "../catalog/orden.ts";
 import type { Disponibilidad, ProductoTarjeta, Spec } from "../catalog/types.ts";
 import {
+  carroParecido,
   esUtv,
   etiquetaGeneracion,
   generaciones,
@@ -567,7 +574,8 @@ function buscarProductos(input: z.infer<typeof BuscarSchema>, ctx: ContextoBot):
     // vio, con otros más baratos fuera de la lista.
     ...(lista.length > MAX_PRODUCTOS_BUSQUEDA
       ? {
-          masEconomicos: [...lista]
+          // Solo de lo que pidió: con «bocinas» lo más barato eran una rejilla y un alza.
+          masEconomicos: [...deLaCategoriaNombrada(lista, consulta)]
             .sort((a, b) => a.precioCents - b.precioCents || compararRelevancia(a, b))
             .slice(0, MAX_MAS_ECONOMICOS)
             .map((p) => tarjeta(p, ctx, salida)),
@@ -984,6 +992,50 @@ function modeloSinReconocer(texto: string, marca: string): string | null {
   return resto.length > 0 && resto.length <= 3 ? resto.join(" ") : null;
 }
 
+// Lo que hace de un número una potencia o un precio y no un modelo.
+const UNIDAD_DETRAS = "(?! (?:w|watts?|vatios?|rms|q|quetzal(?:es)?|db|hz|ohms?)(?: |$))";
+// La guía agrupa por serie o clase, y el cliente dice lo que trae el carro atrás:
+// un 320i es un Serie 3 y un C200, un Clase C.
+const CODIGOS_DE_MODELO: Readonly<
+  Record<string, readonly { re: RegExp; nombre: (m: RegExpExecArray) => string }[]>
+> = {
+  bmw: [
+    {
+      re: new RegExp(`(?:^| )([1-8])(?:1[4-8]|[234]\\d|50|60)[a-z]{0,3}(?= |$)${UNIDAD_DETRAS}`),
+      nombre: (m) => `serie ${m[1]}`,
+    },
+  ],
+  "mercedes-benz": [
+    {
+      re: new RegExp(
+        `(?:^| )(clk|cls|glk|slk|cl|gl|ml|sl|c|e|g|s) ?\\d{3}[a-z]{0,3}(?= |$)${UNIDAD_DETRAS}`,
+      ),
+      nombre: (m) => `clase ${m[1]}`,
+    },
+    {
+      re: new RegExp(`(?:^| )(\\d{3})[a-z]{0,3}(?= |$)${UNIDAD_DETRAS}`),
+      nombre: (m) => `serie ${m[1]}`,
+    },
+  ],
+};
+
+/** El modelo de la guía que corresponde a un código de versión («320i», «c200»). */
+function modeloPorCodigo(
+  texto: string,
+  marcaSlug: string,
+  modelos: readonly { slug: string; nombre: string }[],
+): string | null {
+  if (!Object.hasOwn(CODIGOS_DE_MODELO, marcaSlug)) return null;
+  const escrito = palabrasDe(texto).join(" ");
+  for (const { re, nombre } of CODIGOS_DE_MODELO[marcaSlug]) {
+    const m = re.exec(escrito);
+    if (!m) continue;
+    // El primero que calza decide: un GL450 no es un «Serie 450».
+    return modelos.find((o) => normalizar(o.nombre) === nombre(m))?.slug ?? null;
+  }
+  return null;
+}
+
 function compatibilidadVehiculo(
   input: z.infer<typeof CompatibilidadSchema>,
   ctx: ContextoBot,
@@ -1009,14 +1061,20 @@ function compatibilidadVehiculo(
       marcasEnLaGuia: marcasEnLaGuia(),
     });
   }
-  const r = resolverSeleccion(datos.vehiculos, sel);
+  let r = resolverSeleccion(datos.vehiculos, sel);
+  const parecido = r.modelo ? null : carroParecido(input.texto, datos.vehiculos);
+  if (r.marca && !r.modelo && !parecido) {
+    const modelo = modeloPorCodigo(input.texto, r.marca.slug, r.opciones.modelos);
+    if (modelo) r = resolverSeleccion(datos.vehiculos, { ...sel, modelo });
+  }
   if (!r.marca) {
     return new Salida().cerrar({ noEstaEnLaGuia: true, marcasEnLaGuia: marcasEnLaGuia() });
   }
   if (!r.modelo) {
     const sinReconocer = modeloSinReconocer(input.texto, r.marca.nombre);
     const modelos = r.opciones.modelos.map((o) => o.nombre);
-    const escrito = sinReconocer && !esErrata(sinReconocer, modelos) ? sinReconocer : null;
+    const escrito =
+      parecido?.nombre ?? (sinReconocer && !esErrata(sinReconocer, modelos) ? sinReconocer : null);
     return new Salida().cerrar({
       vehiculo: r.marca.nombre,
       falta: "modelo",
@@ -1055,13 +1113,24 @@ function compatibilidadVehiculo(
       (input.version ? versionContestada(input.version, r.opciones.versiones) : null) ??
       versionJuntoAlCarro(input.texto, r.opciones.versiones, `${nombre} ${r.anio}`);
     if (version) {
-      vehiculo = resolverSeleccion(datos.vehiculos, { ...sel, version: version.slug }).vehiculo;
+      vehiculo = resolverSeleccion(datos.vehiculos, {
+        ...sel,
+        modelo: r.modelo.slug,
+        version: version.slug,
+      }).vehiculo;
     }
   }
   if (!vehiculo) {
+    const contestada = input.version?.trim() || null;
     return new Salida().cerrar({
       vehiculo: `${nombre} ${r.anio}`,
       falta: "versión",
+      ...(contestada ? { versionNoReconocida: contestada } : {}),
+      // Con «EX» o «ninguna de esas» la herramienta pedía la versión una y otra vez.
+      aviso:
+        "La guía solo trae las versiones de la lista. Si el cliente ya dijo otra, o que no es " +
+        "ninguna de estas, la guía no trae la suya: no vuelva a preguntarla ni elija una de la " +
+        "lista. Pregúntela solo si no la ha dicho, o si contestó que no sabe o no quedó claro.",
       opciones: r.opciones.versiones.map((o) => o.nombre),
     });
   }

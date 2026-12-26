@@ -132,6 +132,9 @@ export function estadoChatValido(valor: unknown): EstadoChat | null {
   if (typeof v.conversacion === "string" && v.conversacion !== "") {
     estado.conversacion = v.conversacion;
   }
+  if (typeof v.devueltoEn === "number" && Number.isFinite(v.devueltoEn)) {
+    estado.devueltoEn = v.devueltoEn;
+  }
   return estado;
 }
 

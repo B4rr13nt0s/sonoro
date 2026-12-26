@@ -275,3 +275,7 @@
 ["bocinas","de 2000 para arriba"]	T:Ahora desde Q 2,000.00. Quedan 39. · F:exacta {Precio desde Q 2,000.00} · P39:MS69V,MXA69L,MS60V →/buscar?q=bocinas&precio=2000i- · A:Categoría|Medida|Marca · O:Hablar con Sonoro
 ["bocinas","no quiero nada que no sea jbl"]	T:Ahora solo JBL. Quedan 4. · F:exacta {JBL} · P4:CLUB 6520,STAGE2 634,STAGE2 45F →/buscar?q=bocinas&marca=JBL · O:Hablar con Sonoro
 ["amplificadores","para mas de 4 bocinas"]	T:Estos son los 15 resultados. · P15:P1V2-4,P142,PRXP4 →/buscar?q=para+mas+de+4+bocinas · A:Categoría|Medida|Marca|Precio · O:Hablar con Sonoro
+["corolla cross 2022"]	T:¿Qué modelo de Toyota? · O:4Runner|Avalon|Camry|Celica|Corolla|Corolla SR5|Corolla iM|Cressida|Echo|FJ Cruiser|Highla… · T:¿No está tu vehículo? · W:Escríbenos por WhatsApp
+["qué le queda a mi toyota corolla cross 2022"]	T:¿Qué modelo de Toyota? · O:4Runner|Avalon|Camry|Celica|Corolla|Corolla SR5|Corolla iM|Cressida|Echo|FJ Cruiser|Highla… · T:¿No está tu vehículo? · W:Escríbenos por WhatsApp
+["land cruiser prado 2005"]	T:¿Qué modelo de Toyota? · O:4Runner|Avalon|Camry|Celica|Corolla|Corolla SR5|Corolla iM|Cressida|Echo|FJ Cruiser|Highla… · T:¿No está tu vehículo? · W:Escríbenos por WhatsApp
+["bocinas para mi yaris cross"]	T:¿Qué modelo de Toyota? · O:4Runner|Avalon|Camry|Celica|Corolla|Corolla SR5|Corolla iM|Cressida|Echo|FJ Cruiser|Highla… · T:¿No está tu vehículo? · W:Escríbenos por WhatsApp

@@ -35,8 +35,9 @@ const DE_POTENCIA = String.raw`(?:potencia|rms|watts?|vatios?|pmpo)(?:\s+(?:rms|
 const PALABRA_DE_PRECIO =
   String.raw`(?:cuestan?|cost(?:ar[ií]an?|ar[aá]n?|[oó]|os?)|valen?|valor|valdr[ií]an?|salen?|saldr[ií]an?` +
   String.raw`|queda(?:n|r[ií]an?)?|precios?|(?<!${DE_POTENCIA}\s)total)`;
-// «Le queda en 2015 y años posteriores»: tras estas palabras y «en», un año.
-const ANIO_DEL_CARRO = String.raw`(?<!(?:salen?|saldr[ií]an?|queda(?:n|r[ií]an?)?)\s+en\s+)|(?!(?:19[4-9]\d|20[0-3]\d)(?!\d))`;
+// «Le queda en 2015», «le queda de 2014», «le queda solo en 2012, 2013 y 2014»:
+// tras estas palabras y «en» o «de», un año.
+const ANIO_DEL_CARRO = String.raw`(?<!(?:salen?|saldr[ií]an?|queda(?:n|r[ií]an?)?)(?:\s+(?:solo|s[oó]lo|solamente|apenas|como))*\s+(?:en|de)\s+)|(?!(?:19[4-9]\d|20[0-3]\d)(?!\d))`;
 // «Le queda de 2003 al 2018», «de 2016 en adelante»: son años del carro.
 const VARIOS_ANIOS = String.raw`(?:19[4-9]\d|20[0-3]\d)(?:\s*(?:-|al?|y|o|hasta)\s*(?:19[4-9]\d|20[0-3]\d)(?![\d,.]\d)|\s+en\s+(?:adelante|delante))(?!\d)`;
 // «200 por canal», «1200 en 1 ohm», «900 en RMS»: es potencia.
@@ -123,7 +124,21 @@ const CIFRA_SUELTA = new RegExp(
   String.raw`(?<![\p{L}\p{N}.,/-])(\d{1,3}(?:,\d{3})+|\d{3,6})(?:\.(\d{1,2}))?(?![\p{L}\p{N}/-]|[.,]\d|\s*${UNIDAD}(?!\p{L}))`,
   "gu",
 );
-const MILES = /(?<![\p{L}\p{N}.,])(\d{1,2}(?:\.\d)?)\s?mil(?!\p{L})/giu;
+// «1375q», «1,500 Q».
+const CON_Q_DETRAS = new RegExp(
+  String.raw`(?<![\p{L}\p{N}.,/-])${MONTO}\s?q(?![\p{L}\p{N}])`,
+  "giu",
+);
+// «2 mil», «2k»; «2k ohms» no.
+const MILES = new RegExp(
+  String.raw`(?<![\p{L}\p{N}.,])(\d{1,2}(?:\.\d)?)\s?(?:mil|k)(?!\p{L}|\s*${UNIDAD}(?!\p{L}))`,
+  "giu",
+);
+// «Tengo dos mil», «mil quinientos», sin la moneda.
+const SUELTO_EN_LETRAS = new RegExp(
+  String.raw`(?<![\p{L}\p{N}])${NUMERO_EN_LETRAS}(?!\s?(?:${UNIDAD}(?!\p{L})|d[oó]lares))`,
+  "giu",
+);
 
 /**
  * Los montos que escribió una persona en el chat —el presupuesto del cliente
@@ -137,7 +152,12 @@ export function montosDeLaPersona(texto: string): number[] {
   return [
     ...preciosEnTexto(limpio),
     ...[...limpio.matchAll(CIFRA_SUELTA)].map((m) => aCentavos(m[1], m[2])),
+    ...[...limpio.matchAll(CON_Q_DETRAS)].map((m) => aCentavos(m[1], m[2])),
     ...[...limpio.matchAll(MILES)].map((m) => Math.round(Number(m[1]) * 1000) * 100),
+    ...[...sinTildes(limpio).matchAll(SUELTO_EN_LETRAS)]
+      .map((m) => numeroEnLetras(m[1].toLowerCase()))
+      .filter((n) => n >= 100)
+      .map((n) => n * 100),
   ];
 }
 
@@ -186,8 +206,10 @@ const PORCENTAJE = /\d\s*%|(?<![\p{L}])por\s+ciento(?![\p{L}])/iu;
 const DATO_DE_FICHA =
   /(?<![\p{L}])(?:distorsi[oó]n|arm[oó]nica|thd|fibra|uv|eficiencia)(?![\p{L}])/iu;
 // «Distorsión armónica total» es el nombre del dato, no el total de una compra.
+// «Le queda» solo es plata si sigue una cifra que no sea un año («le queda un
+// 10%»): «que le queda a su Corolla» habla del carro.
 const HABLA_DE_PLATA =
-  /(?<![\p{L}])(?:paga\p{L}*|pago|transferencia|precio|cuota\p{L}*|barat\p{L}*|rebaj\p{L}*|descuent\p{L}*|(?<!(?:arm[oó]nica|distorsi[oó]n|thd|eficiencia)\s)total|le\s+(?:hacemos|hago|damos|doy|dejamos|dejo|sale|queda|cuesta)|menos\s+\d)|(?<![\p{L}\p{N}])(?:gtq|q)\.?\s?\d/iu;
+  /(?<![\p{L}])(?:paga\p{L}*|pago|transferencia|precio|cuota\p{L}*|barat\p{L}*|rebaj\p{L}*|descuent\p{L}*|(?<!(?:arm[oó]nica|distorsi[oó]n|thd|eficiencia)\s)total|le\s+(?:hacemos|hago|damos|doy|dejamos|dejo|sale|cuesta)|le\s+queda\s+(?:(?:en|a|un|solo|como|por)\s+){0,2}(?!(?:19|20)\d\d(?!\d))\d|menos\s+\d)|(?<![\p{L}\p{N}])(?:gtq|q)\.?\s?\d/iu;
 
 const oracionesDe = (texto: string) => texto.split(/(?<=[.!?])\s+|\n+/u);
 // La plata se mira en la parte de la oración que trae el porcentaje: «cuesta
@@ -195,13 +217,19 @@ const oracionesDe = (texto: string) => texto.split(/(?<=[.!?])\s+|\n+/u);
 const clausulasDe = (oracion: string) => oracion.split(/[,;](?=\s)|\s+(?:y|e|pero)\s+/u);
 
 const CIEN = /(?<![\d.,])100\s*(?:%|por\s+ciento)/giu;
+// Estos no son un descuento ni al lado de un precio: «el kit 100% cobre cuesta
+// Q 950.00», «confirmarle al 100% el precio».
+const CIEN_DEL_MATERIAL =
+  /(?<![\d.,])100\s*(?:%|por\s+ciento)(?=\s+(?:de\s+)?(?:cobre|aluminio|algod[oó]n|poli[eé]ster|original(?:es)?|nuev[oa]s?|segur[oa]s?|libre|compatibles?|ofc)(?![\p{L}]))/giu;
+const CIEN_DE_CERTEZA =
+  /(?<=(?<![\p{L}])(?:confirm|asegur|segur)\p{L}*(?:\s+\p{L}+){0,4}\s+al\s+)100\s*(?:%|por\s+ciento)/giu;
 /**
  * «Confirmarle la compatibilidad al 100%», «estar 100% seguros», «100% cobre»:
  * no son un porcentaje de nada. Se quita el 100 % de cada cláusula que no hable
  * de plata ni de un descuento.
  */
 const sinCienDeCortesia = (texto: string) =>
-  oracionesDe(texto)
+  oracionesDe(texto.replace(CIEN_DEL_MATERIAL, "").replace(CIEN_DE_CERTEZA, ""))
     .map((o) =>
       clausulasDe(o)
         .map((c) => (HABLA_DE_PLATA.test(c) || DESCUENTO.test(c) ? c : c.replace(CIEN, "")))
