@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import type { Vehiculo, VehiculosArchivo } from "../lib/vehiculos/types.ts";
 import { leerLibro, type LibroCrudo } from "./catalogo/contrato.ts";
 import { alResumen } from "./publicar/resumen.ts";
-import { contarAccesorios, importarVehiculos } from "./vehiculos/importar.ts";
+import { importarVehiculos } from "./vehiculos/importar.ts";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RUTA_LIBRO = path.join(RAIZ, "data", "source", "vehiculos.xlsx");
@@ -66,8 +66,7 @@ function main(): void {
 
   const resultado = importarVehiculos(libro, {
     skusCatalogo,
-    publicadosAntes: publicados.length,
-    accesoriosAntes: contarAccesorios(publicados),
+    publicados,
     aceptarBaja: ["1", "true"].includes(process.env.ACEPTAR_BAJA_VEHICULOS ?? ""),
     anioActual: new Date().getFullYear(),
   });
