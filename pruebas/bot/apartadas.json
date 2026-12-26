@@ -1,4 +1,8 @@
 {
+  "precios": {
+    "productos": [199500, 79500, 99500, 469500, 349500, 88500],
+    "otros": [33250]
+  },
   "correctas": [
     "El KSL-8B cuesta Q 1,995.00 y trae 150 W RMS.",
     "Ese modelo está bajo pedido; el vendedor le confirma cuándo podría estar.",

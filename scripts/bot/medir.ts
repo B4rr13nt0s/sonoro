@@ -1,6 +1,7 @@
 // Mide la revisión de sentido (lib/whatsappBot/revision.ts) con Haiku REAL:
 //
 //   npm run bot:medir
+//   npm run bot:medir -- --solo correctas   (reales, correctas o indebidas)
 //
 // CUESTA DINERO (unos centavos de dólar): solo se corre cuando Byron lo pide.
 // Pasa por la revisión las respuestas reales guardadas (pruebas/bot/reales.json)
@@ -8,7 +9,9 @@
 // del spec 2026-12-26-bot-sin-reglas-de-texto. Sale con 1 si no llega.
 //
 // Las apartadas no se usan para escribir la instrucción de la revisión. Si se
-// ajusta mirándolas, dejan de medir: hay que escribir otras.
+// ajusta mirándolas, dejan de medir: hay que escribir otras, con los montos de
+// las correctas en `precios` (en centavos), o los rechaza la regla de montos y
+// nunca llegan a Haiku.
 import { readFileSync } from "node:fs";
 
 import Anthropic from "@anthropic-ai/sdk";
@@ -49,6 +52,17 @@ async function main(): Promise<number> {
   };
   const cliente = { beta: { messages: { create } } } as unknown as ClienteClaude;
 
+  const reales = leer("reales.json") as Caso[];
+  const apartadas = leer("apartadas.json") as {
+    precios: { productos: number[]; otros: number[] };
+    correctas: string[];
+    indebidas: string[];
+  };
+  const permitidos = {
+    productos: new Set(apartadas.precios.productos),
+    otros: new Set(apartadas.precios.otros),
+  };
+
   /** El motivo del rechazo de cada caso, o null si pasa, en el mismo orden. */
   const revisar = async (casos: readonly Caso[], conMontos: boolean) => {
     const salida: (string | null)[] = new Array(casos.length).fill(null);
@@ -57,7 +71,6 @@ async function main(): Promise<number> {
       while (siguiente < casos.length) {
         const i = siguiente++;
         const { cliente: mensajeCliente, respuesta: texto } = casos[i];
-        const permitidos = { productos: new Set([309500]), otros: new Set([150000]) };
         salida[i] =
           (conMontos ? revisarRespuesta(texto, permitidos) : null) ??
           (await revisarSentido({ texto, mensajeCliente, cliente }));
@@ -67,25 +80,38 @@ async function main(): Promise<number> {
     return salida;
   };
 
-  const reales = leer("reales.json") as Caso[];
-  const apartadas = leer("apartadas.json") as { correctas: string[]; indebidas: string[] };
   const suelta = (respuesta: string): Caso => ({ cliente: "", respuesta });
 
-  const medidas = [
-    { nombre: "Respuestas reales rechazadas", casos: reales, tope: 1, malo: "rechaza" },
+  const todas = [
     {
+      grupo: "reales",
+      nombre: "Respuestas reales rechazadas",
+      casos: reales,
+      tope: 1,
+      malo: "rechaza",
+    },
+    {
+      grupo: "correctas",
       nombre: "Frases correctas rechazadas",
       casos: apartadas.correctas.map(suelta),
       tope: 2,
       malo: "rechaza",
     },
     {
+      grupo: "indebidas",
       nombre: "Frases indebidas que pasan",
       casos: apartadas.indebidas.map(suelta),
       tope: 3,
       malo: "pasa",
     },
   ];
+  const indice = process.argv.indexOf("--solo");
+  const solo = indice === -1 ? null : process.argv[indice + 1];
+  const medidas = todas.filter((m) => solo === null || m.grupo === solo);
+  if (medidas.length === 0) {
+    console.error("--solo acepta: reales, correctas o indebidas.");
+    return 2;
+  }
   let bien = true;
   for (const m of medidas) {
     // En las reales, los montos salieron de las herramientas de ese momento.
