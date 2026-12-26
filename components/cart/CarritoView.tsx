@@ -17,6 +17,7 @@ import { avisosDeCambios } from "@/components/cart/avisos.ts";
 import { PildoraDisponibilidad } from "@/components/catalog/PildoraDisponibilidad";
 import { PlaceholderImage } from "@/components/media/PlaceholderImage";
 import { claseBoton } from "@/components/ui/boton.ts";
+import { bajarCatalogoCarrito } from "@/lib/cart/catalogo.ts";
 import { fotoDeLinea } from "@/lib/cart/foto.ts";
 import type { Disponibilidad } from "@/lib/catalog/index.ts";
 import { formatQ, lineaCuota } from "@/lib/format/precio.ts";
@@ -40,6 +41,14 @@ import {
 import { buildQuoteLogRequest, sendQuoteLog } from "@/lib/quoteLog/index.ts";
 import { trackEvent } from "@/lib/analytics/track.ts";
 
+// Cada cuánto se vuelve a bajar el catálogo con /carrito abierto y a la vista.
+const REVISAR_CATALOGO_MS = 5 * 60 * 1000;
+// Pasado este tiempo la descarga cuenta como fallida.
+const PLAZO_CATALOGO_MS = 8000;
+// Lo último que se bajó. Al salir de /carrito y volver sin recargar, la página
+// trae otra vez el catálogo con el que se armó, que puede ser más viejo.
+let ultimoBajado: CatalogoSku[] | null = null;
+
 export function CarritoView({ catalogo }: { catalogo: CatalogoSku[] }) {
   const {
     items,
@@ -62,7 +71,55 @@ export function CarritoView({ catalogo }: { catalogo: CatalogoSku[] }) {
   // El catálogo que trae esta página corrige el carrito. Hasta que el contexto
   // lo recibe no se muestra nada: un frame antes se vería —y se podría pedir—
   // un precio viejo o un producto agotado.
-  useEffect(() => recibirCatalogo(catalogo), [catalogo, recibirCatalogo]);
+  useEffect(() => recibirCatalogo(ultimoBajado ?? catalogo), [catalogo, recibirCatalogo]);
+
+  // El catálogo de la página puede ser viejo: una pestaña que quedó abierta
+  // mientras se publicaba, o una que el navegador restauró con el HTML de otro
+  // día. Se baja otra vez al abrir, al regresar a la pestaña (o a la página,
+  // desde la caché de atrás) y cada cinco minutos. Si falla, sigue el que había.
+  //
+  // Mientras baja (`alDia` en false) no se guarda ninguna corrección: contra el
+  // catálogo viejo, un producto recién publicado o repuesto se borraba del
+  // carrito para siempre, con un «ya no está a la venta» falso.
+  const [alDia, setAlDia] = useState(false);
+  useEffect(() => {
+    let montado = true;
+    let ultima = 0;
+    const bajar = () => {
+      ultima += 1;
+      const esta = ultima;
+      const terminar = (bajado: CatalogoSku[] | null) => {
+        // Una respuesta que llega después de otra más nueva no la pisa.
+        if (esta !== ultima) return;
+        if (bajado) ultimoBajado = bajado;
+        if (!montado) return;
+        if (bajado) recibirCatalogo(bajado);
+        setAlDia(true);
+      };
+      bajarCatalogoCarrito({
+        cache: "no-cache",
+        signal: AbortSignal.timeout(PLAZO_CATALOGO_MS),
+      }).then(terminar, () => terminar(null));
+    };
+    const actualizar = () => {
+      if (!pestañaVisible()) return;
+      setAlDia(false);
+      bajar();
+    };
+    bajar();
+    const alMostrar = (evento: PageTransitionEvent) => {
+      if (evento.persisted) actualizar();
+    };
+    document.addEventListener("visibilitychange", actualizar);
+    window.addEventListener("pageshow", alMostrar);
+    const reloj = setInterval(actualizar, REVISAR_CATALOGO_MS);
+    return () => {
+      montado = false;
+      document.removeEventListener("visibilitychange", actualizar);
+      window.removeEventListener("pageshow", alMostrar);
+      clearInterval(reloj);
+    };
+  }, [recibirCatalogo]);
   const hydrated = carritoLeido && catalogoListo;
 
   // Los avisos salen UNA vez: al llegar a esta página se copian acá y se
@@ -81,7 +138,7 @@ export function CarritoView({ catalogo }: { catalogo: CatalogoSku[] }) {
     cambios: readonly CambioCarrito[];
   } | null>(null);
   useEffect(() => {
-    if (!hydrated || !visible || cambios.length === 0) return;
+    if (!hydrated || !visible || !alDia || cambios.length === 0) return;
     // Copiar al estado local ES el propósito: el contexto los descarta en la
     // línea siguiente y esta visita todavía tiene que mostrarlos.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -93,7 +150,7 @@ export function CarritoView({ catalogo }: { catalogo: CatalogoSku[] }) {
           : cambios,
     }));
     descartarCambios();
-  }, [hydrated, visible, cambios, createdAt, descartarCambios]);
+  }, [hydrated, visible, alDia, cambios, createdAt, descartarCambios]);
 
   const avisos = useMemo(
     () =>
@@ -229,7 +286,7 @@ function CartLineItem({
         // La miniatura mide 100 px (140 en sm): sin `sizes`, `fill`
         // bajaba una imagen del ancho de la ventana.
         sizes="140px"
-        className="object-cover"
+        className="object-contain"
       />
     </div>
   ) : (
