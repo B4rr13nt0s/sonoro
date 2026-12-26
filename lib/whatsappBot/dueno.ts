@@ -16,6 +16,12 @@ export const MOTIVO_ENVIO_FALLIDO = "No se pudo enviar la respuesta del bot: fal
 /** Tope de cada lista de precios guardada con el chat (se quedan los más nuevos). */
 export const MAX_PRECIOS = 200;
 
+/** Una respuesta que la revisión no dejó enviar y qué le vio, para leerla en /admin/bot. */
+export interface RespuestaDescartada {
+  texto: string;
+  porque: string;
+}
+
 /**
  * Los precios que el bot puede escribir, en arreglos (se guardan en JSON con
  * el chat): `productos` son precios de producto (los únicos que se suman),
@@ -38,6 +44,8 @@ export interface EstadoChat {
   precios: PreciosDelChat;
   /** Id de la conversación de Zernio, el último que trajo un evento: el envío lo usa. */
   conversacion?: string;
+  /** La respuesta que la revisión no dejó enviar, hasta que el chat vuelve al bot. */
+  descartada?: RespuestaDescartada;
   /** Cuándo se devolvió el chat al bot por última vez, en milisegundos. */
   devueltoEn?: number;
 }
@@ -132,9 +140,11 @@ export function aplicarEvento(
   // El tope del día vuelve a empezar: con el conteo en 50, el primer mensaje
   // del cliente le devolvía el chat a Byron.
   if (evento.tipo === "devolver") {
+    const sigue = { ...actual };
+    delete sigue.descartada;
     return {
       estado: {
-        ...actual,
+        ...sigue,
         dueno: "bot",
         motivo: null,
         desde: ahora.getTime(),

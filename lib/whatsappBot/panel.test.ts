@@ -230,6 +230,7 @@ test("las filas de la lista no llevan el número completo en ningún campo", () 
     desde: "hoy 10:42",
     motivo: "Mandó un audio",
     ultimo: "llámame al •••••••",
+    descartada: null,
   });
   assert.equal(filas[1].motivo, null);
   assert.equal(filas[1].ultimo, null);

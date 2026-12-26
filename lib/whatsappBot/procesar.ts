@@ -43,6 +43,7 @@ import {
   sumarPrecios,
   type Accion,
   type EstadoChat,
+  type RespuestaDescartada,
 } from "./dueno.ts";
 import { ENVIO_INCIERTO, numeroOculto } from "./zernio.ts";
 import { FRASE_ESPERA, FRASE_TRASPASO } from "./textos.ts";
@@ -277,12 +278,16 @@ async function guardarConByron(
   numero: string,
   motivo: string,
   deps: Dependencias,
+  descartada?: RespuestaDescartada,
 ): Promise<boolean> {
   return conEscritura(numero, deps, "pasar a Byron", async () => {
     const ahora = deps.ahora();
     const actual = await deps.almacen.leerChat(numero);
     const base = actual ?? aplicarEvento(null, { tipo: "devolver" }, ahora).estado;
-    await deps.almacen.guardarChat(numero, pasarAByron(base, motivo, ahora));
+    await deps.almacen.guardarChat(numero, {
+      ...pasarAByron(base, motivo, ahora),
+      ...(descartada ? { descartada } : {}),
+    });
   });
 }
 
@@ -351,7 +356,7 @@ async function contestar(
         `[bot] chat ${numeroOculto(numero)} pasó a Byron sin aviso causa=${r.causa} ` +
           `status=${r.status ?? "-"}`,
       );
-      await guardarConByron(numero, r.motivo, deps);
+      await guardarConByron(numero, r.motivo, deps, r.descartada);
       return fin();
     }
 

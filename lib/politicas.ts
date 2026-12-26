@@ -54,8 +54,8 @@ export const GARANTIA_ANULA =
 
 /**
  * Plazo para reclamar e instalación de terceros (Byron, 18 de diciembre de
- * 2026): /legal/garantias, el chat y el bot de WhatsApp. `revisarRespuesta`
- * (lib/whatsappBot/seguridad.ts) deja pasar «6 meses» y ningún otro plazo.
+ * 2026): /legal/garantias, el chat y el bot de WhatsApp. La revisión del bot
+ * (lib/whatsappBot/revision.ts) la lee de aquí y no deja pasar otro plazo.
  */
 export const GARANTIA_PLAZO =
   "Sonoro acepta reclamos hasta 6 meses después de la compra del producto.";
@@ -79,7 +79,7 @@ export function comoPedirBot(sitio: string): string {
 /**
  * Métodos de pago y descuento, solo para el bot de WhatsApp (Byron, 18 de
  * diciembre de 2026). El descuento es condicional y sin porcentaje ni monto:
- * `revisarRespuesta` (lib/whatsappBot/seguridad.ts) no deja pasar otra cosa.
+ * La revisión de sentido (lib/whatsappBot/revision.ts) no deja pasar otra cosa.
  */
 export const PAGOS_BOT =
   "Aceptamos pagos por transferencia o con tarjeta (NeoLink), y ofrecemos hasta 6 pagos precio contado por medio de NeoCuotas.";

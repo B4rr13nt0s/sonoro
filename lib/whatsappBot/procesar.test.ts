@@ -484,12 +484,14 @@ test("traspaso_silencioso: nada enviado; chat con Byron; una línea al log sin e
       motivo: "El bot no pudo responder",
       causa: "error_api",
       status: 529,
+      descartada: { texto: "Llega mañana", porque: "Promesa" },
     }));
     await procesarEvento(texto("m1", "mensaje privado del cliente"), m.deps);
     assert.equal(m.enviados.length, 0);
     const e = await m.almacen.leerChat(NUM);
     assert.equal(e?.dueno, "byron");
     assert.equal(e?.motivo, "El bot no pudo responder");
+    assert.deepEqual(e?.descartada, { texto: "Llega mañana", porque: "Promesa" });
     const lineas = log.mock.calls.map((c) => c.arguments.join(" "));
     assert.ok(lineas.some((l) => l.includes("error_api")));
     assert.ok(lineas.every((l) => !l.includes("mensaje privado") && !l.includes(NUM)));

@@ -23,6 +23,7 @@ import type { EntradaHistorial } from "../../lib/whatsappBot/almacen.ts";
 import { cargarContextoBot } from "../../lib/whatsappBot/catalogo.ts";
 import { sumarPrecios, type PreciosDelChat } from "../../lib/whatsappBot/dueno.ts";
 import { datosNegocio } from "../../lib/whatsappBot/instrucciones.ts";
+import { MODELO_REVISION, revisarSentido, revisionActiva } from "../../lib/whatsappBot/revision.ts";
 import { PLAZO_LLAMADA_MS } from "../../lib/whatsappBot/ruta.ts";
 import { avisoDe } from "../../lib/whatsappBot/procesar.ts";
 import {
@@ -89,6 +90,9 @@ async function main(): Promise<number> {
   );
 
   const todos: UsoLlamada[] = [];
+  // Aparte: la revisión de sentido usa siempre su propio modelo.
+  const deRevision: UsoLlamada[] = [];
+  const revisor = clienteQueMide(real, deRevision);
   for (const conv of conversaciones) {
     console.log(`=== ${conv.id} ===`);
     console.log(`Revisar: ${conv.espera}`);
@@ -108,6 +112,12 @@ async function main(): Promise<number> {
         preciosPrevios: precios,
         ahora,
         cliente: clienteQueMide(real, usos),
+        ...(revisionActiva(process.env)
+          ? {
+              revisar: (texto: string, mensajeCliente: string) =>
+                revisarSentido({ texto, mensajeCliente, cliente: revisor }),
+            }
+          : {}),
       });
       todos.push(...usos);
 
@@ -135,6 +145,10 @@ async function main(): Promise<number> {
           `  Resultado: traspaso silencioso, causa ${r.causa}${extra ? ` (${extra})` : ""} (${medida})`,
         );
         console.log("    (el cliente no recibe nada; el chat pasa a Byron)");
+        if (r.descartada) {
+          console.log(`  Descartada:\n${sangria(r.descartada.texto)}`);
+          console.log(`  Por qué:\n${sangria(r.descartada.porque)}`);
+        }
       }
       const quedan = conv.turnos.length - i - 1;
       if (quedan > 0) console.log(`  (el chat pasó a Byron: ${quedan} turno(s) sin correr)`);
@@ -143,6 +157,10 @@ async function main(): Promise<number> {
     console.log("");
   }
 
+  console.log(
+    `Revisión de sentido: ${deRevision.length} llamadas · ` +
+      formatoUsd(costoUsd(MODELO_REVISION, deRevision)),
+  );
   console.log(
     `Total: ${todos.length} llamadas · ${formatoUsd(costoUsd(config.modelo, todos))} ` +
       "(precios de lista, ver PRECIOS_MTOK en scripts/bot/evaluacion.ts)",

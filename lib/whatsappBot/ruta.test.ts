@@ -339,11 +339,17 @@ test("clienteConPlazo: pasa el plazo restante a cada llamada y falla sin llamar 
   await cliente.beta.messages.create({ model: "m" } as never);
   assert.deepEqual(llamadas[1].opciones, { timeout: 30_000, maxRetries: 0 });
 
+  // Quien pide menos, como la revisión de sentido, conserva su plazo; quien pide más, no.
+  await cliente.beta.messages.create({ model: "m" } as never, { timeout: 8_000, maxRetries: 0 });
+  assert.deepEqual(llamadas[2].opciones, { timeout: 8_000, maxRetries: 0 });
+  await cliente.beta.messages.create({ model: "m" } as never, { timeout: 90_000 });
+  assert.deepEqual(llamadas[3].opciones, { timeout: 30_000, maxRetries: 0 });
+
   ahora += 28_000; // quedan 2 s
   await assert.rejects(cliente.beta.messages.create({ model: "m" } as never), {
     name: "plazo_agotado",
   });
-  assert.equal(llamadas.length, 2);
+  assert.equal(llamadas.length, 4);
 });
 
 test("POST: pasado el plazo de Claude no se empieza el evento; el log dice solo cuántos", async (t) => {

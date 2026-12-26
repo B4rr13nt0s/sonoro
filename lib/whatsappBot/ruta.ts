@@ -164,10 +164,15 @@ export function clienteConPlazo(
     params: unknown,
     opciones?: object,
   ) => Promise<unknown>;
-  const create = (params: unknown, opciones?: object) => {
+  const create = (params: unknown, opciones?: { timeout?: number; maxRetries?: number }) => {
     const plazo = plazoLlamada(vence - ahora());
     if (!plazo) return Promise.reject(new PlazoAgotado("sin tiempo para llamar a Claude"));
-    return crear(params, { ...opciones, ...plazo });
+    // Quien pide menos (la revisión de sentido) se queda con lo suyo.
+    return crear(params, {
+      ...opciones,
+      timeout: Math.min(plazo.timeout, opciones?.timeout ?? Infinity),
+      maxRetries: Math.min(plazo.maxRetries, opciones?.maxRetries ?? Infinity),
+    });
   };
   return { beta: { messages: { create } } } as unknown as ClienteClaude;
 }

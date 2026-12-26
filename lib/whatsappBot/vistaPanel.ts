@@ -14,6 +14,7 @@ import { createHmac } from "node:crypto";
 import { enmascarar } from "../chat/enmascarar.ts";
 import { esBsuid, type EntornoBot } from "./config.ts";
 import type { ChatConByron, EntradaHistorial } from "./almacen.ts";
+import type { RespuestaDescartada } from "./dueno.ts";
 
 /**
  * `+502 •••• 1234`; de otro país, solo `•••• 1234` (ni el código). Un cliente
@@ -174,6 +175,8 @@ export interface FilaChat {
   desde: string;
   motivo: string | null;
   ultimo: string | null;
+  /** La respuesta que la revisión no dejó enviar, y qué le vio. */
+  descartada: RespuestaDescartada | null;
 }
 
 /** Los chats de Byron como filas, del más reciente al más viejo. */
@@ -191,6 +194,12 @@ export function filasDelPanel(
       // El motivo puede venir del modelo y repetir un teléfono que escribió el cliente.
       motivo: c.estado.motivo === null ? null : enmascarar(c.estado.motivo),
       ultimo: ultimoMensajeLegible(c.ultimo),
+      descartada: c.estado.descartada
+        ? {
+            texto: enmascarar(c.estado.descartada.texto),
+            porque: enmascarar(c.estado.descartada.porque),
+          }
+        : null,
     }));
 }
 

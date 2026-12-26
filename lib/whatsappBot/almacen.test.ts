@@ -365,3 +365,12 @@ test("envíos pendientes: vencen con su vida", async () => {
   ahora = t0 + 120_000;
   assert.equal(await a.consumirEnvio("502", "h1"), false);
 });
+
+test("estadoChatValido: la respuesta descartada se conserva entera; a medias, se omite", () => {
+  const con = { ...estado("byron"), descartada: { texto: "Llega mañana", porque: "Promesa" } };
+  assert.deepEqual(estadoChatValido(con), con);
+  for (const descartada of ["x", null, { texto: "solo" }]) {
+    const leido = estadoChatValido({ ...estado("byron"), descartada });
+    assert.ok(leido && !("descartada" in leido));
+  }
+});

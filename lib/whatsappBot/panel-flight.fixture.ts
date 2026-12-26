@@ -38,6 +38,10 @@ const CHATS = [
   chat("50298769876", "Pedido del carrito SNR-A7K2M", "mi número es 5555-4444, llámenme"),
   chat("15551234567", "Mandó un audio", "[audio]"),
 ];
+CHATS[0].estado.descartada = {
+  texto: "Le llamamos mañana al 5555-4444",
+  porque: "«mañana»: No prometa fechas.",
+};
 
 // Una acción de servidor de verdad (referencia registrada), como devolverAlBot.
 async function devolver(id: string): Promise<void> {
