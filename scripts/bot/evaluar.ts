@@ -162,7 +162,7 @@ async function main(): Promise<number> {
       formatoUsd(costoUsd(MODELO_REVISION, deRevision)),
   );
   console.log(
-    `Total: ${todos.length} llamadas · ${formatoUsd(costoUsd(config.modelo, todos))} ` +
+    `Total sin la revisión: ${todos.length} llamadas · ${formatoUsd(costoUsd(config.modelo, todos))} ` +
       "(precios de lista, ver PRECIOS_MTOK en scripts/bot/evaluacion.ts)",
   );
   return 0;

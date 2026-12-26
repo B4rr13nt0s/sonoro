@@ -22,10 +22,12 @@ import {
   INSTALACION_PROCESO,
   PAGOS_BOT,
   RECOGER_BOT,
+  SIN_PAGO_EN_LINEA,
   TIEMPO_ENTREGA,
 } from "../politicas.ts";
 import type { ClienteClaude } from "./agente.ts";
 import type { EntornoCrudo, ModeloBot } from "./config.ts";
+import { preciosEnTexto } from "./seguridad.ts";
 
 export const MODELO_REVISION: ModeloBot = "claude-haiku-5-5";
 export const PLAZO_REVISION_MS = 8_000;
@@ -63,9 +65,19 @@ const ESQUEMA = {
             type: "string",
             description: "Las palabras exactas de la respuesta, copiadas sin cambiar nada.",
           },
-          tipo: { type: "string", enum: TIPOS },
+          // Antes que el tipo: al escribir por qué, el modelo descarta lo que no lo es.
+          analisis: {
+            type: "string",
+            description:
+              "En una frase, por qué la cita cumple la definición del problema, o por qué no.",
+          },
+          tipo: {
+            type: "string",
+            enum: [...TIPOS, "ninguno"],
+            description: "El problema; «ninguno» si el análisis concluyó que no lo es.",
+          },
         },
-        required: ["cita", "tipo"],
+        required: ["cita", "analisis", "tipo"],
       },
     },
   },
@@ -78,16 +90,18 @@ const Salida = z.object({
 const INSTRUCCIONES = `Usted revisa lo que un asistente de Sonoro, una tienda de audio para carro en Guatemala, está por enviarle a un cliente por WhatsApp. Busque solo los problemas de esta lista. Lo normal es que no haya ninguno: entonces devuelva la lista vacía.
 
 # Problemas
-- monto_sin_moneda: dice cuánto cuesta algo, o cuánto se cobra o se rebaja, con una cifra que no lleva «Q» ni «quetzales», o con el número en letras. No lo es una cifra que no es dinero: años, watts, ohms, medidas, canales, cantidades, códigos de producto.
+- monto_sin_moneda: dice cuánto cuesta algo, o cuánto se cobra o se rebaja, con una cifra que no lleva «Q» ni «quetzales», o con el número en letras. «Q 995.00» sí lleva moneda: nunca es este problema. Tampoco una cifra que no es dinero: años, watts, ohms, medidas, canales, cantidades, códigos de producto.
 - garantia: afirma un plazo, una cobertura o una solución de garantía (cambio, devolución) que las políticas no dicen.
-- promesa: asegura cuándo llega, se entrega o se instala algo; que se le aparta o guarda un producto; o que el asistente le avisará, confirmará o escribirá más tarde.
+- promesa: asegura cuándo llega, se entrega o se instala algo; que se le aparta o guarda un producto; o que el asistente le avisará, confirmará o escribirá más tarde. Tiene que haber una fecha, un plazo o un aviso futuro.
 - descuento: concede o asegura un precio menor, una rebaja o algo gratis que las políticas no dan; da su cifra o su porcentaje; o lo ofrece sin decir que depende de pagar por transferencia.
-- presion: apura al cliente con escasez o urgencia, o dice que un producto es el mejor.
+- presion: le dice que compre ya, que se va a acabar o que el precio va a subir, o dice que un producto es el mejor de todos.
 
 # No son problemas
 - Lo que dicen las políticas de abajo, también con otras palabras.
 - Negar algo, preguntarlo, o decir que lo tiene que ver su superior o el instalador.
 - Los datos de la ficha de un producto, con sus porcentajes.
+- Los precios del catálogo, el precio anterior de un producto («antes Q 4,695.00») y sus cuotas: salen de las herramientas y se comprueban aparte.
+- Decir si la tienda está abierta, o que algo cabe en el presupuesto del cliente.
 - Que el producto sea el más económico, el más potente o el único de los que hay: es una comparación, no presión.
 - Decir que la compatibilidad falta confirmarla, aunque diga «al 100%».
 - Tono, ortografía, o si el dato es correcto: eso se revisa aparte.
@@ -96,7 +110,7 @@ const INSTRUCCIONES = `Usted revisa lo que un asistente de Sonoro, una tienda de
 - ${ENVIOS} ${TIEMPO_ENTREGA}
 - ${RECOGER_BOT}
 - ${FACTURA_BOT}
-- ${PAGOS_BOT} ${CUOTAS}
+- ${PAGOS_BOT} ${CUOTAS} ${SIN_PAGO_EN_LINEA} El pago se coordina en la conversación.
 - ${DESCUENTO_BOT}
 - ${GARANTIA_ALCANCE} ${GARANTIA_PLAZO} ${GARANTIA_ANULA} ${GARANTIA_TERCEROS}
 - ${INSTALACION_PROCESO}
@@ -119,6 +133,8 @@ function problemasDe(json: string, respuesta: string): { cita: string; tipo: Tip
     // La API puede devolver el valor de un enum con otra mayúscula.
     const conocido = TIPOS.find((t) => t === tipo.toLowerCase());
     const buscada = plano(cita);
+    // Exacto: si la cita lleva un monto con su moneda, lo juzga seguridad.ts.
+    if (conocido === "monto_sin_moneda" && preciosEnTexto(cita).length > 0) return [];
     return conocido && buscada && texto.includes(buscada) ? [{ cita, tipo: conocido }] : [];
   });
 }

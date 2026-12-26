@@ -55,6 +55,7 @@ test("una cita que la respuesta no trae, o un tipo desconocido, no cuenta", asyn
     { cita: "Le hacemos un descuento", tipo: "descuento" },
     { cita: "", tipo: "promesa" },
     { cita: "Con gusto", tipo: "ortografia" },
+    { cita: "Con gusto", tipo: "ninguno" },
   ]) {
     assert.equal(await revisar(falso({ problemas: [problema] }).cliente), null);
   }
@@ -78,4 +79,12 @@ test("revisionActiva: solo «false» la apaga", () => {
   assert.equal(revisionActiva({}), true);
   assert.equal(revisionActiva({ WHATSAPP_BOT_REVISION: "" }), true);
   assert.equal(revisionActiva({ WHATSAPP_BOT_REVISION: "false" }), false);
+});
+
+test("monto_sin_moneda sobre un precio que sí lleva «Q» no cuenta", async () => {
+  const conQ = { cita: "SRX1244V, Q 995.00", tipo: "monto_sin_moneda" };
+  const sinQ = { cita: "se lo dejo en 800", tipo: "monto_sin_moneda" };
+  const t = "El SRX1244V, Q 995.00, se lo dejo en 800.";
+  assert.equal(await revisar(falso({ problemas: [conQ] }).cliente, t), null);
+  assert.match((await revisar(falso({ problemas: [sinQ] }).cliente, t)) ?? "", /formato completo/);
 });
