@@ -25,11 +25,8 @@ import {
 } from "../../lib/chat/panel.ts";
 import type { Bloque } from "../../lib/chat/tipos.ts";
 import { armarDatosVehiculos } from "../../lib/vehiculos/datos.ts";
-import { armarContextoBot } from "../../lib/whatsappBot/catalogo.ts";
-import { ejecutarHerramienta } from "../../lib/whatsappBot/herramientas.ts";
-import { revisarRespuesta } from "../../lib/whatsappBot/seguridad.ts";
 import { MARCAS, PRODUCTOS_ACTIVOS, TODOS_LOS_PRODUCTOS, VEHICULOS } from "../datos.ts";
-import { BUSQUEDAS, CONVERSACIONES, RESPUESTAS_DEL_BOT, VERSIONES } from "./frases.ts";
+import { BUSQUEDAS, CONVERSACIONES } from "./frases.ts";
 
 type Linea = readonly [clave: string, valor: string];
 
@@ -136,35 +133,4 @@ test("banco de conducta: el chat", () => {
   }
   // Una conversación que empieza como otra repite sus primeras líneas.
   comprobar("chat", [...new Map(lineas)]);
-});
-
-test("banco de conducta: la versión del vehículo y las respuestas del bot", async () => {
-  const contexto = armarContextoBot(TODOS_LOS_PRODUCTOS, VEHICULOS, MARCAS);
-  const lineas: Linea[] = [];
-  for (const [texto, version] of VERSIONES) {
-    const r = await ejecutarHerramienta("compatibilidad_vehiculo", { texto, version }, contexto);
-    const j = JSON.parse(r.resultado) as {
-      error?: string;
-      falta?: string;
-      noReconocido?: string;
-      noEstaEnLaGuia?: unknown;
-      vehiculo?: string;
-    };
-    lineas.push([
-      JSON.stringify([texto, version]),
-      j.error
-        ? `error: ${recortar(j.error, 90)}`
-        : j.falta
-          ? `falta ${j.falta}${j.noReconocido ? ` (no está «${j.noReconocido}»)` : ""}`
-          : j.noEstaEnLaGuia
-            ? "no está en la guía"
-            : (j.vehiculo ?? "?"),
-    ]);
-  }
-  const permitidos = { productos: new Set([309500]), otros: new Set<number>() };
-  for (const texto of RESPUESTAS_DEL_BOT) {
-    const motivo = revisarRespuesta(texto, permitidos);
-    lineas.push([JSON.stringify(texto), motivo ? `rechazada: ${recortar(motivo, 80)}` : "pasa"]);
-  }
-  comprobar("bot", lineas);
 });

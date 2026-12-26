@@ -49,6 +49,14 @@ const BUSQUEDA_VACIA: Busqueda = {
   solo_disponibles: null,
 };
 
+/** Lo que manda el modelo a compatibilidad_vehiculo. */
+const carro = (
+  marca: string,
+  modelo: string,
+  anio: number | null = null,
+  version: string | null = null,
+) => ({ marca, modelo, anio, version });
+
 function busqueda(campos: Partial<Busqueda>) {
   return correr("buscar_productos", { ...BUSQUEDA_VACIA, ...campos });
 }
@@ -368,7 +376,7 @@ test("listar_marcas: sin categoría, todas", async () => {
 });
 
 test("compatibilidad_vehiculo: «corolla 2012» → grupos de bocinas", async () => {
-  const r = await correr("compatibilidad_vehiculo", { texto: "corolla 2012" });
+  const r = await correr("compatibilidad_vehiculo", carro("toyota", "corolla", 2012));
   const grupos = r.json.bocinas as { ubicacion: string; productos: unknown[] }[];
   assert.ok(Array.isArray(grupos) && grupos.length > 0);
   assert.ok(grupos.some((g) => g.productos.length > 0));
@@ -378,7 +386,7 @@ test("compatibilidad_vehiculo: «corolla 2012» → grupos de bocinas", async ()
 });
 
 test("compatibilidad_vehiculo: lo que no entra en la lista va en tambienCaben", async () => {
-  const r = await correr("compatibilidad_vehiculo", { texto: "Honda Civic 2010" });
+  const r = await correr("compatibilidad_vehiculo", carro("Honda", "Civic", 2010));
   const mostrados = (r.json.receptores as { sku: string }[]).map((x) => x.sku);
   const demas = r.json.tambienCaben as { sku: string; estado: string }[];
   const resto = demas.map((x) => x.sku);
@@ -408,40 +416,19 @@ test("buscar_productos: con más resultados de los que caben, trae los más econ
 });
 
 test("compatibilidad_vehiculo: «mazda 3» → falta el año, con opciones", async () => {
-  const r = await correr("compatibilidad_vehiculo", { texto: "mazda 3" });
+  const r = await correr("compatibilidad_vehiculo", carro("mazda", "3"));
   assert.equal(r.json.falta, "año");
   assert.ok((r.json.opciones as unknown[]).length > 0);
   assert.deepEqual(r.precios, []);
 });
 
 test("compatibilidad_vehiculo: una ubicación sin bocinas de su medida lo dice", async () => {
-  const r = await correr("compatibilidad_vehiculo", { texto: "Mazda 3 2012" });
+  const r = await correr("compatibilidad_vehiculo", carro("Mazda", "3", 2012));
   const grupos = r.json.bocinas as { total: number; medidas: string[]; sinProductos?: string }[];
   const vacios = grupos.filter((g) => g.total === 0);
   assert.ok(vacios.length > 0);
   for (const g of grupos) assert.equal(g.sinProductos !== undefined, g.total === 0);
   assert.ok(vacios[0].sinProductos!.includes(vacios[0].medidas[0]));
-});
-
-test("compatibilidad_vehiculo: la versión escrita elige el vehículo", async () => {
-  const conVersion = ctx.datosVehiculos.vehiculos.find(
-    (v) => v.version !== null && !/^\d+$/.test(v.modelo),
-  );
-  assert.ok(conVersion);
-  const base = `${conVersion.marca} ${conVersion.modelo} ${conVersion.desde}`;
-  const sinVersion = await correr("compatibilidad_vehiculo", { texto: base });
-  assert.equal(sinVersion.json.falta, "versión");
-  assert.ok((sinVersion.json.opciones as string[]).includes(conVersion.version!));
-  const conTodo = await correr("compatibilidad_vehiculo", {
-    texto: `${base} ${conVersion.version}`,
-  });
-  assert.equal(conTodo.json.falta, undefined);
-  assert.ok(Array.isArray(conTodo.json.bocinas));
-});
-
-test("compatibilidad_vehiculo: un vehículo que la guía no trae → noEstaEnLaGuia", async () => {
-  const r = await correr("compatibilidad_vehiculo", { texto: "lancha yamaha" });
-  assert.equal(r.json.noEstaEnLaGuia, true);
 });
 
 test("entradas raras no lanzan y devuelven error o vacío", async () => {
@@ -457,8 +444,8 @@ test("entradas raras no lanzan y devuelven error o vacío", async () => {
     ["ver_producto", { sku: "constructor" }],
     ["ver_producto", {}],
     ["listar_marcas", { categoria: "__proto__" }],
-    ["compatibilidad_vehiculo", { texto: largo }],
-    ["compatibilidad_vehiculo", { texto: "constructor __proto__" }],
+    ["compatibilidad_vehiculo", carro(largo, largo, 2010)],
+    ["compatibilidad_vehiculo", carro("constructor", "__proto__", 2010)],
     ["pasar_a_byron", { motivo: "x" }],
     ["constructor", {}],
     ["__proto__", {}],
@@ -494,8 +481,8 @@ test("precios y preciosProducto coinciden con lo que muestra cada resultado", as
     ["buscar_productos", { ...BUSQUEDA_VACIA, consulta: "bocinas", precio_max_q: 1234.5 }],
     ["buscar_productos", { ...BUSQUEDA_VACIA, consulta: "subwoofer menos de 2000" }],
     ["ver_producto", { sku: activos[0].sku }],
-    ["compatibilidad_vehiculo", { texto: "corolla 2012" }],
-    ["compatibilidad_vehiculo", { texto: "civic 2010" }],
+    ["compatibilidad_vehiculo", carro("toyota", "corolla", 2012)],
+    ["compatibilidad_vehiculo", carro("honda", "civic", 2010)],
   ];
   const conAntes = activos.find((p) => p.precioAntesCents !== undefined);
   if (conAntes) casos.push(["ver_producto", { sku: conAntes.sku }]);
@@ -526,9 +513,9 @@ test("compatibilidad_vehiculo: cada versión de la guía, escrita tal cual, se r
   const fallos: string[] = [];
   for (const v of filas) {
     for (let anio = v.desde; anio <= v.hasta; anio += 1) {
-      const carro = `${v.marca} ${v.modelo} ${anio}`;
-      if (vistos.has(carro)) continue;
-      vistos.add(carro);
+      const clave = `${v.marca} ${v.modelo} ${anio}`;
+      if (vistos.has(clave)) continue;
+      vistos.add(clave);
       const versiones = [
         ...new Set(
           filas
@@ -537,47 +524,18 @@ test("compatibilidad_vehiculo: cada versión de la guía, escrita tal cual, se r
             .flatMap((o) => (o.version ? [o.version] : [])),
         ),
       ];
-      // Con una sola no hay nada que elegir: la prueba es entre varias.
-      if (versiones.length < 2) continue;
       for (const version of versiones) {
-        const r = await correr("compatibilidad_vehiculo", { texto: `${carro} ${version}` });
-        if (r.json.vehiculo !== `${carro} ${version}`) fallos.push(`${carro} ${version}`);
+        const r = await correr("compatibilidad_vehiculo", carro(v.marca, v.modelo, anio, version));
+        if (r.json.vehiculo !== `${clave} ${version}`) fallos.push(`${clave} ${version}`);
       }
     }
   }
   assert.deepEqual(fallos, []);
 });
 
-test("compatibilidad_vehiculo: la versión dicha con otras palabras", async () => {
-  for (const [texto, version, vehiculo] of [
-    ["Ford Explorer 2000 de 4 puertas", null, "Ford Explorer 2000 4 puertas"],
-    ["F-150 2016", "pantalla de 8 pulgadas", 'Ford F-150 2016 Con pantalla de 8"'],
-    ["Nissan Versa 2023", "la de 7 pulgadas", 'Nissan Versa 2023 Con pantalla de 7"'],
-  ]) {
-    const r = await correr("compatibilidad_vehiculo", { texto, version });
-    assert.equal(r.json.vehiculo, vehiculo, texto ?? "");
-  }
-});
-
-test("compatibilidad_vehiculo: un modelo que hacen varias marcas pide la marca", async () => {
-  for (const [texto, modelo] of [
-    ["Sprinter 2008", "Sprinter"],
-    ["tengo un pickup 2008", "Pickup"],
-  ]) {
-    const r = await correr("compatibilidad_vehiculo", { texto });
-    assert.equal(r.json.noEstaEnLaGuia, undefined, texto);
-    assert.equal(r.json.falta, "marca", texto);
-    assert.equal(r.json.vehiculo, modelo, texto);
-    assert.ok((r.json.opciones as string[]).length > 1, texto);
-  }
-  // Con una marca que no lo hace, sí es un carro que la guía no trae.
-  const r = await correr("compatibilidad_vehiculo", { texto: "Chevrolet Sprinter 2008" });
-  assert.equal(r.json.noEstaEnLaGuia, true);
-});
-
 test("compatibilidad_vehiculo: la DMH-A5650BT lleva su nota de 1-DIN con pantalla de 2-DIN", async () => {
   // Toyota Corolla 1995: acepta un receptor de 1 DIN.
-  const r = await correr("compatibilidad_vehiculo", { texto: "Toyota Corolla 1995" });
+  const r = await correr("compatibilidad_vehiculo", carro("Toyota", "Corolla", 1995));
   const receptores = [
     ...(r.json.receptores as { sku: string; nota?: string }[]),
     ...(r.json.tambienCaben as { sku: string; nota?: string }[]),
@@ -586,233 +544,6 @@ test("compatibilidad_vehiculo: la DMH-A5650BT lleva su nota de 1-DIN con pantall
   assert.ok(radio, "la DMH-A5650BT no salió en Corolla 1995");
   assert.match(radio.nota ?? "", /1-DIN.*2-DIN/);
   assert.equal(receptores.filter((x) => x.nota).length, 1);
-});
-
-const compat = async (texto: string, version: string | null = null) => {
-  const r = await correr("compatibilidad_vehiculo", { texto, version });
-  return r.json as { vehiculo?: string; falta?: string; noReconocido?: string };
-};
-
-test("compatibilidad_vehiculo: un número o una palabra de lo que quiere comprar no elige versión", async () => {
-  for (const texto of [
-    "4 bocinas para Ford Explorer 2001",
-    "Ford Explorer 2001, quiero 2 bocinas",
-    "Nissan Versa 2024 quiero una pantalla de 7 pulgadas",
-    "Ford F-150 2016 radio de 8 pulgadas",
-  ]) {
-    assert.equal((await compat(texto)).falta, "versión", texto);
-  }
-});
-
-test("compatibilidad_vehiculo: la versión contestada aparte vale aunque sea solo un número", async () => {
-  assert.equal(
-    (await compat("Ford Explorer 2001", "la de 2")).vehiculo,
-    "Ford Explorer 2001 2 puertas",
-  );
-  assert.equal(
-    (await compat("Ford Explorer 2001 4 puertas")).vehiculo,
-    "Ford Explorer 2001 4 puertas",
-  );
-});
-
-test("compatibilidad_vehiculo: una sola versión con nombre no se elige por una palabra suelta ni al revés", async () => {
-  // «Sin navegación de fábrica»: quien dice que SÍ la trae no es esa versión.
-  assert.equal((await compat("Toyota Camry 2002 con navegacion")).falta, "versión");
-  assert.equal((await compat("Toyota Camry 2002", "con navegación")).falta, "versión");
-  assert.equal(
-    (await compat("Toyota Camry 2002", "sin navegación")).vehiculo,
-    "Toyota Camry 2002 Sin navegación de fábrica",
-  );
-  // «Con radio estándar»: «radio» es lo que pregunta, no su versión.
-  assert.equal((await compat("que radio le queda a mi Toyota Yaris 2008")).falta, "versión");
-  assert.equal(
-    (await compat("Toyota Yaris 2008", "la estándar")).vehiculo,
-    "Toyota Yaris 2008 Con radio estándar",
-  );
-});
-
-test("compatibilidad_vehiculo: la versión que el cliente niega no se elige", async () => {
-  // Contestó cuál NO es: con dos versiones queda la otra, o se vuelve a preguntar.
-  for (const [texto, version, negada] of [
-    ["Kia Sorento 2003", "no es EX", "Kia Sorento 2003 EX"],
-    ["Ford F-150 2016", "la de 4, no la de 8", 'Ford F-150 2016 Con pantalla de 8"'],
-    ["Honda CR-V 2017", "no es la LX", "Honda CR-V 2017 LX"],
-    ["Ford F-150 2013", "no es la base", "Ford F-150 2013 Versión base, tablero clásico"],
-  ]) {
-    assert.notEqual((await compat(texto, version)).vehiculo, negada, `${texto} | ${version}`);
-  }
-  assert.equal(
-    (await compat("Ford F-150 2016", "la de 4.3, no la de 8")).vehiculo,
-    'Ford F-150 2016 Con pantalla de 4.3"',
-  );
-  // «no, es la LX» no niega: la coma separa.
-  assert.equal((await compat("Honda CR-V 2017", "no, es la LX")).vehiculo, "Honda CR-V 2017 LX");
-});
-
-test("compatibilidad_vehiculo: con una sola versión con nombre, la respuesta la nombra entera", async () => {
-  for (const [texto, version] of [
-    ["Ford Explorer 1995", "es la de 2 puertas"],
-    ["Honda Pilot 2003", "el radio esta abajo"],
-    ["Audi A3 2006", "es un radio normal"],
-    ["Honda Civic 2016", "ni LX ni Sport, es EX"],
-  ]) {
-    assert.equal((await compat(texto, version)).falta, "versión", `${texto} | ${version}`);
-  }
-  assert.equal(
-    (await compat("Ford Explorer 1995", "la de 4 puertas")).vehiculo,
-    "Ford Explorer 1995 4 puertas",
-  );
-  // «LX o Sport» son dos: basta que diga la suya.
-  assert.equal((await compat("Honda Civic 2016", "es LX")).vehiculo, "Honda Civic 2016 LX o Sport");
-});
-
-test("compatibilidad_vehiculo: lo que quiere comprar no elige versión aunque cubra su nombre", async () => {
-  for (const texto of [
-    "quiero una pantalla touch para mi Ford Super Duty 2013",
-    "quiero cambiar el radio de mi Ford Ranger 2019 con una pantalla de 8 pulgadas",
-    "Ford F-150 2016, quiero una pantalla de 8 con bluetooth",
-    "un radio sin pantalla para mi Ford Super Duty 2017",
-    "que bocinas le quedan a mi Nissan Pathfinder 2003",
-  ]) {
-    assert.equal((await compat(texto)).falta, "versión", texto);
-  }
-});
-
-test("compatibilidad_vehiculo: «le» y «se» después del carro no son las versiones LE y SE", async () => {
-  for (const [texto, version] of [
-    ["mi Nissan Pathfinder 2003 se le puede poner pantalla?", null],
-    ["a mi Nissan Pathfinder 2003 le quedan bocinas 6.5?", null],
-    ["Nissan Pathfinder 2003 se escucha mal", null],
-    ["Nissan Pathfinder 2003", "que se yo"],
-    ["Nissan Pathfinder 2003", "se ve como la normal"],
-  ] as const) {
-    assert.equal((await compat(texto, version)).falta, "versión", `${texto} | ${version}`);
-  }
-  for (const [texto, version] of [
-    ["Nissan Pathfinder 2003 SE", null],
-    ["Nissan Pathfinder 2003 la SE", null],
-    ["Nissan Pathfinder 2003", "es la SE"],
-    ["Nissan Pathfinder 2003", "SE"],
-  ] as const) {
-    assert.equal(
-      (await compat(texto, version)).vehiculo,
-      "Nissan Pathfinder 2003 SE",
-      `${texto} | ${version}`,
-    );
-  }
-});
-
-test("compatibilidad_vehiculo: con una sola versión, una respuesta natural la nombra", async () => {
-  for (const [carro, version, esperada] of [
-    ["Dodge Ram 2013", "no tiene pantalla", "Sin pantalla"],
-    ["Dodge Durango 2014", "sin pantalla", 'Sin pantalla de 8.4"'],
-    ["Dodge Durango 2014", "no tiene la pantalla de 8.4", 'Sin pantalla de 8.4"'],
-    ["Jeep Cherokee 2018", "es la latitude", "Latitude 2WD"],
-    ["Nissan Armada 2004", "si, tiene dos zonas", "Con clima de dos zonas"],
-    ["Ford Taurus 1996", "si, controles giratorios", "Con controles de clima giratorios"],
-    ["Ford Explorer 1995", "la de cuatro puertas", "4 puertas"],
-  ]) {
-    assert.equal(
-      (await compat(carro, version)).vehiculo,
-      `${carro} ${esperada}`,
-      `${carro} | ${version}`,
-    );
-  }
-});
-
-test("compatibilidad_vehiculo: «version», un color o «doble din» no eligen versión", async () => {
-  for (const [texto, version] of [
-    ["Ford F-150 2009", "tiene version full, no la base"],
-    ["Ford F-150 2009", "es la version XL"],
-    ["Ford F-150 2009", "otra version"],
-    ["Chevrolet Sonic 2014 negro", null],
-    ["Suzuki Equator 2010 doble din", null],
-  ] as const) {
-    assert.equal((await compat(texto, version)).falta, "versión", `${texto} | ${version}`);
-  }
-});
-
-test("compatibilidad_vehiculo: dudar de la pantalla no es decir que no la tiene", async () => {
-  for (const carro of ["Dodge Ram 2013", "Dodge Durango 2014"]) {
-    for (const version of [
-      "no recuerdo la pantalla",
-      "no me acuerdo si tiene pantalla",
-      "no se si tiene pantalla",
-      "ni idea de la pantalla",
-      "no estoy seguro de la pantalla",
-    ]) {
-      assert.equal((await compat(carro, version)).falta, "versión", `${carro} | ${version}`);
-    }
-  }
-  for (const version of ["no trae pantalla", "no viene con pantalla", "no, no tiene pantalla"]) {
-    assert.equal(
-      (await compat("Dodge Ram 2013", version)).vehiculo,
-      "Dodge Ram 2013 Sin pantalla",
-      version,
-    );
-  }
-});
-
-test("compatibilidad_vehiculo: «no venía con pantalla», en pasado, también es no tenerla", async () => {
-  for (const version of [
-    ...["no venia con pantalla", "no traia pantalla", "no tenia pantalla", "no vino con pantalla"],
-    ...["no trajo pantalla", "no le trae pantalla", "no me trae pantalla"],
-    ...["no le pusieron pantalla", "no tiene de fabrica pantalla"],
-  ]) {
-    assert.equal(
-      (await compat("Dodge Ram 2015", version)).vehiculo,
-      "Dodge Ram 2015 Sin pantalla",
-      version,
-    );
-  }
-});
-
-test("compatibilidad_vehiculo: una errata del modelo no es un modelo que falte", async () => {
-  for (const texto of ["toyota corola 2010", "toyota corrolla 2010", "honda sivic 2012"]) {
-    const r = await compat(texto);
-    assert.doesNotMatch(JSON.stringify(r), /noReconocido/, texto);
-  }
-  assert.match(JSON.stringify(await compat("toyota hilux 2010")), /noReconocido/);
-});
-
-test("compatibilidad_vehiculo: un 320i es un Serie 3 y un C200, un Clase C", async () => {
-  for (const [texto, modelo] of [
-    ["BMW 320i 2010", /^BMW Serie 3 2010/],
-    ["bmw 528 2008", /^BMW Serie 5 2008/],
-    ["mercedes c200 2010", /^Mercedes-Benz Clase C 2010/],
-    ["Mercedes-Benz C-200 2010", /^Mercedes-Benz Clase C 2010/],
-    ["mercedes benz ml350 2008", /^Mercedes-Benz Clase ML 2008/],
-  ] as const) {
-    const r = await compat(texto);
-    assert.match(String(r.vehiculo), modelo, texto);
-    assert.equal(r.noReconocido, undefined, texto);
-  }
-  // Una potencia no es un modelo, y un GL450 no está en la guía.
-  assert.equal((await compat("bmw 2010 amplificador de 520 w")).falta, "modelo");
-  assert.match(JSON.stringify(await compat("mercedes gl450 2010")), /noReconocido/);
-});
-
-test("compatibilidad_vehiculo: el Corolla Cross no es un Corolla", async () => {
-  for (const [texto, nombre] of [
-    ["Toyota Corolla Cross 2012", "corolla cross"],
-    ["corolla cross 2012", "corolla cross"],
-    ["land cruiser prado 2005", "land cruiser prado"],
-    ["toyota landcruiser prado 2005", "land cruiser prado"],
-  ]) {
-    const r = await compat(texto);
-    assert.equal(r.vehiculo, "Toyota", texto);
-    assert.equal(r.noReconocido, nombre, texto);
-  }
-  assert.match(String((await compat("toyota corolla 2012")).vehiculo), /^Toyota Corolla 2012/);
-});
-
-test("compatibilidad_vehiculo: una versión que la guía no trae se dice, para no volver a pedirla", async () => {
-  for (const version of ["EX", "ninguna de esas"]) {
-    const r = await correr("compatibilidad_vehiculo", { texto: "Honda Civic 2016", version });
-    assert.equal(r.json.falta, "versión");
-    assert.equal(r.json.versionNoReconocida, version);
-    assert.match(String(r.json.aviso), /no vuelva a preguntarla/);
-  }
 });
 
 test("buscar_productos: lo más económico es de la categoría que pidió", async () => {
@@ -827,4 +558,60 @@ test("buscar_productos: lo más económico es de la categoría que pidió", asyn
       assert.ok(perteneceACategoria(porSku.get(p.sku)!, categoria), `${consulta}: ${p.nombre}`);
     }
   }
+});
+
+test("compatibilidad_vehiculo: el nombre se compara sin mayúsculas, acentos, espacios ni guiones", async () => {
+  for (const [marca, modelo, anio, esperado] of [
+    ["HONDA", "cr v", 2010, "Honda CR-V 2010"],
+    ["honda", "CRV", 2010, "Honda CR-V 2010"],
+    ["mercedes benz", "clase c", 2010, "Mercedes-Benz Clase C 2010"],
+    ["Mercedes-Benz", "ClaseC", 2010, "Mercedes-Benz Clase C 2010"],
+  ] as const) {
+    const r = await correr("compatibilidad_vehiculo", carro(marca, modelo, anio));
+    assert.ok(String(r.json.vehiculo).startsWith(esperado), JSON.stringify(r.json).slice(0, 200));
+  }
+});
+
+test("compatibilidad_vehiculo: un modelo que no está escrito así devuelve la lista, sin elegir", async () => {
+  for (const [marca, modelo, anio] of [
+    ["Toyota", "Corolla Cross", 2012],
+    ["Toyota", "Hilux", 2010],
+    ["BMW", "320i", 2010],
+    ["Toyota", "corola", 2010],
+  ] as const) {
+    const r = await correr("compatibilidad_vehiculo", carro(marca, modelo, anio));
+    assert.equal(r.json.falta, "modelo", modelo);
+    assert.equal(r.json.noReconocido, modelo);
+    assert.match(String(r.json.aviso), /NO está en la guía/);
+    assert.ok((r.json.opciones as string[]).length > 5);
+    assert.deepEqual(r.precios, []);
+  }
+  const bmw = await correr("compatibilidad_vehiculo", carro("BMW", "320i", 2010));
+  assert.ok((bmw.json.opciones as string[]).includes("Serie 3"));
+});
+
+test("compatibilidad_vehiculo: marca o año que la guía no trae → noEstaEnLaGuia", async () => {
+  const marca = await correr("compatibilidad_vehiculo", carro("Can-Am", "Maverick X3", 2020));
+  assert.equal(marca.json.noEstaEnLaGuia, true);
+  assert.ok((marca.json.marcasEnLaGuia as string[]).includes("Toyota"));
+  const anio = await correr("compatibilidad_vehiculo", carro("Toyota", "Corolla", 1950));
+  assert.equal(anio.json.noEstaEnLaGuia, true);
+  assert.ok((anio.json.aniosEnLaGuia as string[]).length > 0);
+});
+
+test("compatibilidad_vehiculo: la versión se pide, o se dice que no está; nunca se elige sola", async () => {
+  const pide = await correr("compatibilidad_vehiculo", carro("Honda", "Civic", 2016));
+  assert.equal(pide.json.falta, "versión");
+  assert.deepEqual(pide.json.opciones, ["LX o Sport"]);
+  for (const version of ["ninguna", "EX"]) {
+    const r = await correr("compatibilidad_vehiculo", carro("Honda", "Civic", 2016, version));
+    assert.equal(r.json.noEstaEnLaGuia, true);
+    assert.equal(r.json.versionNoReconocida, version);
+    assert.equal(r.json.receptores, undefined);
+  }
+  const lista = await correr(
+    "compatibilidad_vehiculo",
+    carro("Honda", "Civic", 2016, "lx o sport"),
+  );
+  assert.equal(lista.json.vehiculo, "Honda Civic 2016 LX o Sport");
 });

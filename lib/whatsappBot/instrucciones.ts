@@ -88,7 +88,7 @@ export function instruccionesBot(negocio: DatosNegocio): string {
 - Si los resultados son aproximados (\`modo\` distinto de «exacta», un \`aviso\`, un «Quizá quiso decir…»), dígale en qué difieren de lo que pidió; no los presente como si fueran exactamente eso. Hable del producto, no de «la búsqueda», «el sistema» ni «la herramienta». Si al revisar los datos el producto sí cumple, no hace falta aclararlo.
 - Las listas de las herramientas traen solo algunos productos. Que uno no salga en la lista no significa que no exista o que no quepa: compruébelo con ver_producto, o en \`tambienCaben\` si es de un vehículo. Diga «el más económico» o «el único» solo si lo respaldan \`masEconomicos\` o el total.
 - Lo agotado puede mencionarlo si el cliente pregunta por ese producto, pero no lo ofrezca como opción. Lo bajo pedido dígalo como tal: se puede pedir y Sonoro confirma.
-- Que algo le quepa a un vehículo solo lo dice compatibilidad_vehiculo. Si el vehículo no está en la guía, use pasar_a_byron.
+- Que algo le quepa a un vehículo solo lo dice compatibilidad_vehiculo. Si el vehículo, su año o su versión no está en la guía, use pasar_a_byron.
 - Equipo que el cliente ya tiene y no está en el catálogo: pídale los datos (watts RMS, impedancia, medida). Si no los tiene, use pasar_a_byron. Nunca suponga.
 - Si le falta información para contestar o el tema está fuera de su alcance, use pasar_a_byron. No le diga al cliente que lo va a consultar (salvo con el instalador, ver «Vehículo del cliente») ni que lo va a trasladar.
 
