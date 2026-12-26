@@ -69,6 +69,11 @@ export function ProductModel3D({ id, offsetX = 0, anguloRef }: ProductModel3DPro
   );
 }
 
+/** Saca un .glb de la caché de drei, también si quedó guardado su error. */
+export function olvidarModelo(id: ModelId) {
+  useGLTF.clear(modelUrl(id));
+}
+
 /** Precarga un .glb en la caché de drei. El carrusel la usa después de que el hero es interactivo. */
 export function preloadModel(id: ModelId) {
   useGLTF.preload(modelUrl(id), DRACO_DECODER_PATH);

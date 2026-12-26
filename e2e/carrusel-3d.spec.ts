@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-import { MODEL_IDS, posterUrl } from "../lib/models3d.ts";
+import { MODEL_IDS, modelUrl, posterUrl } from "../lib/models3d.ts";
 
 // Carrusel 3D de la portada: lo que se ve, no solo lo que hay en el DOM. El
 // modelo vive en un <canvas>, así que estas pruebas MIRAN PÍXELES: sacan una
@@ -152,6 +152,41 @@ test.describe("carrusel 3D: lo que se ve", () => {
     // El canvas sigue vivo: el cambio a mitad de la entrada no lo tumbó.
     await expect(page.locator(`${CAJA}.cursor-grab`)).toBeVisible();
     await expect(page.locator(`${CAJA} img`)).toHaveCount(0);
+  });
+});
+
+test.describe("carrusel 3D: un modelo que no baja a la primera", () => {
+  test.use({
+    viewport: { width: 1280, height: 1200 },
+    contextOptions: { reducedMotion: "reduce" },
+  });
+
+  test("se vuelve a pedir y el canvas sigue en pie", async ({ page }) => {
+    // Falla la primera descarga del primer producto y la del segundo.
+    const fallados = new Set<string>();
+    await page.route("**/models/*.glb", async (r) => {
+      const url = r.request().url();
+      const falla = MODEL_IDS.slice(0, 2).some((id) => url.endsWith(modelUrl(id)));
+      if (falla && !fallados.has(url)) {
+        fallados.add(url);
+        return r.abort();
+      }
+      return r.continue();
+    });
+    await page.goto("/");
+    await expect
+      .poll(async () => (await modeloEnCuadro(page)).fraccion, { timeout: 60_000 })
+      .toBeGreaterThan(HAY_MODELO);
+    await expect(page.locator(`${CAJA} canvas`)).toBeVisible();
+    await page
+      .getByRole("button", { name: /siguiente/i })
+      .first()
+      .click();
+    await expect
+      .poll(async () => Math.abs((await modeloEnCuadro(page)).desvio), { timeout: 60_000 })
+      .toBeLessThan(CENTRADO_PX);
+    await expect(page.locator(`${CAJA} canvas`)).toBeVisible();
+    expect(fallados.size).toBe(2);
   });
 });
 
